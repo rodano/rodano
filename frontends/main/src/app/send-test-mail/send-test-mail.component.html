@@ -50,7 +50,8 @@
 			<button
 				mat-flat-button
 				type="submit"
-				[disabled]="mailForm.invalid">
+				[class.loading]="loading()"
+				[disabled]="loading() || mailForm.invalid">
 				Send email
 			</button>
 		</p>

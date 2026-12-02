@@ -1,5 +1,5 @@
 import {Service, inject} from '@angular/core';
-import {HttpClient, HttpParams} from '@angular/common/http';
+import {HttpClient, HttpContext, HttpParams} from '@angular/common/http';
 import {HttpParamsService} from './http-params.service';
 import {APIService} from './api.service';
 import {Observable} from 'rxjs';
@@ -8,6 +8,11 @@ import {MailSearch} from '../utilities/search/mail-search';
 import {PagedResultMail} from '../model/paged-result-mail';
 import {reviveDates} from '../decorators/revive-dates.decorator';
 import {MailCreation} from '../model/mail-creation';
+import {REQUEST_TIMEOUT} from '../../interceptors/auth.interceptor';
+
+//the backend sends the e-mail synchronously, so this must remain higher than the cumulated SMTP timeouts of the backend
+//sending can wait up to 10 seconds on each step (connection, read and write), so 3 * 10 seconds, plus a margin for the rest of the request
+const SEND_TIMEOUT_MS = 35_000;
 
 @Service()
 export class MailsService {
@@ -38,7 +43,8 @@ export class MailsService {
 	}
 
 	send(mail: MailCreation): Observable<Mail> {
-		return this.http.post<Mail>(this.serviceUrl, mail);
+		const context = new HttpContext().set(REQUEST_TIMEOUT, SEND_TIMEOUT_MS);
+		return this.http.post<Mail>(this.serviceUrl, mail, {context});
 	}
 
 	getAttachmentByPk(mailPk: number, attPk: number): string {

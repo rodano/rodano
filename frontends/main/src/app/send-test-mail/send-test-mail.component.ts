@@ -1,4 +1,7 @@
-import {Component, OnInit, signal} from '@angular/core';
+import {Component, DestroyRef, OnInit, signal} from '@angular/core';
+import {HttpErrorResponse} from '@angular/common/http';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {finalize} from 'rxjs/operators';
 import {Validators, ReactiveFormsModule, FormGroup, FormControl} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MatInput} from '@angular/material/input';
@@ -22,6 +25,7 @@ import {MailStatus} from '@core/model/mail-status';
 })
 export class SendTestMailComponent implements OnInit {
 	readonly error = signal<string | undefined>(undefined);
+	readonly loading = signal(false);
 	mailForm = new FormGroup({
 		recipient: new FormControl('', [Validators.required]),
 		subject: new FormControl('Test email', [Validators.required]),
@@ -31,7 +35,8 @@ export class SendTestMailComponent implements OnInit {
 	constructor(
 		private meService: MeService,
 		private mailService: MailsService,
-		private notificationService: NotificationService
+		private notificationService: NotificationService,
+		private destroyRef: DestroyRef
 	) { }
 
 	ngOnInit() {
@@ -40,8 +45,12 @@ export class SendTestMailComponent implements OnInit {
 
 	sendMail() {
 		this.error.set(undefined);
+		this.loading.set(true);
 		const mail = this.mailForm.value as MailCreation;
-		this.mailService.send(mail).subscribe({
+		this.mailService.send(mail).pipe(
+			takeUntilDestroyed(this.destroyRef),
+			finalize(() => this.loading.set(false))
+		).subscribe({
 			next: mail => {
 				if(mail.status === MailStatus.FAILED) {
 					this.error.set(`Unable to send email: ${mail.error}`);
@@ -50,7 +59,11 @@ export class SendTestMailComponent implements OnInit {
 					this.notificationService.showSuccess('Email sent');
 				}
 			},
-			error: response => this.notificationService.showError(response.error.message)
+			//timeouts and network errors do not contain a response body
+			error: response => {
+				const message = response instanceof HttpErrorResponse && response.error?.message ? response.error.message : 'No response from the server';
+				this.error.set(`Unable to send email: ${message}`);
+			}
 		});
 	}
 }

@@ -85,8 +85,9 @@ services:
       #override the following spring.mail.xxx properties via the env file to use an external SMTP server
       spring.mail.host: ${SMTP_HOST:-smtp}
       spring.mail.port: ${SMTP_PORT:-25}
-      spring.mail.username: ${SMTP_USERNAME:-anonymous}
-      spring.mail.password: ${SMTP_PASSWORD:-unused-but-required}
+      #leave the credentials empty to send e-mails without authentication (this is the case with the bundled "smtp" service)
+      spring.mail.username: ${SMTP_USERNAME:-}
+      spring.mail.password: ${SMTP_PASSWORD:-}
       spring.mail.properties.mail.smtp.starttls.enable: ${SMTP_STARTTLS:-true}
       logging.level.ch.rodano.core: INFO
     healthcheck:
