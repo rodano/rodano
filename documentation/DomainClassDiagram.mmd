@@ -1,0 +1,148 @@
+classDiagram
+	note "All entities have a primary key (pk) and creationTime.<br/>All except Session also have lastUpdateTime.<br/>Soft-deletable entities have a removed flag.<br/>All entities have a dedicated table storing their audit trail.<br/>Files may be uploaded before they are linked to a field."
+
+	class Scope {
+		String id
+		String scopeModelId
+		String code
+		String shortname
+		String longname
+		Date startDate
+		Date stopDate
+		Boolean virtual
+		String color
+		Integer expectedNumber
+		Integer maxNumber
+		Boolean locked
+		ScopeData data
+	}
+	class ScopeRelation {
+		Date startDate
+		Date endDate
+		Boolean defaultRelation
+	}
+	class Event {
+		String id
+		String scopeModelId
+		String eventModelId
+		Integer eventGroupNumber
+		Date expectedDate
+		Date date
+		Date endDate
+		Boolean notDone
+		Boolean blocking
+		Boolean locked
+	}
+	class Dataset {
+		String id
+		String datasetModelId
+	}
+	class Field {
+		String datasetModelId
+		String fieldModelId
+		String value
+	}
+	class Form {
+		String formModelId
+	}
+	class WorkflowStatus {
+		String workflowId
+		String stateId
+		String actionId
+		String validatorId
+		String triggerMessage
+	}
+	class File {
+		String uuid
+		String name
+		Binary checksum
+		Boolean submitted
+	}
+	class User {
+		String name
+		String email
+		Boolean externallyManaged
+		Boolean activated
+		String activationCode
+		String recoveryCode
+		String pendingEmail
+		Date emailModificationDate
+		String emailVerificationCode
+		String password
+		Date passwordChangedDate
+		String previousPasswords
+		Integer passwordAttempts
+		String passwordResetCode
+		Date passwordResetDate
+		Date loginDate
+		Date previousLoginDate
+		Date logoutDate
+		Date loginBlockingDate
+		Boolean shouldChangePassword
+		String phone
+		String languageId
+		String userAgent
+	}
+	class Session {
+		String token
+		Date lastAccessTime
+	}
+	class Robot {
+		String name
+		String key
+		Boolean activated
+	}
+	class Role {
+		String profileId
+		RoleStatus status
+	}
+	class Resource {
+		String uuid
+		String title
+		String description
+		String categoryId
+		Boolean publicResource
+		String filename
+	}
+	class Mail {
+		Integer attempts
+		MailStatus status
+		String error
+		Date sentTime
+		MailOrigin origin
+		String intent
+		String sender
+		Set~String~ recipients
+		String replyTo
+		String subject
+		String textBody
+		String htmlBody
+	}
+	class MailAttachment {
+		String filename
+		Binary content
+	}
+
+	Scope --> "0..n" ScopeRelation : parent
+	Scope --> "0..n" ScopeRelation : child
+	Scope *-- "0..n" Event
+	Scope --> "0..n" Dataset
+	Scope --> "0..n" Form
+	Scope --> "0..n" WorkflowStatus
+	Scope o-- "0..n" Role
+	Scope o-- "0..n" Resource
+	Event --> "0..n" Dataset
+	Event --> "0..n" Form
+	Event --> "0..n" WorkflowStatus
+	Dataset *-- "0..n" Field
+	Field --> "0..n" WorkflowStatus
+	Field "0..1" o-- "0..n" File
+	Form --> "0..n" WorkflowStatus
+	User "0..1" *-- "0..n" Role
+	User *-- "0..n" Session
+	User o-- "0..n" File
+	User o-- "0..n" Resource
+	User o-- "0..n" WorkflowStatus
+	Robot "0..1" *-- "0..n" Role
+	Robot o-- "0..n" WorkflowStatus
+	Mail *-- "0..n" MailAttachment

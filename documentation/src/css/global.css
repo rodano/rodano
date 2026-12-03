@@ -96,6 +96,7 @@ article {
 	margin: auto;
 	text-align: justify;
 	&:has(.diagram) {
+		max-width: none;
 		height: 100%;
 	}
 }
@@ -145,8 +146,22 @@ table {
 	}
 }
 
-.diagram {
-	border: 0;
-	width: 100%;
+.diagram-viewer {
 	height: 80%;
+}
+.diagram-controls {
+	display: flex;
+	gap: 0.5rem;
+	margin-bottom: 0.5rem;
+}
+.diagram {
+	width: 100%;
+	height: calc(100% - 2rem);
+	overflow: auto;
+	& pre {
+		margin: 0;
+	}
+	& svg {
+		display: block;
+	}
 }

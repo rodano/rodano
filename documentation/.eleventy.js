@@ -1,6 +1,6 @@
 import {EleventyHtmlBasePlugin} from '@11ty/eleventy';
 import {readFileSync} from 'fs';
-import {basename, join} from 'path';
+import {join} from 'path';
 
 const SOURCE_FOLDER = 'src';
 
@@ -8,12 +8,20 @@ function formatDatePart(number) {
 	return number.toString().padStart(2, '0');
 }
 
-function generateDrawioAddress(filename) {
-	const title = basename(filename, '.drawio');
-	const path = `${process.cwd()}/${filename}`;
-	const content = readFileSync(path, 'utf-8').toString();
-	const encodedContent = encodeURIComponent(content);
-	return `https://viewer.diagrams.net/?title=${title}#R${encodedContent}`;
+function escapeHtml(text) {
+	return text.replace(/[&<>"']/g, character => `&#${character.charCodeAt(0)};`);
+}
+
+function generateMermaidDiagram(filename, title) {
+	const content = readFileSync(join(process.cwd(), filename), 'utf-8');
+	return `<div class="diagram-viewer">
+		<div class="diagram-controls" role="group" aria-label="Diagram zoom">
+			<button type="button" data-zoom="out" disabled>Zoom out</button>
+			<button type="button" data-zoom="in" disabled>Zoom in</button>
+			<button type="button" data-zoom="fit" disabled>Fit width</button>
+		</div>
+		<div class="diagram" role="region" aria-label="${escapeHtml(title)}" tabindex="0"><pre class="mermaid" data-render-status="pending">${escapeHtml(content)}</pre></div>
+	</div><script type="module" src="/js/diagrams.js"></script>`;
 }
 
 //read the application version from the backend pom.xml so it is always in sync with the build
@@ -31,6 +39,11 @@ export default function(config) {
 	config.addPassthroughCopy(`${SOURCE_FOLDER}/fonts`);
 	config.addPassthroughCopy(`${SOURCE_FOLDER}/images`);
 	config.addPassthroughCopy(`${SOURCE_FOLDER}/js`);
+	config.addPassthroughCopy({
+		'node_modules/mermaid/dist/mermaid.esm.min.mjs': 'vendor/mermaid/mermaid.esm.min.mjs',
+		'node_modules/mermaid/dist/chunks/mermaid.esm.min/*.mjs': 'vendor/mermaid/chunks/mermaid.esm.min'
+	});
+	config.addWatchTarget('*.mmd');
 
 	const fqdn = 'docs.rodano.ch';
 	config.addGlobalData('fqdn', fqdn);
@@ -42,7 +55,7 @@ export default function(config) {
 		return `${date.getFullYear()}-${formatDatePart(date.getMonth() + 1)}-${formatDatePart(date.getDate())}`;
 	});
 
-	config.addShortcode('drawio', generateDrawioAddress);
+	config.addShortcode('mermaid', generateMermaidDiagram);
 
 	return {
 		templateFormats: [

@@ -1,0 +1,193 @@
+classDiagram
+	direction LR
+	note "Elements marked Displayable provide<br/>localized shortnames, longnames<br/>and descriptions."
+
+	class Study {
+		<<Displayable>>
+		String id
+		String email
+		String color
+		boolean passwordStrong
+		int passwordLength
+		int passwordValidityDuration
+		boolean passwordUniqueness
+		boolean eproEnabled
+		String eproProfileId
+		String client
+		String clientEmail
+		String protocolNo
+	}
+	class Language {
+		<<Displayable>>
+		String id
+	}
+	class Profile {
+		<<Displayable>>
+		String id
+	}
+	class Feature {
+		<<Displayable>>
+		String id
+		boolean optional
+	}
+	class Menu {
+		<<Displayable>>
+		String id
+	}
+	class PrivacyPolicy {
+		<<Displayable>>
+		String id
+		Map content
+	}
+	class ScopeModel {
+		<<Displayable>>
+		String id
+		String defaultParentId
+		boolean virtual
+		Integer maxNumber
+		Integer expectedNumber
+		String scopeFormat
+	}
+	class EventGroup {
+		<<Displayable>>
+		String id
+		String icon
+	}
+	class EventModel {
+		<<Displayable>>
+		String id
+		int number
+		boolean mandatory
+		int maxOccurrence
+		boolean preventAdd
+		Integer deadline
+		Integer interval
+		ChronoUnit deadlineUnit
+		ChronoUnit intervalUnit
+		String labelPattern
+	}
+	class DatasetModel {
+		<<Displayable>>
+		String id
+		boolean multiple
+		boolean exportable
+		int exportOrder
+		String family
+		boolean master
+	}
+	class FieldModel {
+		<<Displayable>>
+		String id
+		FieldModelType type
+		OperandType dataType
+		boolean plugin
+		String valueFormula
+		boolean readOnly
+		boolean exportable
+		boolean searchable
+		String inlineHelp
+		Map advancedHelp
+		Integer maxLength
+		String matcher
+		Map matcherMessage
+		int maxIntegerDigits
+		int maxDecimalDigits
+		Double minValue
+		Double maxValue
+		boolean withDays
+		boolean withMonths
+		boolean withYears
+		boolean daysMandatory
+		boolean monthsMandatory
+		boolean yearsMandatory
+		Integer minYear
+		Integer maxYear
+	}
+	class PossibleValue {
+		String id
+		Map shortname
+		String exportLabel
+		boolean specify
+	}
+	class FormModel {
+		<<Displayable>>
+		String id
+	}
+	class Layout {
+		String id
+		LayoutType type
+		String datasetModelId
+	}
+	class ColumnHeader {
+		String cssCode
+	}
+	class Line
+	class Cell {
+		String id
+	}
+	class Workflow {
+		<<Displayable>>
+		String id
+		boolean mandatory
+		String actionId
+		boolean unique
+		boolean searchable
+		String aggregateWorkflowId
+		String icon
+	}
+	class WorkflowState {
+		<<Displayable>>
+		String id
+		boolean important
+		String icon
+		String color
+	}
+	class Action {
+		<<Displayable>>
+		String id
+		boolean requireSignature
+		boolean documentable
+	}
+	class Validator {
+		<<Displayable>>
+		String id
+		boolean required
+		boolean script
+		String workflowId
+		Map message
+	}
+
+	Study o--> Language
+	Study o--> Profile
+	Study o--> Feature
+	Study o--> "0..n" Menu
+	Study *--> PrivacyPolicy
+	Study *--> ScopeModel
+	Study *--> DatasetModel
+	Study *--> FormModel
+	Study *--> "0..n" Workflow
+	Study *--> "0..n" Validator
+	ScopeModel o--> "0..n" ScopeModel : parent
+	ScopeModel *--> "0..n" EventGroup
+	ScopeModel *--> "0..n" EventModel
+	ScopeModel o--> "0..n" DatasetModel
+	ScopeModel o--> "0..n" FormModel
+	ScopeModel o--> "0..n" Workflow
+	EventGroup o--> "0..n" EventModel
+	EventModel o--> "0..n" DatasetModel
+	EventModel o--> "0..n" FormModel
+	EventModel o--> "0..n" Workflow
+	DatasetModel *--> "0..n" FieldModel
+	FieldModel *--> "0..n" PossibleValue
+	FieldModel o--> "0..n" Validator
+	FieldModel o--> "0..n" Workflow
+	FormModel *--> "0..n" Layout
+	FormModel o--> "0..n" Workflow
+	Layout *--> "0..n" ColumnHeader
+	Layout *--> "0..n" Line
+	Line *--> "0..n" Cell
+	FieldModel -- Cell
+	Workflow *--> WorkflowState
+	Workflow *--> "0..n" Action
+	WorkflowState o--> "0..n" Action : possible
+	Workflow -- Validator
