@@ -21,14 +21,16 @@
 .workflow-details {
 	flex: 3 1 0;
 	min-width: 8rem;
+	min-height: var(--mat-button-filled-container-height);
+	align-content: center;
 	word-wrap: break-word;
+}
+.workflow-container > button {
+	flex-shrink: 0;
 }
 .workflow-details .mat-icon {
 	vertical-align: middle;
 }
 .expandable {
 	cursor: pointer;
-}
-button + button {
-	margin-left: var(--gap);
 }

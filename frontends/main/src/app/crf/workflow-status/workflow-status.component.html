@@ -26,16 +26,14 @@
 		}
 	</span>
 	@if (displayActions()) {
-		<span>
-			@for (action of actions(); track action.id) {
-				<button
-					type="button"
-					mat-flat-button
-					(click)="executeWorkflowAction(action)">
-					{{ action.shortname | localizeMap }}
-				</button>
-			}
-		</span>
+		@for (action of actions(); track action.id) {
+			<button
+				type="button"
+				mat-flat-button
+				(click)="executeWorkflowAction(action)">
+				{{ action.shortname | localizeMap }}
+			</button>
+		}
 	}
 
 	@if (displayAuditTrail()) {
