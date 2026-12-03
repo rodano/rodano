@@ -1,4 +1,14 @@
 table {
 	width: 100%;
 	table-layout: fixed;
+	border-collapse: collapse;
+}
+td {
+	padding: 0;
+}
+td + td {
+	padding-left: var(--gap);
+}
+tr + tr > td {
+	padding-top: var(--gap);
 }

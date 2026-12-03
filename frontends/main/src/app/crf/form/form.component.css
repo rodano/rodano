@@ -1,5 +1,5 @@
 :host ::ng-deep .block {
-	padding: 0.5rem 1rem 0.5rem 0.5rem;
+	padding: 0.5rem 0;
 	border-radius: var(--mat-sys-corner-extra-small);
 }
 form {
