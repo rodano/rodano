@@ -1,19 +1,16 @@
 name: Release
 
-permissions:
-  # write access required to create the release
-  contents: write
-
+# called by the Test workflow once all tests of a release tag have passed, so the release is never created for a failing version and the attached test reports come from the same run
 on:
-  push:
-    tags:
-    - 'v[0-9]+.[0-9]+.[0-9]+'
-    - 'v[0-9]+.[0-9]+.[0-9]+-rc[0-9]+'
+  workflow_call:
 
 jobs:
   release:
     name: Create GitHub release
     runs-on: ubuntu-latest
+    permissions:
+      # write access required to create the release
+      contents: write
     steps:
       # the full history is required to compute the last modification date of each documentation page
       - name: Checkout the project
@@ -37,8 +34,23 @@ jobs:
         working-directory: ./documentation
         run: npm run pdf
 
-      # the release is created only if the documentation PDFs have been generated
+      - name: Download test reports
+        uses: actions/download-artifact@v8
+        with:
+          pattern: '*-test-report*'
+          path: test-reports
+
+      # artifacts contain files with generic names that must be made unique to be attached to the release
+      - name: Rename test reports
+        run: |
+          mkdir release-assets
+          for module in backend frontend-main frontend-configurator; do
+            report=$(find test-reports/$module-test-report* -name results.pdf)
+            cp "$report" "release-assets/$module-test-report-$GITHUB_REF_NAME.pdf"
+          done
+          cp test-reports/frontend-epro-test-report/test-report.html "release-assets/frontend-epro-test-report-$GITHUB_REF_NAME.html"
+
       - name: Create a GitHub release
-        run: gh release create ${{ github.ref_name }} documentation/_pdf/*.pdf ${{ contains(github.ref_name, 'rc') && '--prerelease' || '' }}
+        run: gh release create ${{ github.ref_name }} documentation/_pdf/*.pdf release-assets/* ${{ contains(github.ref_name, 'rc') && '--prerelease' || '' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

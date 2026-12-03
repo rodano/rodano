@@ -5,13 +5,14 @@ permissions:
   packages: write
   id-token: write
 
-# this will be executed on every push on a branch (hence on every commit) and on every release tag, to include the tag in the test reports
+# this will be executed on every push on a branch (hence on every commit) and on every release tag, to include the tag in the test reports and to create the release once all tests pass
 on:
   push:
     branches:
       - '*'
     tags:
-      - 'v*'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-rc[0-9]+'
 
 jobs:
   ansible:
@@ -296,3 +297,11 @@ jobs:
 
       - name: Test PDF generation
         run: npm test
+
+  release:
+    name: Release
+    if: github.ref_type == 'tag'
+    needs: [ansible, backend, frontend-main, frontend-configurator, frontend-epro, modules-dm-reporter, documentation]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
