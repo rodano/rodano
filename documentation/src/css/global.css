@@ -165,3 +165,53 @@ table {
 		display: block;
 	}
 }
+
+@media print {
+	body, .content {
+		display: block;
+		height: auto;
+	}
+	header, aside {
+		display: none;
+	}
+	main {
+		height: auto;
+		overflow: visible;
+	}
+	article {
+		max-width: none;
+		padding: 0;
+		&:has(.diagram) {
+			height: auto;
+		}
+	}
+	footer {
+		background-color: transparent;
+		color: var(--text-color);
+	}
+	h1, h2, h3, h4, h5, h6 {
+		break-after: avoid;
+	}
+	figure, tr {
+		break-inside: avoid;
+	}
+	.diagram-viewer, .diagram {
+		height: auto;
+		overflow: visible;
+	}
+	.diagram-controls {
+		display: none;
+	}
+	.diagram {
+		& svg {
+			width: var(--diagram-width) !important;
+			max-width: 100% !important;
+			max-height: 23cm;
+			height: auto !important;
+			margin: auto;
+		}
+	}
+	html[data-diagram-orientation="landscape"] .diagram svg {
+		max-height: 15cm;
+	}
+}

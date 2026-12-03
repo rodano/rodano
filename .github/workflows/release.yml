@@ -15,10 +15,30 @@ jobs:
     name: Create GitHub release
     runs-on: ubuntu-latest
     steps:
+      # the full history is required to compute the last modification date of each documentation page
       - name: Checkout the project
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: 'npm'
+          cache-dependency-path: documentation/package-lock.json
+
+      # dependency install scripts are required to download the browser used by Puppeteer
+      - name: Install documentation dependencies
+        working-directory: ./documentation
+        run: npm ci
+
+      - name: Generate documentation PDFs
+        working-directory: ./documentation
+        run: npm run pdf
+
+      # the release is created only if the documentation PDFs have been generated
       - name: Create a GitHub release
-        run: gh release create ${{ github.ref_name }} ${{ contains(github.ref_name, 'rc') && '--prerelease' || '' }}
+        run: gh release create ${{ github.ref_name }} documentation/_pdf/*.pdf ${{ contains(github.ref_name, 'rc') && '--prerelease' || '' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

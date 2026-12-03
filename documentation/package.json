@@ -1,10 +1,12 @@
 {
 	"type": "module",
 	"scripts": {
-		"lint": "eslint .eleventy.js src",
+		"lint": "eslint .eleventy.js src scripts test",
 		"build": "eleventy",
 		"watch": "eleventy --watch",
-		"start": "eleventy --serve"
+		"start": "eleventy --serve",
+		"pdf": "node scripts/generate-pdf.js",
+		"test": "node --test"
 	},
 	"devDependencies": {
 		"@11ty/eleventy": "^3.1.6",
@@ -14,6 +16,10 @@
 		"@stylistic/eslint-plugin": "^5.10.0",
 		"eslint": "^10.8.1",
 		"globals": "^17.11.0",
-		"mermaid": "12.4.1"
+		"mermaid": "12.4.1",
+		"puppeteer": "25.18.1"
+	},
+	"allowScripts": {
+		"puppeteer@25.18.1": true
 	}
 }
