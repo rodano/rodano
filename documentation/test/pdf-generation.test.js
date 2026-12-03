@@ -36,7 +36,7 @@ test('PDF generation', async t => {
 		assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
 		const output = path.join(documentation, '_pdf');
 		const files = await readdir(output);
-		await Promise.all(['domain-class-diagram', 'configuration-class-diagram', 'vision'].map(async page => {
+		await Promise.all(['domain-class-diagram', 'configuration-class-diagram', 'validation-report', 'vision'].map(async page => {
 			const file = files.find(name => name.startsWith(`${page}-v`) && name.endsWith('.pdf'));
 			assert.ok(file, `Missing PDF for ${page}`);
 			const content = await readFile(path.join(output, file));

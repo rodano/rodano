@@ -1,0 +1,232 @@
+<table>
+	<tbody>
+		<tr>
+			<th scope="row">System</th>
+			<td>{{ rodano }}</td>
+		</tr>
+		<tr>
+			<th scope="row">Version</th>
+			<td>{{ version }}</td>
+		</tr>
+		<tr>
+			<th scope="row">Report date</th>
+			<td>{{ "now" | date: "%Y-%m-%d" }}</td>
+		</tr>
+	</tbody>
+</table>
+<nav id="table-of-contents"></nav>
+<section id="introduction">
+	<h2>Introduction</h2>
+	<section id="purpose">
+		<h3>Purpose</h3>
+		<p>This report describes how {{ rodano }} version {{ version }} has been developed and tested, and lists the evidence produced for this version. It is intended for the organizations that use {{ rodano }} in regulated clinical trials (sponsors, contract research organizations, academic institutions, hospitals), to support their own computerized system validation (CSV).</p>
+	</section>
+	<section id="scope">
+		<h3>Scope</h3>
+		<p>This report covers the {{ rodano }} platform version {{ version }}, as published in the source code repository. It does not cover any deployed instance of {{ rodano }}, its infrastructure, or the configuration of any study: they are under the responsibility of the organization that deploys and uses them.</p>
+	</section>
+	<section id="regulatory-context">
+		<h3>Regulatory context</h3>
+		<p>This report refers to the following regulations and guidelines:</p>
+		<ul>
+			<li>ISPE GAMP 5 (second edition), a risk-based approach to compliant GxP computerized systems;</li>
+			<li>21 CFR Part 11, electronic records and electronic signatures, of the US Food and Drug Administration;</li>
+			<li>EudraLex volume 4, Annex 11, computerised systems, of the European Commission;</li>
+			<li>ICH E6(R3), guideline for good clinical practice.</li>
+		</ul>
+		<p>According to GAMP 5, {{ rodano }} is a configurable product (category 4): each study is defined by a configuration built with the configurator, without changing the source code. The validation effort of a regulated user should therefore focus on the configuration of their study and on their intended use, relying on the evidence of the product described in this report.</p>
+	</section>
+</section>
+<section id="open-source-context">
+	<h2>Open source context</h2>
+	<p>{{ rodano }} is an open source project, published under the GNU Affero General Public License version 3. No company stands behind the project, and its development is not governed by a quality management system (QMS). Consequently:</p>
+	<ul>
+		<li>{{ rodano }} is provided without any warranty, as stated in its license;</li>
+		<li>this report does not state that {{ rodano }} is validated: a computerized system can only be validated by a regulated user, for their intended use and in their environment;</li>
+		<li>this report is not signed, and no person or organization takes responsibility for the use of {{ rodano }} in a regulated context;</li>
+		<li>the source code, the documentation, the test suites and their history are publicly available, so they can be audited by any regulated user as part of their supplier assessment.</li>
+	</ul>
+	<section id="responsibilities">
+		<h3>Responsibilities</h3>
+		<table>
+			<thead>
+				<tr>
+					<th scope="col" style="width: 50%;">The {{ rodano }} project provides</th>
+					<th scope="col">The regulated user is responsible for</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>
+						<ul>
+							<li>the source code and its complete history;</li>
+							<li>the documentation of each version: vision, system description, design conventions, technical specifications, class diagrams and this report;</li>
+							<li>automated test suites, executed for each change and for each release;</li>
+							<li>the test reports of each release;</li>
+							<li>release notes listing the changes of each version;</li>
+							<li>a public issue tracker for known issues;</li>
+							<li>Docker images, and deployment scripts given as a starting point, which are not covered by this report.</li>
+						</ul>
+					</td>
+					<td>
+						<ul>
+							<li>the assessment of {{ rodano }} as a supplier;</li>
+							<li>the risk assessment of their intended use;</li>
+							<li>the installation qualification (IQ) in their infrastructure;</li>
+							<li>the operational qualification (OQ), which may reuse the test reports of the release after assessment;</li>
+							<li>the performance qualification (PQ) or user acceptance testing of their intended use;</li>
+							<li>the validation of the configuration of each study;</li>
+							<li>the procedures (SOPs) and the training of the users;</li>
+							<li>the management of user accounts and roles;</li>
+							<li>the security, backup, restoration and business continuity of their infrastructure;</li>
+							<li>the change control of upgrades and the periodic review of the system.</li>
+						</ul>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</section>
+</section>
+<section id="system-description">
+	<h2>System description</h2>
+	<p>{{ rodano }} is a web-based electronic data capture (EDC) system used to collect, review and export the data of the subjects enrolled in clinical trials, including electronic case report forms (eCRF) and electronic patient-reported outcomes (ePRO).</p>
+	<p>Its functionalities, components and architecture are described in the <a href="system-description.html">System description</a> document of the same version, attached to the release as <code>system-description-{{ version }}.pdf</code>.</p>
+</section>
+<section id="development-process">
+	<h2>Development and release process</h2>
+	<p>The development of {{ rodano }} follows these practices, which are enforced by the continuous integration of the source code repository:</p>
+	<ul>
+		<li>all changes to the source code, the configuration and the documentation are versioned in Git, with their author and date;</li>
+		<li>the coding conventions described in the <a href="design-conventions.html">Design conventions</a> document are checked by linters (Checkstyle for the backend, ESLint for the frontends and the documentation);</li>
+		<li>all automated test suites are executed for each change pushed to the repository;</li>
+		<li>versions are released following a Git-flow process, optionally preceded by release candidates, and identified by a Git tag;</li>
+		<li>a release is created only when all linters and test suites pass on the tagged version;</li>
+		<li>each release includes the documentation of the version, this report, the test reports and the release notes; the backend package and the Docker images are published with the version number.</li>
+	</ul>
+</section>
+<section id="test-evidence">
+	<h2>Test evidence</h2>
+	<p>The following automated test suites have been executed on version {{ version }} without failures. Their reports are attached to the GitHub release of the version, named after the component and the release tag (for example <code>backend-test-report-v1.0.0.pdf</code>). The PDF reports identify skipped tests, which must not be interpreted as passing evidence.</p>
+	<table>
+		<thead>
+			<tr>
+				<th scope="col">Component</th>
+				<th scope="col">Tests</th>
+				<th scope="col">Report format</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>Backend</td>
+				<td>unit and integration tests, executed against a MariaDB database; they cover the business rules, the HTTP API, the security and the regulatory requirements</td>
+				<td>PDF</td>
+			</tr>
+			<tr>
+				<td>Main frontend</td>
+				<td>unit tests</td>
+				<td>PDF</td>
+			</tr>
+			<tr>
+				<td>Configurator</td>
+				<td>tests executed in a browser</td>
+				<td>PDF</td>
+			</tr>
+			<tr>
+				<td>ePRO frontend</td>
+				<td>unit tests</td>
+				<td>HTML</td>
+			</tr>
+		</tbody>
+	</table>
+	<p>The test suites have the following limitations, which must be considered in the risk assessment of the regulated user:</p>
+	<ul>
+		<li>the backend integration tests use the bundled illustrative TEST study configuration, not the regulated user's intended configuration;</li>
+		<li>they include no manual testing and no user acceptance testing;</li>
+		<li>backend code coverage is measured and its CSV summary is attached to each release; no minimum coverage threshold is enforced.</li>
+	</ul>
+</section>
+<section id="regulatory-requirements">
+	<h2>Regulatory requirements</h2>
+	<p>The following table maps the main requirements of 21 CFR Part 11 and EU GMP Annex 11 to the functionalities of {{ rodano }}, and to the evidence of version {{ version }}. Requirements are specified in the <a href="technical-specifications.html">Technical specifications</a> document, and the "Requirements" table of the backend test report lists the tests that verify each of them, with their status. Sections also refer to the Technical specifications document.</p>
+	<table>
+		<thead>
+			<tr>
+				<th scope="col">Requirement</th>
+				<th scope="col">{{ rodano }}</th>
+				<th scope="col">Evidence</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>Validation of the system<br/>Part 11 §11.10(a), Annex 11 §4</td>
+				<td>Automated test suites, executed for each change and each release.</td>
+				<td>{% requirement "REPRESENTATIVE_STUDY", "/technical-specifications.html" %}. Test reports of the release. The regulated user must validate the intended-use configuration.</td>
+			</tr>
+			<tr>
+				<td>Accurate and complete copies of records<br/>Part 11 §11.10(b), Annex 11 §8</td>
+				<td>Data exports, audit trail exports, and PDF archives of the case report forms including their audit trails.</td>
+				<td>{% requirement "DATA_EXPORT", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_EXPORT", "/technical-specifications.html" %}, {% requirement "CRF_ARCHIVE", "/technical-specifications.html" %}. Tests verify the audit trail CSV export and that CRF archive PDFs include field values and field and workflow audit history.</td>
+			</tr>
+			<tr>
+				<td>Protection of records<br/>Part 11 §11.10(c), Annex 11 §7</td>
+				<td>Clinical data deletions are logical and can be reverted. Automated tests verify that a removed scope remains stored, is hidden from a user without the MANAGE_REMOVED_DATA feature, and becomes visible after restoration. Removing or restoring a scope, event or dataset requires a non-blank rationale. Tests also verify that locking a scope propagates to descendants and events, and that locked scopes and events prevent field changes.</td>
+				<td>{% requirement "LOGICAL_DELETION", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_REASON", "/technical-specifications.html" %}, {% requirement "SCOPE_LOCK", "/technical-specifications.html" %}, {% requirement "EVENT_LOCK", "/technical-specifications.html" %}. Backups and retention are under the responsibility of the regulated user.</td>
+			</tr>
+			<tr>
+				<td>Limited system access<br/>Part 11 §11.10(d), Annex 11 §12</td>
+				<td>Each user is identified by a unique email and a password. Successful and failed logins are recorded. Sessions expire after a period of inactivity and after a maximum duration. Removing a user or resetting their password revokes all their sessions. Changing a password revokes the other sessions of the user, and keeps the session used to change it.</td>
+				<td>{% requirement "USER_ID", "/technical-specifications.html" %}, {% requirement "USER_LOGIN_TRAIL", "/technical-specifications.html" %}, {% requirement "REMOVED_USER_LOGIN", "/technical-specifications.html" %}, {% requirement "SESSION_EXPIRATION", "/technical-specifications.html" %}, {% requirement "SESSION_REVOCATION", "/technical-specifications.html" %}. Sections "Identification", "Authentication" and "Sessions".</td>
+			</tr>
+			<tr>
+				<td>Audit trail<br/>Part 11 §11.10(e), Annex 11 §9, ICH E6(R3)</td>
+				<td>The application records entity modifications with the actor, time, values and action context, and exposes audit history through read-only version endpoints.</td>
+				<td>{% requirement "AUDIT_TRAIL", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_HISTORY", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_TIME", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_TIMEFRAME", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_REASON", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_ACCESS", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_IMMUTABILITY", "/technical-specifications.html" %}. Tests verify that the scope and field versions endpoints return previous values after updates, scope history is restricted by the actor's relationship timeframe, and PUT/DELETE requests against a scope versions endpoint are rejected without changing its history. History access and immutability are not yet tested for every entity type. Sections "Audit trails" and "Audit action".</td>
+			</tr>
+			<tr>
+				<td>Operational checks<br/>Part 11 §11.10(f)</td>
+				<td>Manual workflow actions are accepted only in states that allow them, and only profiles granted the action may perform it. Tests verify that the API rejects a repeated signature action after signing and denies the signature action to a data-manager profile without that right.</td>
+				<td>{% requirement "WORKFLOW_SEQUENCE", "/technical-specifications.html" %}, {% requirement "WORKFLOW_PROFILE_RIGHTS", "/technical-specifications.html" %}.</td>
+			</tr>
+			<tr>
+				<td>Authority checks<br/>Part 11 §11.10(g), Annex 11 §12</td>
+				<td>Users get rights through roles, each made of a profile and a scope. A center investigator can read patients in their role's scope but not outside it. A read-only profile can view patient data but cannot modify it. An ePRO robot can read its assigned patient scope but not another patient's scope; the backend checks rights for each request.</td>
+				<td>{% requirement "ROLE_RIGHTS", "/technical-specifications.html" %}, {% requirement "PRIVATE_RESOURCE_ACCESS", "/technical-specifications.html" %}, {% requirement "SCOPE_ACCESS", "/technical-specifications.html" %}, {% requirement "READ_ONLY_PROFILE", "/technical-specifications.html" %}, {% requirement "EPRO_SUBJECT_ACCESS", "/technical-specifications.html" %}. Sections "Roles" and "User rights on scopes".</td>
+			</tr>
+			<tr>
+				<td>Checks of data entry<br/>Annex 11 §5 and §6</td>
+				<td>Field values are checked against their field model. Tests cover string length, integer and decimal formats, date and time values, and select options. Required values raise queries through workflows, while blocking validators prevent invalid values from being saved.</td>
+				<td>{% requirement "FIELD_VALIDATION", "/technical-specifications.html" %}, {% requirement "BLOCKING_VALIDATOR", "/technical-specifications.html" %}. Section "Field processing and validation".</td>
+			</tr>
+			<tr>
+				<td>Documentation control<br/>Part 11 §11.10(k), Annex 11 §4</td>
+				<td>The documentation is versioned with the source code and published with each release.</td>
+				<td>Documentation attached to the release.</td>
+			</tr>
+			<tr>
+				<td>Electronic signatures<br/>Part 11 §11.50 to §11.200, Annex 11 §14</td>
+				<td>A workflow action can be configured to require a signature: the user must enter their email and password again, and confirm a configurable statement. The action is recorded in the audit trail with the user and the date and time.</td>
+				<td>{% requirement "ELECTRONIC_SIGNATURE", "/technical-specifications.html" %}. The signed statement is not stored in the audit trail; CRF archives use the current configuration. Incorrect signature passwords do not count toward the login attempt limit. The regulated user must assess these limitations and verify the signature dialog.</td>
+			</tr>
+			<tr>
+				<td>Password controls<br/>Part 11 §11.300, Annex 11 §12</td>
+				<td>Passwords must satisfy length and character requirements, can expire, cannot be reused, and are stored as bcrypt hashes. Users are locked out after a configurable number of failed login attempts.</td>
+				<td>{% requirement "USER_CAN_CHANGE_PASSWORD", "/technical-specifications.html" %}, {% requirement "CHECK_PASSWORD_LENGTH", "/technical-specifications.html" %}, {% requirement "REQUIRED_PASSWORD_CHARACTERS", "/technical-specifications.html" %}, {% requirement "COMPARE_TO_PREVIOUS_PASSWORDS", "/technical-specifications.html" %}, {% requirement "PASSWORD_DURATION", "/technical-specifications.html" %}, {% requirement "MUST_CHANGE_PASSWORD", "/technical-specifications.html" %}, {% requirement "LIMITED_PASSWORD_ATTEMPTS", "/technical-specifications.html" %}, {% requirement "PASSWORD_HASHING", "/technical-specifications.html" %}. Section "Password management".</td>
+			</tr>
+			<tr>
+				<td>Training, procedures, change control, periodic review, incident management, business continuity<br/>Part 11 §11.10(i) and §11.10(j), Annex 11 §2, §10, §11, §13 and §16</td>
+				<td>Not covered by the software.</td>
+				<td>Under the responsibility of the regulated user. The release notes support the change control of upgrades.</td>
+			</tr>
+		</tbody>
+	</table>
+</section>
+<section id="changes-and-known-issues">
+	<h2>Changes and known issues</h2>
+	<p>The changes included in version {{ version }} are listed in the release notes of the version, generated from the history of the source code and published with the <a href="https://github.com/rodano/rodano/releases">GitHub release</a>.</p>
+	<p>Known issues are tracked in the public <a href="https://github.com/rodano/rodano/issues">issue tracker</a> of the project. Regulated users should review the issues open at the time of their validation, and report the issues they find.</p>
+</section>
+<section id="conclusion">
+	<h2>Conclusion</h2>
+	<p>{{ rodano }} version {{ version }} satisfies the release criteria of the project: all linters and automated test suites complete without failures, and the documentation, the test reports and the release notes have been generated for this version. Skipped tests are identified in the PDF test reports.</p>
+	<p>This report and its evidence can be used by a regulated user as input to their own validation. The suitability of {{ rodano }} for a given intended use must be established by each regulated user, according to their risk assessment and their procedures.</p>
+</section>

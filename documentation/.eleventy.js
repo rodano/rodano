@@ -24,10 +24,13 @@ function generateMermaidDiagram(filename, title) {
 	</div><script type="module" src="/js/diagrams.js"></script>`;
 }
 
-//a requirement is defined here and becomes a link target
-function generateRequirement(id) {
+//without a page, the requirement is defined here and becomes a link target; with a page, it references the definition in that page
+function generateRequirement(id, page) {
 	if(!/^[A-Z][A-Z0-9_]*$/.test(id)) {
 		throw new Error(`Invalid requirement identifier "${id}", it must be written in UPPER_SNAKE_CASE`);
+	}
+	if(page) {
+		return `<a class="requirement" href="${escapeHtml(page)}#${id}">${id}</a>`;
 	}
 	return `<span class="requirement" id="${id}">${id}</span>`;
 }

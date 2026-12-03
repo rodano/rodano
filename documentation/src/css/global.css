@@ -156,6 +156,13 @@ table {
 	}
 }
 
+a.requirement {
+	text-decoration: none;
+	&:hover {
+		text-decoration: underline;
+	}
+}
+
 #table-of-contents {
 	&:empty {
 		display: none;

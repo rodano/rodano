@@ -1,0 +1,6 @@
+{
+	"title": "Validation report",
+	"layout": "base",
+	"permalink": "validation-report.html",
+	"eleventyExcludeFromCollections": true
+}
