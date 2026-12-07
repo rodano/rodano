@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import ch.rodano.api.exception.http.MissingArgumentException;
 import ch.rodano.configuration.exceptions.NoRespectForConfigurationException;
 import ch.rodano.configuration.model.dataset.DatasetModel;
 import ch.rodano.configuration.model.feature.FeatureStatic;
@@ -173,6 +174,7 @@ public class DatasetServiceImpl implements DatasetService {
 
 	@Override
 	public void delete(final Scope scope, final Optional<Event> event, final Dataset dataset, final DatabaseActionContext context, final String rationale) {
+		checkRationale(rationale);
 		utilsService.checkNotRemoved(scope, event);
 		utilsService.checkNotLocked(scope, event);
 
@@ -199,6 +201,7 @@ public class DatasetServiceImpl implements DatasetService {
 
 	@Override
 	public void restore(final Scope scope, final Optional<Event> event, final Dataset dataset, final DatabaseActionContext context, final String rationale) {
+		checkRationale(rationale);
 		utilsService.checkNotRemoved(scope, event);
 		utilsService.checkNotLocked(scope, event);
 
@@ -222,6 +225,12 @@ public class DatasetServiceImpl implements DatasetService {
 		rules = studyService.getStudy().getEventActions().get(WorkflowAction.RESTORE_DATASET);
 		if(rules != null && !rules.isEmpty()) {
 			ruleService.execute(state, rules, context);
+		}
+	}
+
+	private void checkRationale(final String rationale) {
+		if(StringUtils.isBlank(rationale)) {
+			throw new MissingArgumentException("rationale");
 		}
 	}
 

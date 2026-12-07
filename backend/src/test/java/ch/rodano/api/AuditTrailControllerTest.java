@@ -33,6 +33,7 @@ import ch.rodano.core.services.bll.scope.ScopeService;
 import ch.rodano.core.services.bll.scope.ScopeRelationService;
 import ch.rodano.core.services.bll.user.UserService;
 import ch.rodano.core.services.bll.workflowStatus.WorkflowStatusService;
+import ch.rodano.core.services.dao.dataset.DatasetDAOService;
 import ch.rodano.core.services.dao.event.EventDAOService;
 import ch.rodano.core.services.dao.scope.ScopeDAOService;
 import ch.rodano.test.SpringTestConfiguration;
@@ -55,6 +56,9 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 
 	@Autowired
 	private DatasetService datasetService;
+
+	@Autowired
+	private DatasetDAOService datasetDAOService;
 
 	@Autowired
 	private FormService formService;
@@ -390,6 +394,40 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 			.exchange().expectStatus().isOk()
 			.expectBody()
 			.jsonPath("$[-1].id").isEqualTo(firstUpdatedId);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "", " ", "\t\n" })
+	@DisplayName("Dataset removal and restoration reject blank rationales")
+	@Tag("AUDIT_TRAIL_REASON")
+	public void datasetRemovalAndRestorationRejectBlankRationales(final String rationale) {
+		final var dataset = datasetService.create(
+			patient,
+			studyService.getStudy().getDatasetModel("DMT_GRID"),
+			context,
+			"Create dataset for rationale validation"
+		);
+		final var datasetPk = dataset.getPk();
+		final var createdHistoryCount = datasetDAOService.getAuditTrails(dataset, Optional.empty(), Optional.empty()).size();
+
+		client.put().uri("/scopes/{scopePk}/datasets/{datasetPk}/remove?rationale={rationale}", patient.getPk(), datasetPk, rationale)
+			.exchange().expectStatus().isBadRequest();
+		unitOfWorkService.clear();
+		assertAll(
+			() -> assertFalse(datasetDAOService.getDatasetByPk(datasetPk).isRemoved()),
+			() -> assertEquals(createdHistoryCount, datasetDAOService.getAuditTrails(dataset, Optional.empty(), Optional.empty()).size())
+		);
+
+		datasetService.delete(patient, Optional.empty(), dataset, context, "Remove dataset for rationale validation");
+		unitOfWorkService.clear();
+		final var removedHistoryCount = datasetDAOService.getAuditTrails(dataset, Optional.empty(), Optional.empty()).size();
+		client.put().uri("/scopes/{scopePk}/datasets/{datasetPk}/restore?rationale={rationale}", patient.getPk(), datasetPk, rationale)
+			.exchange().expectStatus().isBadRequest();
+		unitOfWorkService.clear();
+		assertAll(
+			() -> assertTrue(datasetDAOService.getDatasetByPk(datasetPk).isRemoved()),
+			() -> assertEquals(removedHistoryCount, datasetDAOService.getAuditTrails(dataset, Optional.empty(), Optional.empty()).size())
+		);
 	}
 
 	private void updateField(final Long datasetPk, final String value) {
