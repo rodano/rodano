@@ -373,8 +373,10 @@
 		<h3>Deletion</h3>
 		<p>When a scope is deleted by a user, its <em>deleted</em> flag is set to <em>true</em> and all the scope
 			deletion <a href="#rules">rules</a> are executed on the scope. The deleted scope can be restored by a
-			user with the appropriate rights. Note that if a parent scope is deleted, it and its descendants will only
-			be visible to authorized users, even though the descendant scopes are not deleted.</p>
+			user with the appropriate rights. Scope searches only return deleted scopes to users with the
+			<em>MANAGE_REMOVED_DATA</em> feature (tested in {% requirement "LOGICAL_DELETION" %}). Note that if a parent
+			scope is deleted, it and its descendants will only be visible to authorized users, even though the descendant
+			scopes are not deleted.</p>
 	</section>
 	<section id="scope-restoration">
 		<h3>Restoration</h3>
