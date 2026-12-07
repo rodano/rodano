@@ -581,6 +581,10 @@
 		</ol>
 		<p>Note that the status can not be modified if the associated <em>workflowable</em> object is <a href="#lock">locked</a>.</p>
 	</section>
+	<section id="workflow-status-signature">
+		<h3>Electronic signature</h3>
+		<p>A workflow action can require the current user to confirm it with their email and password. Robots cannot perform such an action. When the action changes the workflow status, the audit trail records the user and the time of the change (tested in {% requirement "ELECTRONIC_SIGNATURE" %}).</p>
+	</section>
 	<section id="workflow-status-deletion">
 		<h3>Deletion</h3>
 		A workflow status is deleted whenever an object to which it is attached to is reset or deleted.
