@@ -160,7 +160,7 @@ export default async function test(bundle, assert, driver) {
 		});
 
 		//add event group UNSCHEDULED
-		/*await feature.it('adds a event group (FS_EVENT_GROUP_001)', async () => {
+		/*await feature.it('adds a event group', async () => {
 			await driver.click('#tree img[title="Add event group"]');
 			await driver.wait();
 			await driver.type('#event_group_id', 'UNSCHEDULED');
@@ -834,7 +834,7 @@ export default async function test(bundle, assert, driver) {
 		});
 
 		//edit event group SCHEDULING
-		/*await feature.it('edits event group (FS_EVENT_GROUP_002)', async () => {
+		/*await feature.it('edits event group', async () => {
 			await driver.click('#tree ul.event_group > li a[href="#node=Study:TEST|EventGroup:SCHEDULING"]');
 			await driver.wait();
 			await driver.type('#event_group_id', 'PLANNING');
@@ -1173,7 +1173,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes event group (FS_EVENT_GROUP_004)', async () => {
+		await feature.it('deletes event group', async () => {
 			assert.equal(study.eventGroups.length, 1, 'Event group is deleted');
 		});*/
 
@@ -1221,7 +1221,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes menu and updates profiles (FS_RESOURCE_CATEGORY_004, FS_RESOURCE_CATEGORY_005)', async () => {
+		await feature.it('deletes resource category and updates profiles (FS_RESOURCE_CATEGORY_004, FS_RESOURCE_CATEGORY_005)', async () => {
 			assert.equal(study.resourceCategories.length, resource_categories_number - 1, 'Resource category is deleted');
 			assert.equal(study.getProfile('INVESTIGATOR').grantedCategoryIds.length, 0, 'Resource category is deleted from profile');
 		});

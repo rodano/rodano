@@ -435,14 +435,14 @@ export default async function test(bundle, assert) {
 
 	await bundle.describe('Workflow', async feature => {
 		//change workflow id
-		await feature.it('updates profiles and workflow widgets when a workflow is updated (FS_WORKFLOW_003, FS_WORKFLOW_020)', () => {
+		await feature.it('updates profiles and workflow widgets when a workflow is updated (FS_WORKFLOW_003, FS_WORKFLOW_014)', () => {
 			workflow_2.id = 'DATA_VERIFICATION';
 			assert.notOk(profile.grantedWorkflowIds.hasOwnProperty('SDV'), 'Profile no more contains a workflow with id "SDV"');
 			assert.ok(profile.grantedWorkflowIds.hasOwnProperty('DATA_VERIFICATION'), 'Profile contains workflow with id "DATA_VERIFICATION"');
 			assert.equal(workflow_widget.workflowStatesSelectors[0].workflowId, 'DATA_VERIFICATION', 'Workflow widget is updated when the id of its associated workflow is modified');
 		});
 
-		await feature.it('updates validators when a workflow is updated (FS_WORKFLOW_003, FS_WORKFLOW_021)', () => {
+		await feature.it('updates validators when a workflow is updated (FS_WORKFLOW_003, FS_WORKFLOW_015)', () => {
 			validator_2.workflowId = workflow_4.id;
 			workflow_4.id = 'IMPORTANT_FLAG';
 			assert.equal(validator_2.workflowId, 'IMPORTANT_FLAG', 'Property workflowId is now set to "IMPORTANT_FLAG" for validator "MUST_BE_AFTER_STUDY_START_DATE"');
@@ -509,7 +509,7 @@ export default async function test(bundle, assert) {
 
 	await bundle.describe('ScopeModel', async feature => {
 		//change scope model id
-		await feature.it('updates profiles and other scope models when a scope model is updated (FS_SCOPE_MODEL_003, FS_SCOPE_MODEL_004, FS_SCOPE_MODEL_005)', () => {
+		await feature.it('updates profiles and other scope models when a scope model is updated (FS_SCOPE_MODEL_003, FS_SCOPE_MODEL_004)', () => {
 			scope_model_3.id = 'GROUP';
 			assert.notOk(profile.isAssignedRight(Entities.ScopeModel, 'SUBSTUDY', 'WRITE'), 'Profile no more contains id of scope model "SUBSTUDY"');
 			assert.ok(profile.isAssignedRight(Entities.ScopeModel, 'GROUP', 'WRITE'), 'Profile contains id of scope model "GROUP"');
@@ -544,15 +544,19 @@ export default async function test(bundle, assert) {
 
 	await bundle.describe('EventModel', async feature => {
 		//change event model id
-		await feature.it('updates profiles when an event model is updated (FS_EVENT_MODEL_002, FS_EVENT_MODEL_003)', () => {
+		await feature.it('updates profiles and other event models when an event model is updated (FS_EVENT_MODEL_002, FS_EVENT_MODEL_003, FS_EVENT_MODEL_004)', () => {
+			event_model_2.blockedEventModelIds = [event_model.id];
 			event_model.id = 'FIRST_VISIT';
+			assert.similar(event_model_2.blockedEventModelIds, ['FIRST_VISIT'], 'Event model "SCREENING" blocks event model "FIRST_VISIT"');
 			assert.notOk(profile.isAssignedRight(Entities.EventModel, 'BASELINE_VISIT', 'WRITE'), 'Profile no more contains id of event model "BASELINE_VISIT"');
 			assert.ok(profile.isAssignedRight(Entities.EventModel, 'FIRST_VISIT', 'WRITE'), 'Profile contains id of event model "FIRST_VISIT"');
 		});
 
 		//delete event model
-		await feature.it('deletes event model properly and updates profiles (FS_EVENT_MODEL_005, FS_EVENT_MODEL_006)', () => {
+		await feature.it('deletes event model properly and updates profiles and other event models (FS_EVENT_MODEL_005, FS_EVENT_MODEL_006, FS_EVENT_MODEL_007)', () => {
+			event_model.impliedEventModelIds = ['SCREENING'];
 			event_model_2['delete']();
+			assert.equal(event_model.impliedEventModelIds.length, 0, 'Event model "FIRST_VISIT" no more implies event model "SCREENING"');
 			assert.notOk(scope_model.eventModels.includes(event_model_2), 'Scope model no more contains event model that has been deleted');
 			assert.notOk(profile.isAssignedRight(Entities.EventModel, 'SCREENING', 'WRITE'), 'Profile no more contains id of event model "SCREENING"');
 		});

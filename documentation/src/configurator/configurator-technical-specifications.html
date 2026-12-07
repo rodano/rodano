@@ -55,48 +55,6 @@
 			</ul>
 		</section>
 	</section>
-	<section id="country">
-		<h3>Country</h3>
-		<section id="add-a-country">
-			<h4>Add a country</h4>
-			<p>It should be possible to add a country.</p>
-			<h5>Process</h5>
-			<p>The user moves his mouse over the "Country" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates country settings.</p>
-			<h5>Pre-conditions</h5>
-			<ul>
-				<li>Id of the new country must not already exist in the configuration.</li>
-			</ul>
-			<h5>Post-conditions</h5>
-			<ul>
-				<li>A new country is added in the configuration (<code>FS_COUNTRY_001</code>).</li>
-			</ul>
-		</section>
-		<section id="edit-a-country">
-			<h4>Edit a country</h4>
-			<p>It should be possible to edit a country.</p>
-			<h5>Process</h5>
-			<p>The user selects a country in the nodes tree. The application shows an edition panel and the user updates country settings.</p>
-			<h5>Pre-conditions</h5>
-			<ul>
-				<li>The new country id must not already exist in the configuration.</li>
-			</ul>
-			<h5>Post-conditions</h5>
-			<ul>
-				<li>Country settings have been updated (<code>FS_COUNTRY_002</code>).</li>
-			</ul>
-		</section>
-		<section id="delete-a-country">
-			<h4>Delete a country</h4>
-			<p>It should be possible to delete a country.</p>
-			<h5>Process</h5>
-			<p>The user moves his mouse over the country on the node tree and click on the deletion icon (red cross).</p>
-			<h5>Pre-conditions</h5>
-			<h5>Post-conditions</h5>
-			<ul>
-				<li>The country has been deleted (<code>FS_COUNTRY_003</code>).</li>
-			</ul>
-		</section>
-	</section>
 	<section id="profile">
 		<h3>Profile</h3>
 		<section id="add-a-profile">
@@ -224,6 +182,50 @@
 			<ul>
 				<li>The menu has been deleted (<code>FS_MENU_004</code>).</li>
 				<li>Menu id has been removed in "Profile/Menus" matrix (<code>FS_MENU_005</code>).</li>
+			</ul>
+		</section>
+	</section>
+	<section id="resource-category">
+		<h3>Resource category</h3>
+		<section id="add-a-resource-category">
+			<h4>Add a resource category</h4>
+			<p>It should be possible to add a resource category.</p>
+			<h5>Process</h5>
+			<p>The user moves his mouse over the "Resource category" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates resource category settings.</p>
+			<h5>Pre-conditions</h5>
+			<ul>
+				<li>Id of the new resource category must not already exist in the configuration.</li>
+			</ul>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>A new resource category is added in the configuration (<code>FS_RESOURCE_CATEGORY_001</code>).</li>
+			</ul>
+		</section>
+		<section id="edit-a-resource-category">
+			<h4>Edit a resource category</h4>
+			<p>It should be possible to edit a resource category.</p>
+			<h5>Process</h5>
+			<p>The user selects a resource category in the nodes tree. The application shows an edition panel and the user updates resource category settings.</p>
+			<h5>Pre-conditions</h5>
+			<ul>
+				<li>The new resource category id must not already exist in the configuration.</li>
+			</ul>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>Resource category settings have been updated (<code>FS_RESOURCE_CATEGORY_002</code>).</li>
+				<li>Resource category id has been updated in every profile which is granted the resource category (<code>FS_RESOURCE_CATEGORY_003</code>).</li>
+			</ul>
+		</section>
+		<section id="delete-a-resource-category">
+			<h4>Delete a resource category</h4>
+			<p>It should be possible to delete a resource category.</p>
+			<h5>Process</h5>
+			<p>The user moves his mouse over the resource category on the node tree and click on the deletion icon (red cross).</p>
+			<h5>Pre-conditions</h5>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>The resource category has been deleted (<code>FS_RESOURCE_CATEGORY_004</code>).</li>
+				<li>Resource category id has been removed from every profile which is granted the resource category (<code>FS_RESOURCE_CATEGORY_005</code>).</li>
 			</ul>
 		</section>
 	</section>
@@ -490,6 +492,8 @@
 				<li>Workflow id has been updated in every event model which has a reference to the workflow (<code>FS_WORKFLOW_005</code>).</li>
 				<li>Workflow id has been updated in every form model which has a reference to the workflow (<code>FS_WORKFLOW_006</code>).</li>
 				<li>Workflow id has been updated in every field model which has a reference to the workflow (<code>FS_WORKFLOW_007</code>).</li>
+				<li>Workflow id has been updated in every workflow widget which has a reference to the workflow (<code>FS_WORKFLOW_014</code>).</li>
+				<li>Workflow id has been updated in every validator which has a reference to the workflow (<code>FS_WORKFLOW_015</code>).</li>
 			</ul>
 		</section>
 		<section id="delete-a-workflow">
