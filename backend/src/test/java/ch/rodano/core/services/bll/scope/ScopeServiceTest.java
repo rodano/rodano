@@ -220,14 +220,20 @@ public class ScopeServiceTest extends DatabaseTest {
 		assertEquals(3, stak.getMonth().getValue());
 	}
 
-	// TODO we should probably test the subscription restrictions, but this tests nothing
 	@Test
-	@Disabled
-	@DisplayName("Test subscription restrictions")
+	@DisplayName("Subscription restrictions are saved and restored with the scope")
 	public void stepMTestSubscriptionRestrictions() {
+		final var scope = testHelperService.createCenter(context);
 		final var restriction = new SubscriptionRestriction();
-		restriction.setModel("Country");
+		restriction.setModel("COUNTRY");
 		restriction.getScopeIds().add(scopeDAOService.getScopeByCode("FR").getId());
+		restriction.setValues(List.of("allowed"));
+		scope.getData().getSubscriptionRestrictions().add(restriction);
+		scopeService.save(scope, context, TEST_RATIONALE);
+		unitOfWorkService.clear();
+
+		final var saved = scopeDAOService.getScopeByPk(scope.getPk()).getData().getSubscriptionRestrictions();
+		assertEquals(List.of(restriction), saved);
 	}
 
 	@Test
