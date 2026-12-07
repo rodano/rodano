@@ -629,13 +629,13 @@
 	</section>
 	<section id="identification">
 		<h3>Identification</h3>
-		<p>A user is identified by a unique email which serves as the user’s ID and a secret password (as described in 11.10 (d) of 21 CFR Part 11 and tested in <em>USER_ID</em>).</p>
+		<p>A user is identified by a unique email which serves as the user’s ID and a secret password (as described in 11.10 (d) of 21 CFR Part 11 and tested in {% requirement "USER_ID" %}).</p>
 	</section>
 	<section id="authentication">
 		<h3>Authentication</h3>
 		<p>A user can log into the system by using their verified email and their secret password. All successful and
 			unsuccessful login attempts are <a href="#audit-trails">audit trailed</a> (as described in 11.10 (d) of
-			21 CFR Part 11 and tested in <em>USER_LOGIN_TRAIL</em>).</p>
+			21 CFR Part 11 and tested in {% requirement "USER_LOGIN_TRAIL" %}).</p>
 	</section>
 	<section id="email-verification">
 		<h3>Email verification</h3>
@@ -661,7 +661,7 @@
 		<section id="modification">
 			<h4>Modification</h4>
 			<p>Any logged-in user can modify their password anytime (as described in 11.10 (d) of 21 CFR Part 11 and
-				tested in <em>USER_CAN_CHANGE_PASSWORD</em>). A user’s password can be modified in several ways:</p>
+				tested in {% requirement "USER_CAN_CHANGE_PASSWORD" %}). A user’s password can be modified in several ways:</p>
 			<ol>
 				<li>When a user activates his first role, the user needs to choose his password.</li>
 				<li>A logged-in user can modify his password anytime using his current password as confirmation.</li>
@@ -670,7 +670,7 @@
 		<section id="length-and-required-characters">
 			<h4>Length and required characters</h4>
 			<p>Any user password is subject to password requirements (as described in 11.10 (d) of 21 CFR Part 11 and
-				tested in <em>CHECK_PASSWORD_LENGTH</em>). A user’s password must have a length of at least six
+				tested in {% requirement "CHECK_PASSWORD_LENGTH" %} and {% requirement "REQUIRED_PASSWORD_CHARACTERS" %}). A user’s password must have a length of at least six
 				characters and must contain at least:</p>
 			<ol>
 				<li>One uppercase character.</li>
@@ -682,15 +682,15 @@
 			<h4>Limited duration</h4>
 			<p>If a password time limit is defined in the study configuration, a user’s password can have a limited
 				duration. If a user’s password is expired, they will be asked to enter a new password on their next
-				login attempt (as described in 11.300 (b) of 21 CFR Part 11 and tested in <em>PASSWORD_DURATION</em> and
-				<em>MUST_CHANGE_PASSWORD</em>).</p>
+				login attempt (as described in 11.300 (b) of 21 CFR Part 11 and tested in {% requirement "PASSWORD_DURATION" %} and
+				{% requirement "MUST_CHANGE_PASSWORD" %}).</p>
 		</section>
 		<section id="limited-attempts">
 			<h4>Limited attempts</h4>
 			<p>If a limit for consecutive unsuccessful login attempts is defined in the study configuration, user will
 				be locked out of the system upon reaching that limit. The user will then be forced to contact a system
 				administrator in order to get a new password (as described in 11.10 (d) of 21 CFR Part 11 and tested in
-				<em>LIMITED_PASSWORD_ATTEMPTS</em>).</p>
+				{% requirement "LIMITED_PASSWORD_ATTEMPTS" %}).</p>
 		</section>
 		<section id="previous-passwords">
 			<h4>Previous passwords</h4>
@@ -698,13 +698,13 @@
 				of the user’s previous passwords in order to verify if the new password has already been used. If a
 				positive match is found, the new password is rejected. If the password has never been used, the new
 				password becomes current and the hash of the previous password is added to the array of used passwords
-				(as described in 11.300 (b) of 21 CFR Part 11 and tested in <em>COMPARE_TO_PREVIOUS_PASSWORDS</em>).
+				(as described in 11.300 (b) of 21 CFR Part 11 and tested in {% requirement "COMPARE_TO_PREVIOUS_PASSWORDS" %}).
 			</p>
 		</section>
 		<section id="storage">
 			<h4>Storage</h4>
 			<p>All passwords are stored in the database in the form of a bcrypt hash (as described in 11.10 (d) of 21
-				CFR Part 11 and tested in <em>PASSWORD_HASHING</em>). When a user tries to log in, the password is
+				CFR Part 11 and tested in {% requirement "PASSWORD_HASHING" %}). When a user tries to log in, the password is
 				hashed using the bcrypt algorithm and compared to the hash stored in the database. The plaintext
 				password is then discarded. Only the hashes of the passwords are stored in the database to protect all
 				the user passwords in an unfortunate event of a database leak and to keep the users’ passwords protected

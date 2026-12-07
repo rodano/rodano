@@ -24,6 +24,14 @@ function generateMermaidDiagram(filename, title) {
 	</div><script type="module" src="/js/diagrams.js"></script>`;
 }
 
+//a requirement is defined here and becomes a link target
+function generateRequirement(id) {
+	if(!/^[A-Z][A-Z0-9_]*$/.test(id)) {
+		throw new Error(`Invalid requirement identifier "${id}", it must be written in UPPER_SNAKE_CASE`);
+	}
+	return `<span class="requirement" id="${id}">${id}</span>`;
+}
+
 //read the application version from the backend pom.xml so it is always in sync with the build
 function readVersion() {
 	const content = readFileSync(join(process.cwd(), '..', 'backend', 'pom.xml'), 'utf-8').toString();
@@ -56,6 +64,7 @@ export default function(config) {
 	});
 
 	config.addShortcode('mermaid', generateMermaidDiagram);
+	config.addShortcode('requirement', generateRequirement);
 
 	return {
 		templateFormats: [

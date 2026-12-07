@@ -137,6 +137,25 @@ table {
 	}
 }
 
+.requirement {
+	font-family: monospace;
+	font-size: 0.9em;
+	font-weight: bold;
+	white-space: nowrap;
+	padding: 0.1em 0.4em;
+	border: 1px solid var(--highlight-color);
+	border-left-width: 0.3em;
+	border-radius: 0.25em;
+	color: #066;
+	background-color: #e0f7f7;
+	print-color-adjust: exact;
+	scroll-margin-top: 2em;
+	&:target {
+		color: var(--highlight-surface-text-color);
+		background-color: var(--highlight-surface-color);
+	}
+}
+
 #table-of-contents {
 	&:empty {
 		display: none;
