@@ -101,6 +101,9 @@ jobs:
         with:
           working-directory: backend
 
+      - name: Test report generation
+        run: node --test ../.github/actions/junit-pdf-reporter/report.test.js
+
       # store test and coverage reports as artifacts
       - name: Store test report
         uses: actions/upload-artifact@v7

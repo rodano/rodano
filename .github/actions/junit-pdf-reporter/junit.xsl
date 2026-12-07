@@ -70,6 +70,10 @@
 						background-color: #fddfde;
 						border-color: #fbc7c6;
 					}
+					.skipped {
+						background-color: #fff3cd;
+						border-color: #ffe69c;
+					}
 					.requirement {
 						margin-left: 5px;
 						padding: 0 4px;
@@ -94,9 +98,13 @@
 			</head>
 			<body>
 				<xsl:variable name="failures" select="sum(@failures | @errors)" />
+				<xsl:variable name="skipped" select="count(testsuite/testcase/skipped)" />
 				<h1>
-					<xsl:if test="$failures = 0">
+					<xsl:if test="$failures = 0 and $skipped = 0">
 						<xsl:attribute name="class">success</xsl:attribute>
+					</xsl:if>
+					<xsl:if test="$failures = 0 and $skipped != 0">
+						<xsl:attribute name="class">skipped</xsl:attribute>
 					</xsl:if>
 					<xsl:if test="$failures != 0">
 						<xsl:attribute name="class">fail</xsl:attribute>
@@ -105,7 +113,8 @@
 					<xsl:if test="$version">
 						<span><xsl:value-of select="$version" /></span>
 					</xsl:if>
-					<span><xsl:value-of select="@tests - $failures" />/<xsl:value-of select="@tests" /> tests</span>
+					<span><xsl:value-of select="@tests - $failures - $skipped" />/<xsl:value-of select="@tests" /> passed</span>
+					<span><xsl:value-of select="$skipped" /> skipped</span>
 					<span><xsl:value-of select="@time" />s</span>
 				</h1>
 				<xsl:if test="count(./properties) != 0">
@@ -139,8 +148,11 @@
 		<xsl:param name="name" />
 		<xsl:variable name="testcases" select="/testsuites/testsuite/testcase[requirement/@name = $name]" />
 		<tr>
-			<xsl:if test="count($testcases/failure | $testcases/error) = 0">
+			<xsl:if test="count($testcases/failure | $testcases/error | $testcases/skipped) = 0">
 				<xsl:attribute name="class">success</xsl:attribute>
+			</xsl:if>
+			<xsl:if test="count($testcases/failure | $testcases/error) = 0 and count($testcases/skipped) != 0">
+				<xsl:attribute name="class">skipped</xsl:attribute>
 			</xsl:if>
 			<xsl:if test="count($testcases/failure | $testcases/error) != 0">
 				<xsl:attribute name="class">fail</xsl:attribute>
@@ -159,8 +171,12 @@
 				</xsl:for-each>
 			</td>
 			<td>
-				<xsl:if test="count($testcases/failure | $testcases/error) = 0">Passed</xsl:if>
-				<xsl:if test="count($testcases/failure | $testcases/error) != 0">Failed</xsl:if>
+				<xsl:choose>
+					<xsl:when test="count($testcases/failure | $testcases/error) != 0">Failed</xsl:when>
+					<xsl:when test="count($testcases/skipped) = count($testcases)">Skipped</xsl:when>
+					<xsl:when test="count($testcases/skipped) != 0">Incomplete</xsl:when>
+					<xsl:otherwise>Passed</xsl:otherwise>
+				</xsl:choose>
 			</td>
 		</tr>
 	</xsl:template>
@@ -168,14 +184,18 @@
 	<xsl:template match="testsuite">
 		<div>
 			<h2>
-				<xsl:if test="count(testcase/failure | testcase/error) = 0">
+				<xsl:if test="count(testcase/failure | testcase/error | testcase/skipped) = 0">
 					<xsl:attribute name="class">success</xsl:attribute>
+				</xsl:if>
+				<xsl:if test="count(testcase/failure | testcase/error) = 0 and count(testcase/skipped) != 0">
+					<xsl:attribute name="class">skipped</xsl:attribute>
 				</xsl:if>
 				<xsl:if test="count(testcase/failure | testcase/error) != 0">
 					<xsl:attribute name="class">fail</xsl:attribute>
 				</xsl:if>
 				<xsl:value-of select="@name" />
-				<span><xsl:value-of select="@tests - sum(@failures | @errors)" />/<xsl:value-of select="@tests" /> tests</span>
+				<span><xsl:value-of select="@tests - sum(@failures | @errors) - count(testcase/skipped)" />/<xsl:value-of select="@tests" /> passed</span>
+				<span><xsl:value-of select="count(testcase/skipped)" /> skipped</span>
 				<span><xsl:value-of select="@timestamp" /></span>
 				<span><xsl:value-of select="@time" />s</span>
 			</h2>
@@ -187,8 +207,11 @@
 
 	<xsl:template match="testcase">
 		<li>
-			<xsl:if test="count(failure | error) = 0">
+			<xsl:if test="count(failure | error | skipped) = 0">
 				<xsl:attribute name="class">success</xsl:attribute>
+			</xsl:if>
+			<xsl:if test="count(failure | error) = 0 and skipped">
+				<xsl:attribute name="class">skipped</xsl:attribute>
 			</xsl:if>
 			<xsl:if test="count(failure | error) != 0">
 				<xsl:attribute name="class">fail</xsl:attribute>
@@ -200,8 +223,15 @@
 			<xsl:for-each select="requirement">
 				<span class="requirement"><xsl:value-of select="@name" /></span>
 			</xsl:for-each>
-			<xsl:apply-templates select="failure | error" />
+			<xsl:apply-templates select="failure | error | skipped" />
 		</li>
+	</xsl:template>
+
+	<xsl:template match="skipped">
+		<div class="failure">
+			Skipped<xsl:if test="@message">: <xsl:value-of select="@message" /></xsl:if>
+			<xsl:if test="normalize-space(.) != ''">: <xsl:value-of select="." /></xsl:if>
+		</div>
 	</xsl:template>
 
 	<xsl:template match="failure | error">

@@ -43,12 +43,12 @@ public class Reporter {
 	private static final Set<String> FAILURE_ELEMENTS = Set.of("failure", "error");
 	private static final String TESTCASE = "testcase";
 	private static final String REQUIREMENT = "requirement";
-	private static final Set<String> COPIED_ELEMENTS = Set.of(TESTSUITE, TESTCASE, "failure", "error");
+	private static final Set<String> COPIED_ELEMENTS = Set.of(TESTSUITE, TESTCASE, "failure", "error", "skipped");
 
 	private static final XMLInputFactory INPUT_FACTORY = createInputFactory();
 	private static final XMLEventFactory EVENT_FACTORY = XMLEventFactory.newInstance();
 
-	private record Report(List<XMLEvent> events, BigDecimal time, int tests, int failures, int errors) {}
+	private record Report(List<XMLEvent> events, BigDecimal time, int tests, int failures, int errors, int skipped) {}
 
 	private record TestCase(String description, List<String> requirements) {}
 
@@ -98,7 +98,8 @@ public class Reporter {
 		int tests = 0;
 		int failures = 0;
 		int errors = 0;
-		boolean inFailure = false;
+		int skipped = 0;
+		boolean inResultDetail = false;
 
 		try(InputStream input = Files.newInputStream(file)) {
 			final XMLEventReader reader = INPUT_FACTORY.createXMLEventReader(input);
@@ -113,23 +114,24 @@ public class Reporter {
 							tests += Integer.parseInt(getAttribute(element, "tests", "0"));
 							failures += Integer.parseInt(getAttribute(element, "failures", "0"));
 							errors += Integer.parseInt(getAttribute(element, "errors", "0"));
+							skipped += Integer.parseInt(getAttribute(element, "skipped", "0"));
 						}
 						if(TESTCASE.equals(name)) {
 							events.addAll(enrichTestCase(element, testCases.get(getAttribute(element, "name", ""))));
 						}
 						else if(COPIED_ELEMENTS.contains(name)) {
 							events.add(event);
-							inFailure = FAILURE_ELEMENTS.contains(name);
+							inResultDetail = FAILURE_ELEMENTS.contains(name) || "skipped".equals(name);
 						}
 					}
 					else if(event.isEndElement()) {
 						final String name = event.asEndElement().getName().getLocalPart();
 						if(COPIED_ELEMENTS.contains(name)) {
 							events.add(event);
-							inFailure = false;
+							inResultDetail = false;
 						}
 					}
-					else if(inFailure && event.isCharacters()) {
+					else if(inResultDetail && event.isCharacters()) {
 						events.add(event);
 					}
 				}
@@ -138,7 +140,7 @@ public class Reporter {
 				reader.close();
 			}
 		}
-		return new Report(events, time, tests, failures, errors);
+		return new Report(events, time, tests, failures, errors, skipped);
 	}
 
 	private static Map<String, TestCase> readTestCases(final Path file) throws IOException, XMLStreamException {
@@ -202,6 +204,7 @@ public class Reporter {
 		final int tests = reports.stream().mapToInt(Report::tests).sum();
 		final int failures = reports.stream().mapToInt(Report::failures).sum();
 		final int errors = reports.stream().mapToInt(Report::errors).sum();
+		final int skipped = reports.stream().mapToInt(Report::skipped).sum();
 		final XMLEvent endLine = EVENT_FACTORY.createSpace("\n");
 
 		try(OutputStream output = Files.newOutputStream(file)) {
@@ -217,6 +220,7 @@ public class Reporter {
 				writer.add(EVENT_FACTORY.createAttribute("tests", String.valueOf(tests)));
 				writer.add(EVENT_FACTORY.createAttribute("failures", String.valueOf(failures)));
 				writer.add(EVENT_FACTORY.createAttribute("errors", String.valueOf(errors)));
+				writer.add(EVENT_FACTORY.createAttribute("skipped", String.valueOf(skipped)));
 				writer.add(EVENT_FACTORY.createAttribute("date", LocalDate.now().toString()));
 				writer.add(endLine);
 
