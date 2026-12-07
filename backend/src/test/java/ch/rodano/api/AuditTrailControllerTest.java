@@ -1,6 +1,7 @@
 package ch.rodano.api;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -12,14 +13,19 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 
 import ch.rodano.api.actor.RobotCreationDTO;
 import ch.rodano.api.actor.RobotDTO;
+import ch.rodano.api.dataset.DatasetUpdateDTO;
 import ch.rodano.api.dto.RationaleDTO;
+import ch.rodano.api.field.FieldUpdateDTO;
 import ch.rodano.api.role.RoleCreationDTO;
 import ch.rodano.core.model.event.Event;
 import ch.rodano.core.model.scope.Scope;
+import ch.rodano.core.services.bll.dataset.DatasetService;
 import ch.rodano.core.services.bll.event.EventService;
+import ch.rodano.core.services.bll.field.FieldService;
 import ch.rodano.core.services.bll.scope.ScopeService;
 import ch.rodano.core.services.bll.user.UserService;
 import ch.rodano.core.services.dao.event.EventDAOService;
@@ -41,6 +47,12 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 
 	@Autowired
 	private EventService eventService;
+
+	@Autowired
+	private DatasetService datasetService;
+
+	@Autowired
+	private FieldService fieldService;
 
 	@Autowired
 	private ScopeService scopeService;
@@ -155,6 +167,51 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 			.jsonPath("$[1].auditContext").isEqualTo(rationale);
 	}
 
+	@Test
+	@DisplayName("The field versions endpoint returns previous values after updates")
+	@Tag("AUDIT_TRAIL_HISTORY")
+	public void fieldVersionsExposePreviousValues() {
+		final var datasetModel = studyService.getStudy().getDatasetModel("PATIENT_DOCUMENTATION");
+		final var dataset = datasetService.get(patient, datasetModel);
+		final var field = fieldService.get(dataset, datasetModel.getFieldModel("EYES_COLOR"));
+
+		updateField(dataset.getPk(), "Brown");
+		updateField(dataset.getPk(), "Blue");
+
+		client.get().uri("/scopes/{scopePk}/datasets/{datasetPk}/fields/{fieldPk}/versions", patient.getPk(), dataset.getPk(), field.getPk())
+			.exchange().expectStatus().isOk()
+			.expectBody()
+			.jsonPath("$[-2].value").isEqualTo("Brown")
+			.jsonPath("$[-1].value").isEqualTo("Blue");
+	}
+
+	@Test
+	@DisplayName("Audit-trail versions cannot be updated or deleted through the API")
+	@Tag("AUDIT_TRAIL_IMMUTABILITY")
+	public void auditTrailVersionsAreReadOnly() {
+		final var initialHistory = scopeDAOService.getAuditTrails(patient, Optional.empty(), Optional.empty());
+		final var initialVersion = initialHistory.first();
+
+		client.put().uri("/scopes/{scopePk}/versions", patient.getPk())
+			.body(initialVersion)
+			.exchange().expectStatus().isEqualTo(HttpStatus.METHOD_NOT_ALLOWED);
+		client.delete().uri("/scopes/{scopePk}/versions", patient.getPk())
+			.exchange().expectStatus().isEqualTo(HttpStatus.METHOD_NOT_ALLOWED);
+
+		unitOfWorkService.clear();
+		final var history = scopeDAOService.getAuditTrails(patient, Optional.empty(), Optional.empty());
+		final var unchangedVersion = history.stream()
+			.filter(version -> version.getPk().equals(initialVersion.getPk()))
+			.findFirst()
+			.orElseThrow();
+		assertAll(
+			() -> assertEquals(initialHistory.size(), history.size()),
+			() -> assertEquals(initialVersion.getAuditContext(), unchangedVersion.getAuditContext()),
+			() -> assertEquals(initialVersion.getAuditDatetime(), unchangedVersion.getAuditDatetime()),
+			() -> assertEquals(initialVersion.getAuditUserFk(), unchangedVersion.getAuditUserFk())
+		);
+	}
+
 	@ParameterizedTest
 	@NullAndEmptySource
 	@ValueSource(strings = { " ", "\t\n" })
@@ -212,5 +269,21 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 		client.get().uri("/scopes/{scopePk}/versions", patient.getPk())
 			.headers(headers -> headers.setBasicAuth(robot.getName(), robot.getKey()))
 			.exchange().expectStatus().isUnauthorized();
+	}
+
+	private void updateField(final Long datasetPk, final String value) {
+		final var field = new FieldUpdateDTO();
+		field.setModelId("EYES_COLOR");
+		field.setValue(value);
+
+		final var update = new DatasetUpdateDTO();
+		update.setPk(datasetPk);
+		update.setFields(List.of(field));
+
+		client.put()
+			.uri("/scopes/{scopePk}/datasets/{datasetPk}", patient.getPk(), datasetPk)
+			.header("X-Rationale", "Field history test")
+			.body(update)
+			.exchange().expectStatus().isOk();
 	}
 }
