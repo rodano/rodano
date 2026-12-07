@@ -8,6 +8,7 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
@@ -22,6 +23,7 @@ import ch.rodano.test.SpringTestConfiguration;
 
 @SpringTestConfiguration
 public class ScopeControllerTest extends ControllerTest {
+	private static final String CENTER_INVESTIGATOR_EMAIL = "test+iinves@rodano.ch";
 
 	private final ParameterizedTypeReference<PagedResult<ScopeDTO>> paginatedScopesType = new ParameterizedTypeReference<>() {
 		//don't care
@@ -54,6 +56,19 @@ public class ScopeControllerTest extends ControllerTest {
 
 		final var allScopes = scopeDAOService.getAllScopes();
 		assertEquals(allScopes.size(), scopes.getObjects().size());
+	}
+
+	@Test
+	@DisplayName("Users can read scopes within their role but not scopes outside it")
+	@Tag("SCOPE_ACCESS")
+	public void scopeReadsAreRestrictedToRoleScopes() {
+		final var foreignPatient = scopeDAOService.getScopeByCode("AT-01-01");
+		authenticate(CENTER_INVESTIGATOR_EMAIL);
+
+		client.get().uri("/scopes/{scopePk}", frenchPatient1.getPk())
+			.exchange().expectStatus().isOk();
+		client.get().uri("/scopes/{scopePk}", foreignPatient.getPk())
+			.exchange().expectStatus().isUnauthorized();
 	}
 
 	@Test

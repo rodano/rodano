@@ -347,7 +347,7 @@
 		<p>When a user is granted the rights to manage a scope, he can see all current descendant scopes of this scope.
 			This means that he has rights to see descendant scopes that have been added in the scope before he has been
 			given the right on the scope. The user will also have right to see any future descendant scopes that could
-			be added afterwards.</p>
+			be added afterwards (tested in {% requirement "SCOPE_ACCESS" %}).</p>
 		<p>However, if a descendant scope is transferred to another scope, the user will be able to see only data of
 			events that happened before the transfer. All future collected data will be hidden from the user. This means
 			that they won’t be able to view next events nor the eventual data modifications. Analogously, if a
