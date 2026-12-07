@@ -26,8 +26,10 @@ import ch.rodano.core.model.scope.Scope;
 import ch.rodano.core.services.bll.dataset.DatasetService;
 import ch.rodano.core.services.bll.event.EventService;
 import ch.rodano.core.services.bll.field.FieldService;
+import ch.rodano.core.services.bll.form.FormService;
 import ch.rodano.core.services.bll.scope.ScopeService;
 import ch.rodano.core.services.bll.user.UserService;
+import ch.rodano.core.services.bll.workflowStatus.WorkflowStatusService;
 import ch.rodano.core.services.dao.event.EventDAOService;
 import ch.rodano.core.services.dao.scope.ScopeDAOService;
 import ch.rodano.test.SpringTestConfiguration;
@@ -52,6 +54,9 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 	private DatasetService datasetService;
 
 	@Autowired
+	private FormService formService;
+
+	@Autowired
 	private FieldService fieldService;
 
 	@Autowired
@@ -65,6 +70,9 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 
 	@Autowired
 	private UserService userService;
+
+	@Autowired
+	private WorkflowStatusService workflowStatusService;
 
 	private Scope patient;
 	private Event event;
@@ -183,6 +191,73 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 			.expectBody()
 			.jsonPath("$[-2].value").isEqualTo("Brown")
 			.jsonPath("$[-1].value").isEqualTo("Blue");
+	}
+
+	@Test
+	@DisplayName("The workflow versions endpoint exposes workflow state history")
+	@Tag("AUDIT_TRAIL_HISTORY")
+	public void workflowVersionsExposeStateHistory() {
+		final var workflow = studyService.getStudy().getWorkflow("SIGNATURE");
+		final var status = workflowStatusService.getMostRecent(patient, workflow).orElseThrow();
+
+		client.get().uri("/workflows/{workflowPk}/versions", status.getPk())
+			.exchange().expectStatus().isOk()
+			.expectBody()
+			.jsonPath("$[0].stateId").isEqualTo("UNSIGNED");
+	}
+
+	@Test
+	@DisplayName("Dataset and form versions endpoints expose their histories")
+	@Tag("AUDIT_TRAIL_HISTORY")
+	public void datasetAndFormVersionsExposeHistory() {
+		final var dataset = datasetService.create(
+			patient,
+			studyService.getStudy().getDatasetModel("DMT_GRID"),
+			context,
+			TEST_RATIONALE
+		);
+		final var form = formService.get(patient, studyService.getStudy().getFormModel("MS_HISTORY"));
+
+		client.get().uri("/scopes/{scopePk}/datasets/{datasetPk}/versions", patient.getPk(), dataset.getPk())
+			.exchange().expectStatus().isOk()
+			.expectBody()
+			.jsonPath("$[0].auditContext").isEqualTo("Create dataset: " + TEST_RATIONALE);
+		client.get().uri("/scopes/{scopePk}/forms/{formPk}/versions", patient.getPk(), form.getPk())
+			.exchange().expectStatus().isOk()
+			.expectBody()
+			.jsonPath("$[0].auditContext").exists();
+	}
+
+	@Test
+	@DisplayName("The user versions endpoint exposes user history")
+	@Tag("AUDIT_TRAIL_HISTORY")
+	public void userVersionsExposeHistory() {
+		final var user = userService.getUserByEmail(adminOnStudyEmail);
+
+		client.get().uri("/users/{userPk}/versions", user.getPk())
+			.exchange().expectStatus().isOk()
+			.expectBody()
+			.jsonPath("$[0].auditContext").exists();
+	}
+
+	@Test
+	@DisplayName("Robot and role versions endpoints expose their histories")
+	@Tag("AUDIT_TRAIL_HISTORY")
+	public void robotAndRoleVersionsExposeHistory() {
+		final var role = new RoleCreationDTO();
+		role.setScopePk(patient.getPk());
+		role.setProfileId("DATAMANAGER");
+		final var robot = post("/robots", new RobotCreationDTO(UUID.randomUUID().toString(), role, null), RobotDTO.class);
+		final var robotRole = robot.getRoles().getFirst();
+
+		client.get().uri("/robots/{robotPk}/versions", robot.getPk())
+			.exchange().expectStatus().isOk()
+			.expectBody()
+			.jsonPath("$[0].auditContext").exists();
+		client.get().uri("/robots/{robotPk}/roles/{rolePk}/versions", robot.getPk(), robotRole.getPk())
+			.exchange().expectStatus().isOk()
+			.expectBody()
+			.jsonPath("$[0].auditContext").exists();
 	}
 
 	@Test
