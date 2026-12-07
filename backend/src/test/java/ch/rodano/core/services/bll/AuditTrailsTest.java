@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.rodano.core.model.actor.Actor;
 import ch.rodano.core.model.scope.Scope;
 import ch.rodano.core.services.bll.scope.ScopeService;
 import ch.rodano.core.services.dao.scope.ScopeDAOService;
@@ -84,6 +85,23 @@ public class AuditTrailsTest extends DatabaseTest {
 			() -> assertEquals(secondContextRationale, secondAuditTrail.getAuditContext()),
 			() -> assertEquals(thirdContextRationale, thirdAuditTrail.getAuditContext())
 		);
+	}
+
+	@Test
+	@DisplayName("Audit trail timestamps preserve milliseconds")
+	@Tag("AUDIT_TRAIL_TIME")
+	public void auditTimestampsPreserveMilliseconds() {
+		final var scope = createScope();
+		final var timestamp = ZonedDateTime.now().plusSeconds(1).withNano(123_000_000);
+		final var timedContext = auditActionService.createAuditActionAndGenerateContext(Actor.SYSTEM, TEST_RATIONALE, timestamp);
+		scope.setId("timestamp-test");
+		scopeService.save(scope, timedContext, TEST_RATIONALE);
+		unitOfWorkService.clear();
+
+		final var version = scopeDAOService.getAuditTrails(scope, Optional.empty(), Optional.empty()).stream()
+			.filter(trail -> "timestamp-test".equals(trail.getId()))
+			.findFirst().orElseThrow();
+		assertEquals(timestamp.toInstant(), version.getAuditDatetime().toInstant());
 	}
 
 	private Scope createScope() {
