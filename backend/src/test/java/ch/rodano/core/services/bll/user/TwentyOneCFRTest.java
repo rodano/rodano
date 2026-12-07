@@ -8,6 +8,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -91,7 +92,8 @@ public class TwentyOneCFRTest extends DatabaseTest {
 	// This test tests the fact that the user is identified by his e-mail and a personal password
 	// TODO This test should probably be implemented in the API tests, as soon as they are functional
 	@Test
-	@DisplayName("USER_ID")
+	@DisplayName("Users are identified by their email and their password")
+	@Tag("USER_ID")
 	public void testUserID() {
 		final var user = createVerifiedUser();
 
@@ -113,7 +115,9 @@ public class TwentyOneCFRTest extends DatabaseTest {
 
 	// TODO This test should probably be implemented in the API tests, as soon as they are functional
 	@Test
-	@DisplayName("USER_CAN_CHANGE_PASSWORD")
+	@DisplayName("A user can change their password, which is stored as a bcrypt hash")
+	@Tag("USER_CAN_CHANGE_PASSWORD")
+	@Tag("PASSWORD_HASHING")
 	public void testPasswordChange() {
 		final var user = createVerifiedUser();
 
@@ -127,7 +131,10 @@ public class TwentyOneCFRTest extends DatabaseTest {
 	}
 
 	@Test
-	@DisplayName("CHECK_PASSWORD_LENGTH, REQUIRED_PASSWORD_CHARACTERS, COMPARE_TO_PREVIOUS_PASSWORDS")
+	@DisplayName("Passwords must be long enough and contain the required characters, and previous passwords are kept as hashes")
+	@Tag("CHECK_PASSWORD_LENGTH")
+	@Tag("REQUIRED_PASSWORD_CHARACTERS")
+	@Tag("COMPARE_TO_PREVIOUS_PASSWORDS")
 	public void testPasswordStrength() {
 		final var study = studyService.getStudy();
 
@@ -173,7 +180,8 @@ public class TwentyOneCFRTest extends DatabaseTest {
 	}
 
 	@Test
-	@DisplayName("LIMITED_PASSWORD_ATTEMPTS")
+	@DisplayName("Too many failed login attempts block the login")
+	@Tag("LIMITED_PASSWORD_ATTEMPTS")
 	public void testAuthenticationAttempts() {
 		final var user = createVerifiedUser();
 		final var userPassword = "thePasswordLong1?";
@@ -265,7 +273,8 @@ public class TwentyOneCFRTest extends DatabaseTest {
 	 * This tests the MustChangePasswordInterceptor which is the interceptor responsible for checking if a user must change password.
 	 */
 	@Test
-	@DisplayName("MUST_CHANGE_PASSWORD")
+	@DisplayName("A user who must change their password cannot use the application until they change it")
+	@Tag("MUST_CHANGE_PASSWORD")
 	public void testNeedToChangePassword() {
 		final var mustChangePasswordInterceptor = new MustChangePasswordInterceptor(userSecurityService);
 
@@ -316,7 +325,8 @@ public class TwentyOneCFRTest extends DatabaseTest {
 	}
 
 	@Test
-	@DisplayName("COMPARE_TO_PREVIOUS_PASSWORDS")
+	@DisplayName("A previously used password cannot be used again")
+	@Tag("COMPARE_TO_PREVIOUS_PASSWORDS")
 	public void testChangePassword() {
 		final var user = createVerifiedUser();
 		final var userPassword = "thePasswordLong1?";
@@ -344,7 +354,8 @@ public class TwentyOneCFRTest extends DatabaseTest {
 	 * This tests the MustChangePasswordInterceptor which is the interceptor responsible for checking if a user must change password.
 	 */
 	@Test
-	@DisplayName("PASSWORD_DURATION")
+	@DisplayName("An expired password must be changed")
+	@Tag("PASSWORD_DURATION")
 	public void testTimeToChangePassword() {
 		final var mustChangePasswordInterceptor = new MustChangePasswordInterceptor(userSecurityService);
 
@@ -394,7 +405,8 @@ public class TwentyOneCFRTest extends DatabaseTest {
 	}
 
 	@RepeatedTest(10)
-	@DisplayName("USER_LOGIN_TRAIL")
+	@DisplayName("Logins are audit trailed")
+	@Tag("USER_LOGIN_TRAIL")
 	public void testLoginTrail() {
 		final var user = createVerifiedUser();
 		final var password = "thePasswordLong1?";

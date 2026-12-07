@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -159,6 +160,7 @@ public class UserControllerTest extends ControllerTest {
 
 	@Test
 	@DisplayName("A non-administrator cannot change another user's email")
+	@Tag("ROLE_RIGHTS")
 	public void userCannotChangeAnotherUsersEmail() {
 		authenticate(dataManagerOnStudyEmail);
 		final var user = userService.getUserByEmail(adminOnStudyEmail);

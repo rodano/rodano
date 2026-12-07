@@ -1,6 +1,7 @@
 package ch.rodano.core.services.bll.user;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +34,7 @@ public class UserSecurityServiceTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Deleted user can not log into the system")
+	@Tag("REMOVED_USER_LOGIN")
 	public void deletedUserCanNotLogin() {
 		final var user = userService.getUserByEmail(TEST_USER_EMAIL);
 		assertFalse(login(user, TEST_USER_PASSWORD).isEmpty());

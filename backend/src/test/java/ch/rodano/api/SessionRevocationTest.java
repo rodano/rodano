@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -75,6 +76,7 @@ public class SessionRevocationTest extends ControllerTest {
 
 	@Test
 	@DisplayName("Removing a user revokes the tokens already issued to them")
+	@Tag("SESSION_REVOCATION")
 	public void removingUserRevokesSessions() {
 		final var user = createUser();
 		authenticate(user.getEmail());
@@ -90,6 +92,8 @@ public class SessionRevocationTest extends ControllerTest {
 
 	@Test
 	@DisplayName("Tokens of removed or deactivated users are rejected even if their session still exists")
+	@Tag("SESSION_REVOCATION")
+	@Tag("REMOVED_USER_LOGIN")
 	public void inactiveUsersTokensAreRejected() {
 		final var removedUser = createUser();
 		authenticate(removedUser.getEmail());
@@ -111,6 +115,7 @@ public class SessionRevocationTest extends ControllerTest {
 
 	@Test
 	@DisplayName("Resetting a password revokes all the tokens issued to the user")
+	@Tag("SESSION_REVOCATION")
 	public void resettingPasswordRevokesSessions() {
 		final var user = createUser();
 		authenticate(user.getEmail());
@@ -138,6 +143,7 @@ public class SessionRevocationTest extends ControllerTest {
 
 	@Test
 	@DisplayName("Changing a password revokes the other tokens and keeps the one used for the change")
+	@Tag("SESSION_REVOCATION")
 	public void changingPasswordRevokesOtherSessions() {
 		final var user = createUser();
 		authenticate(user.getEmail());
@@ -157,6 +163,7 @@ public class SessionRevocationTest extends ControllerTest {
 
 	@Test
 	@DisplayName("Idle session expiry is enforced before the cleaner runs")
+	@Tag("SESSION_EXPIRATION")
 	public void idleSessionExpiryIsEnforcedDuringAuthentication() {
 		final var user = createUser();
 		authenticate(user.getEmail());
@@ -174,6 +181,7 @@ public class SessionRevocationTest extends ControllerTest {
 
 	@Test
 	@DisplayName("Absolute session expiry is enforced even when the session was recently accessed")
+	@Tag("SESSION_EXPIRATION")
 	public void absoluteSessionExpiryIsEnforcedDuringAuthentication() {
 		final var user = createUser();
 		authenticate(user.getEmail());

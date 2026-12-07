@@ -5,6 +5,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -274,6 +275,7 @@ public class RoleServiceTest extends DatabaseTest {
 	// TODO this test should be in a separate rights test class
 	@Test
 	@DisplayName("Investigator does not have admin rights")
+	@Tag("ROLE_RIGHTS")
 	public void investigatorDoesNotHaveAdminRights() {
 		createAndEnableInvestigatorRole(user);
 

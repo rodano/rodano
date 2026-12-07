@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -127,6 +128,7 @@ public class FieldServiceTest extends DatabaseTest {
 	}
 
 	@DisplayName("Invalid date values are rejected")
+	@Tag("FIELD_VALIDATION")
 	@ParameterizedTest
 	@ValueSource(strings = { "01.13.2012", "01.02.1842", "01.02.2042" })
 	public void testInvalidValues(final String value) throws InvalidValueException, BadlyFormattedValue {

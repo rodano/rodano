@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,6 +50,7 @@ public class ExtractServiceTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Extract contains one line per dataset with each field value in its own column")
+	@Tag("DATA_EXPORT")
 	public void testExtractPivotsFields() throws Exception {
 		testHelperService.createPatient(testHelperService.createCenter(context), context);
 		final var center = testHelperService.createCenter(context);

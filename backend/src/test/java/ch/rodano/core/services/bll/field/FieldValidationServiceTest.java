@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -86,7 +87,8 @@ public class FieldValidationServiceTest extends DatabaseTest {
 	}
 
 	@Test
-	@DisplayName("Field blocking validation works")
+	@DisplayName("Blocking validators prevent invalid values from being saved")
+	@Tag("BLOCKING_VALIDATOR")
 	public void testBlockingValidation() throws InvalidValueException, BadlyFormattedValue {
 		final var dateOfBirth = fieldService.get(patientDocumentation, birthDateFieldModel);
 		final var dateOfFirstStudyDrug = fieldService.get(patientDocumentation, dateFirstDrugFieldModel);

@@ -4,6 +4,7 @@ import java.time.ZonedDateTime;
 import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +30,7 @@ public class AuditTrailsTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Audit trails are recorded")
+	@Tag("AUDIT_TRAIL")
 	public void auditTrailsWork() {
 		final var newScope = createScope();
 
@@ -38,6 +40,7 @@ public class AuditTrailsTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Audit trails depict history correctly")
+	@Tag("AUDIT_TRAIL_HISTORY")
 	public void auditTrailsDepictHistory() {
 		final var newScope = createScope();
 

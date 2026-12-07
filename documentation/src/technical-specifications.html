@@ -185,6 +185,7 @@
 			<ul>
 				<li>"exportable" means that the model will be available on the export page of Rodano.</li>
 			</ul>
+			<p>In an export, each dataset is a line and each field of the dataset is a column (tested in {% requirement "DATA_EXPORT" %}).</p>
 			A profile can have the following rights on a dataset model: <em>READ</em> and <em>WRITE</em>.
 		</section>
 		<section id="field-model">
@@ -461,7 +462,7 @@
 	</section>
 	<section id="dataset-deletion">
 		<h3>Deletion</h3>
-		<p>Only a dataset of type <em>multiple</em> can be manually deleted by an authorized user. When a dataset is deleted, all the dataset removal <a href="#rules">rules</a> are executed.</p>
+		<p>Only a dataset of type <em>multiple</em> can be manually deleted by an authorized user. When a dataset is deleted, all the dataset removal <a href="#rules">rules</a> are executed. A deleted dataset is only flagged as deleted and can be restored; its deletion and its restoration are audit trailed with their rationale (tested in {% requirement "LOGICAL_DELETION" %}). The same applies to forms.</p>
 	</section>
 	<section id="dataset-restoration">
 		<h3>Restoration</h3>
@@ -587,7 +588,7 @@
 </section>
 <section id="audit-trails">
 	<h2>Audit trails</h2>
-	<p>All the modifications performed on the objects in the system are audit trailed. Audit trails are used to track all object modifications and can be used to reconstruct the object history.</p>
+	<p>All the modifications performed on the objects in the system are audit trailed. Audit trails are used to track all object modifications (tested in {% requirement "AUDIT_TRAIL" %}) and can be used to reconstruct the object history (tested in {% requirement "AUDIT_TRAIL_HISTORY" %}).</p>
 	<p>The principle behind audit trailing in Rodano is similar to a version control system. Every time an object is saved the system fetches the same object already present in the database and checks if any of the properties of the object have been changed. If that is the case, the new version of the object is timestamped and saved in the audit trail table. If the object has not been modified, nothing is saved. The whole process is described in the diagram below.</p>
 	<figure>
 		<img src="images/technical-specifications/AuditTrailDiagram.png" alt="Audit trail flow"/></p>
@@ -611,7 +612,7 @@
 </section>
 <section id="users">
 	<h2>Users</h2>
-	<p>A user is identified by a unique email and a password. A single user can have multiple <a href="#roles">roles</a>. A user can only read and write data in the system in accordance to the <a href="#role_rights">rights</a> given to their roles. A single role can also have multiple <a href="#role_features">features</a> that enables them to perform certain specific actions as defined in the study configuration (i.e. see deleted resources, etc.).</p>
+	<p>A user is identified by a unique email and a password. A single user can have multiple <a href="#roles">roles</a>. A user can only read and write data in the system in accordance to the <a href="#role_rights">rights</a> given to their roles (tested in {% requirement "ROLE_RIGHTS" %}). A single role can also have multiple <a href="#role_features">features</a> that enables them to perform certain specific actions as defined in the study configuration (i.e. see deleted resources, etc.).</p>
 	<section id="user-creation">
 		<h3>Creation</h3>
 		A user can be created by other users who have the rights to do so. To create a user the following is necessary:
@@ -636,6 +637,12 @@
 		<p>A user can log into the system by using their verified email and their secret password. All successful and
 			unsuccessful login attempts are <a href="#audit-trails">audit trailed</a> (as described in 11.10 (d) of
 			21 CFR Part 11 and tested in {% requirement "USER_LOGIN_TRAIL" %}).</p>
+		<p>A user who has been removed cannot log in, and the sessions they opened before their removal are rejected (tested in {% requirement "REMOVED_USER_LOGIN" %}).</p>
+	</section>
+	<section id="sessions">
+		<h3>Sessions</h3>
+		<p>A successful login opens a session. A session expires after 15 minutes of inactivity, or 12 hours after the login even if it is still used (tested in {% requirement "SESSION_EXPIRATION" %}). These durations can be configured with the properties <code>rodano.schedule.session-cleaner.session.duration</code> (in minutes) and <code>rodano.session.absolute-duration</code>.</p>
+		<p>Removing a user or resetting their password closes all their sessions. Changing a password closes all the other sessions of the user, and keeps the session used to change the password (tested in {% requirement "SESSION_REVOCATION" %}).</p>
 	</section>
 	<section id="email-verification">
 		<h3>Email verification</h3>
@@ -793,7 +800,7 @@
 		</figure>
 		<section id="blocking-validators">
 			<h4>Blocking validators</h4>
-			<p>Some fields have blocking validators attached to them. <strong>If at least one</strong> the blocking validator’s criteria are not met, the system aborts the <strong>whole</strong> field update process and sends the failed blocking validators’ descriptions to the user. The following diagram describes the process.</p>
+			<p>Some fields have blocking validators attached to them. <strong>If at least one</strong> the blocking validator’s criteria are not met, the system aborts the <strong>whole</strong> field update process and sends the failed blocking validators’ descriptions to the user (tested in {% requirement "BLOCKING_VALIDATOR" %}). The following diagram describes the process.</p>
 			<figure>
 				<img src="images/technical-specifications/blocking_validators.png" alt="Blocking validator flow"/>
 				<figcaption>Blocking validator flow</figcaption>
@@ -855,6 +862,7 @@
 		<h3>Updating values</h3>
 		<p>The value update process works as follows:</p>
 		<ol>
+			<li>The submitted field value must match the type and the format of its field model (for example, a date must exist and be within the range allowed by the field model). Otherwise, the value is rejected and the field is not modified (tested in {% requirement "FIELD_VALIDATION" %}).</li>
 			<li>
 				The submitted field value is compared to the same field value present in the database
 				<ol>
@@ -887,7 +895,7 @@
 	<h2>Lock</h2>
 	<p>A lock placed on an object prevents all further modifications to that object. All attempt at modification of a
 		locked object results in error. Lock is employed on two levels: event and scope. Lock on an event prevents all
-		modifications to the event itself, to its datasets and fields. Locking a scope locks the scope itself, its
+		modifications to the event itself, to its datasets and fields (tested in {% requirement "EVENT_LOCK" %}). Locking a scope locks the scope itself, its
 		events and all its descendant scopes and their events. A locked scope or event can be unlocked at any time by an
 		authorized user. When a scope is unlocked, all of its events and descendant scopes are unlocked.</p>
 	<p>Note that when a scope is locked, all its descendant scopes are locked, but this doesn’t prevent the descendant
@@ -1098,7 +1106,7 @@
 		<p>A resource is an object containing information that can be displayed to the users. A resource can contain text (useful for spreading news to users) and it can contain attachments (useful for sharing documents to other users). A resource must be attached to a <a href="#scope">scope</a> in order to define who can access it.</p>
 		<section id="resource-scope">
 			<h4>Resource scope</h4>
-			<p>A resource must be attached to an existing scope. Only the users who have the right to read the resource’s scope can see the resource. The resource’s scope can be modified anytime.</p>
+			<p>A resource must be attached to an existing scope. Only the users who have the right to read the resource’s scope can see the resource. Users who are not logged in cannot access resources that are not public (tested in {% requirement "PRIVATE_RESOURCE_ACCESS" %}). The resource’s scope can be modified anytime.</p>
 		</section>
 		<section id="public-resource">
 			<h4>Public resource</h4>

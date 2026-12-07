@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
@@ -29,7 +30,8 @@ class ResourceControllerTest extends ControllerTest {
 	};
 
 	@Test
-	@DisplayName("Private resource are unreachable for unauthorized users")
+	@DisplayName("Private resources are unreachable for anonymous users")
+	@Tag("PRIVATE_RESOURCE_ACCESS")
 	public void privateResourcesUnreachable() {
 		client.get().uri("/resources").exchange().expectStatus().isUnauthorized().expectBody(ErrorDetails.class);
 		authenticate(adminOnStudyEmail);

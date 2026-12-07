@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -89,6 +90,7 @@ public class EventServiceTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Event lock prevents event modifications")
+	@Tag("EVENT_LOCK")
 	public void eventLockWorks() {
 		// create a patient and get its event
 		final var patient = createPatient();

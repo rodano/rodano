@@ -4,6 +4,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,6 +68,7 @@ public class FormServiceTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Form deletion works")
+	@Tag("LOGICAL_DELETION")
 	public void testFormDeletion() {
 		final var patient = testHelperService.createPatient(center, context);
 		final var childrenForm = formService.create(patient, childrenFormModel, context, TEST_RATIONALE);
@@ -89,6 +91,7 @@ public class FormServiceTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Form restoration works")
+	@Tag("LOGICAL_DELETION")
 	public void testFormRestoration() {
 		final var patient = testHelperService.createPatient(center, context);
 		final var childrenForm = formService.create(patient, childrenFormModel, context, TEST_RATIONALE);

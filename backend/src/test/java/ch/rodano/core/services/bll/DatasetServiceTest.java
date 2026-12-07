@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -78,6 +79,7 @@ public class DatasetServiceTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Dataset deletion works")
+	@Tag("LOGICAL_DELETION")
 	public void testDatasetDeletion() {
 		final var patient = testHelperService.createPatient(center, context);
 		final var dmtDataset = datasetService.create(patient, dmtGridModel, context, TEST_RATIONALE);
@@ -103,6 +105,7 @@ public class DatasetServiceTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Dataset restoration works")
+	@Tag("LOGICAL_DELETION")
 	public void testDatasetRestoration() {
 		final var patient = testHelperService.createPatient(center, context);
 		final var dmtDataset = datasetService.create(patient, dmtGridModel, context, TEST_RATIONALE);
