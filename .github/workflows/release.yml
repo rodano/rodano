@@ -49,6 +49,7 @@ jobs:
             cp "$report" "release-assets/$module-test-report-$GITHUB_REF_NAME.pdf"
           done
           cp test-reports/frontend-epro-test-report/test-report.html "release-assets/frontend-epro-test-report-$GITHUB_REF_NAME.html"
+          cp test-reports/backend-test-reports/target/site/jacoco/jacoco.csv "release-assets/backend-coverage-$GITHUB_REF_NAME.csv"
 
       # list the commits since the previous release, or since the previous release candidate for a release candidate, without the commits that only change the version
       - name: Generate release notes

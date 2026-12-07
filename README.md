@@ -108,3 +108,5 @@ Useful flags:
 The [Test workflow](.github/workflows/test.yml) uses embedded [JUnit report merger](.github/actions/junit-report-merger/action.yml) and [PDF reporter](.github/actions/junit-pdf-reporter/action.yml) actions. It references them with `$/`, so they run from the same commit as the workflow. The PDF reports show the tested commit, preceded by its tag when tests run on a release tag.
 
 Backend tests cite the [requirements](documentation/README.md#requirements) they verify with JUnit tags in UPPER_SNAKE_CASE (e.g. `@Tag("USER_LOGIN_TRAIL")`); other tags are ignored. During the tests, the [RequirementsListener](backend/src/test/java/ch/rodano/test/RequirementsListener.java) writes the display name and the requirements of each test to `backend/target/test-requirements`. The merger adds them to the report, and the backend PDF report shows them next to each test and in a "Requirements" table, with the status of each requirement.
+
+The backend build also generates a JaCoCo coverage report. The CI stores its CSV summary with the backend test reports and attaches it to each release.

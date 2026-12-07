@@ -101,18 +101,7 @@ jobs:
         with:
           working-directory: backend
 
-# does not work
-#      # generate and transform coverage report
-#      - name: Generate coverage report
-#        shell: bash
-#        run: mvn jacoco:report
-#      - name: Transform coverage report to PDF
-#        uses: ferdinandkeller/html-to-pdf-action@v2.1
-#        with:
-#          source-path: backend/target/site/jacoco
-#          destination-path: coverage-report.pdf
-
-      # store reports as artifacts
+      # store test and coverage reports as artifacts
       - name: Store test report
         uses: actions/upload-artifact@v7
         with:
@@ -120,7 +109,7 @@ jobs:
           path: |
             backend/test-output/results.xml
             backend/test-output/results.pdf
-            backend/target/site/jacoco.csv
+            backend/target/site/jacoco/jacoco.csv
 
       # publish module to the Maven repository
       - name: Publish to GitHub Packages
