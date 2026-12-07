@@ -388,7 +388,7 @@ export default async function test(bundle, assert) {
 
 	await bundle.describe('Feature', async bundle_feature => {
 		//change feature id
-		await bundle_feature.it('updates profiles when a feature is updated (FS_FEATURE_003)', () => {
+		await bundle_feature.it('updates profiles when a feature is updated (RENAME_FEATURE_UPDATES_PROFILES)', () => {
 			assert.ok(profile.isAssigned(Entities.Feature, 'MANAGE_REMOVED_DATA'), 'Profile "ADMIN" contains a feature with id "MANAGE_REMOVED_DATA"');
 			assert.ok(profile.isAssignedNode(feature), 'Profile "ADMIN" contains feature "MANAGE_REMOVED_DATA"');
 			feature.id = 'TESTING';
@@ -398,7 +398,7 @@ export default async function test(bundle, assert) {
 		});
 
 		//delete feature
-		await bundle_feature.it('deletes feature properly and updates profiles when a feature is deleted (FS_FEATURE_004, FS_FEATURE_005)', () => {
+		await bundle_feature.it('deletes feature properly and updates profiles when a feature is deleted (DELETE_FEATURE, DELETE_FEATURE_UPDATES_PROFILES)', () => {
 			assert.equal(study.features.length, 1, 'There is 1 feature in study');
 			feature['delete']();
 			assert.ok(study.features.isEmpty(), 'There is no feature in study after the only feature has been deleted');
@@ -410,7 +410,7 @@ export default async function test(bundle, assert) {
 
 	await bundle.describe('Profile', async feature => {
 		//change profile id
-		await feature.it('updates other profiles when a profile is updated (FS_PROFILE_003)', () => {
+		await feature.it('updates other profiles when a profile is updated (RENAME_PROFILE_UPDATES_PROFILES)', () => {
 			profile_2.id = 'CRO';
 			assert.doesThrow(() => study.getProfile('CRA'), undefined, 'There is no more profile with id "CRA" in study');
 			assert.doesNotThrow(() => study.getProfile('CRO'), 'There is a profile with id "CRO" in study');
@@ -422,7 +422,7 @@ export default async function test(bundle, assert) {
 		});
 
 		//delete profile
-		await feature.it('deletes profile properly and updates other profiles when a profile is deleted (FS_PROFILE_004, FS_PROFILE_005)', () => {
+		await feature.it('deletes profile properly and updates other profiles when a profile is deleted (DELETE_PROFILE, DELETE_PROFILE_UPDATES_PROFILES)', () => {
 			assert.equal(study.profiles.length, 2, 'There is 2 profiles in study');
 			profile_2['delete']();
 			assert.equal(study.profiles.length, 1, 'There is 1 profile in study after 1 profile has been deleted');
@@ -435,14 +435,14 @@ export default async function test(bundle, assert) {
 
 	await bundle.describe('Workflow', async feature => {
 		//change workflow id
-		await feature.it('updates profiles and workflow widgets when a workflow is updated (FS_WORKFLOW_003, FS_WORKFLOW_014)', () => {
+		await feature.it('updates profiles and workflow widgets when a workflow is updated (RENAME_WORKFLOW_UPDATES_PROFILES, RENAME_WORKFLOW_UPDATES_WORKFLOW_WIDGETS)', () => {
 			workflow_2.id = 'DATA_VERIFICATION';
 			assert.notOk(profile.grantedWorkflowIds.hasOwnProperty('SDV'), 'Profile no more contains a workflow with id "SDV"');
 			assert.ok(profile.grantedWorkflowIds.hasOwnProperty('DATA_VERIFICATION'), 'Profile contains workflow with id "DATA_VERIFICATION"');
 			assert.equal(workflow_widget.workflowStatesSelectors[0].workflowId, 'DATA_VERIFICATION', 'Workflow widget is updated when the id of its associated workflow is modified');
 		});
 
-		await feature.it('updates validators when a workflow is updated (FS_WORKFLOW_003, FS_WORKFLOW_015)', () => {
+		await feature.it('updates validators when a workflow is updated (RENAME_WORKFLOW_UPDATES_PROFILES, RENAME_WORKFLOW_UPDATES_VALIDATORS)', () => {
 			validator_2.workflowId = workflow_4.id;
 			workflow_4.id = 'IMPORTANT_FLAG';
 			assert.equal(validator_2.workflowId, 'IMPORTANT_FLAG', 'Property workflowId is now set to "IMPORTANT_FLAG" for validator "MUST_BE_AFTER_STUDY_START_DATE"');
@@ -509,7 +509,7 @@ export default async function test(bundle, assert) {
 
 	await bundle.describe('ScopeModel', async feature => {
 		//change scope model id
-		await feature.it('updates profiles and other scope models when a scope model is updated (FS_SCOPE_MODEL_003, FS_SCOPE_MODEL_004)', () => {
+		await feature.it('updates profiles and other scope models when a scope model is updated (RENAME_SCOPE_MODEL_UPDATES_PROFILES, RENAME_SCOPE_MODEL_UPDATES_SCOPE_MODELS)', () => {
 			scope_model_3.id = 'GROUP';
 			assert.notOk(profile.isAssignedRight(Entities.ScopeModel, 'SUBSTUDY', 'WRITE'), 'Profile no more contains id of scope model "SUBSTUDY"');
 			assert.ok(profile.isAssignedRight(Entities.ScopeModel, 'GROUP', 'WRITE'), 'Profile contains id of scope model "GROUP"');
@@ -518,7 +518,7 @@ export default async function test(bundle, assert) {
 		});
 
 		//delete scope model
-		await feature.it('deletes scope model properly and updates profiles and other scope models (FS_SCOPE_MODEL_006, FS_SCOPE_MODEL_007, FS_SCOPE_MODEL_008)', () => {
+		await feature.it('deletes scope model properly and updates profiles and other scope models (DELETE_SCOPE_MODEL, DELETE_SCOPE_MODEL_UPDATES_PROFILES, DELETE_SCOPE_MODEL_UPDATES_SCOPE_MODELS)', () => {
 			scope_model_3['delete']();
 			assert.notOk(study.scopeModels.includes(scope_model_3), 'Study no more contains scope model with id "GROUP"');
 			assert.notOk(profile.isAssignedRight(Entities.ScopeModel, 'GROUP', 'WRITE'), 'Profile no more contains id of scope model "GROUP"');
@@ -544,7 +544,7 @@ export default async function test(bundle, assert) {
 
 	await bundle.describe('EventModel', async feature => {
 		//change event model id
-		await feature.it('updates profiles and other event models when an event model is updated (FS_EVENT_MODEL_002, FS_EVENT_MODEL_003, FS_EVENT_MODEL_004)', () => {
+		await feature.it('updates profiles and other event models when an event model is updated (EDIT_EVENT_MODEL, RENAME_EVENT_MODEL_UPDATES_PROFILES, RENAME_EVENT_MODEL_UPDATES_EVENT_MODELS)', () => {
 			event_model_2.blockedEventModelIds = [event_model.id];
 			event_model.id = 'FIRST_VISIT';
 			assert.similar(event_model_2.blockedEventModelIds, ['FIRST_VISIT'], 'Event model "SCREENING" blocks event model "FIRST_VISIT"');
@@ -553,7 +553,7 @@ export default async function test(bundle, assert) {
 		});
 
 		//delete event model
-		await feature.it('deletes event model properly and updates profiles and other event models (FS_EVENT_MODEL_005, FS_EVENT_MODEL_006, FS_EVENT_MODEL_007)', () => {
+		await feature.it('deletes event model properly and updates profiles and other event models (DELETE_EVENT_MODEL, DELETE_EVENT_MODEL_UPDATES_PROFILES, DELETE_EVENT_MODEL_UPDATES_EVENT_MODELS)', () => {
 			event_model.impliedEventModelIds = ['SCREENING'];
 			event_model_2['delete']();
 			assert.equal(event_model.impliedEventModelIds.length, 0, 'Event model "FIRST_VISIT" no more implies event model "SCREENING"');
@@ -582,7 +582,7 @@ export default async function test(bundle, assert) {
 	timeline_graph_section.valueFieldModelId = 'AMBULATION';
 
 	await bundle.describe('DatasetModel', async feature => {
-		await feature.it('updates profiles, event models, timeline graphs and layouts when a dataset model is updated (FS_DATASET_MODEL_003, FS_DATASET_MODEL_005)', () => {
+		await feature.it('updates profiles, event models, timeline graphs and layouts when a dataset model is updated (RENAME_DATASET_MODEL_UPDATES_PROFILES, RENAME_DATASET_MODEL_UPDATES_EVENT_MODELS)', () => {
 			//change dataset model id
 			dataset_model_2.id = 'VISIT_DOC';
 			assert.notOk(profile.isAssignedRight(Entities.DatasetModel, 'VISIT_DOCUMENT', 'WRITE'), 'Profile no more contains id of dataset model "VISIT_DOCUMENT"');
@@ -602,7 +602,7 @@ export default async function test(bundle, assert) {
 		});
 
 		//delete dataset model
-		await feature.it('deletes dataset model properly and updates profiles, event models, timeline graphs and layouts (FS_DATASET_MODEL_007, FS_DATASET_MODEL_008, FS_DATASET_MODEL_010)', () => {
+		await feature.it('deletes dataset model properly and updates profiles, event models, timeline graphs and layouts (DELETE_DATASET_MODEL, DELETE_DATASET_MODEL_UPDATES_PROFILES, DELETE_DATASET_MODEL_UPDATES_EVENT_MODELS)', () => {
 			dataset_model_2['delete']();
 			assert.notOk(study.datasetModels.includes(dataset_model_2), 'Study no more contains dataset model with id "VISIT_DOCUMENT"');
 			assert.notOk(profile.isAssignedRight(Entities.DatasetModel, 'VISIT_DOCUMENT'), 'Profile no more contains id of dataset model "VISIT_DOCUMENT"');
@@ -619,14 +619,14 @@ export default async function test(bundle, assert) {
 
 	await bundle.describe('Validator', async feature => {
 		//change validator id
-		await feature.it('updates field models when a validator is updated (FS_VALIDATOR_003)', () => {
+		await feature.it('updates field models when a validator is updated (RENAME_VALIDATOR_UPDATES_FIELD_MODELS)', () => {
 			validator.id = 'MUST_BE_MALE';
 			assert.notOk(field_model_1.validatorIds.includes('REQUIRED'), 'Field model no more contains validator with id "REQUIRED"');
 			assert.ok(field_model_1.validatorIds.includes('MUST_BE_MALE'), 'Field model contains validator with id "MUST_BE_MALE"');
 		});
 
 		//delete validator
-		await feature.it('deletes validator properly and updates field models (FS_VALIDATOR_004, FS_VALIDATOR_005)', () => {
+		await feature.it('deletes validator properly and updates field models (DELETE_VALIDATOR, DELETE_VALIDATOR_UPDATES_FIELD_MODELS)', () => {
 			validator['delete']();
 			assert.notOk(study.validators.includes(validator), 'Study no more contains validator');
 			assert.notOk(field_model_1.validatorIds.includes('MUST_BE_MALE'), 'Field model no more contains validator with id "MUST_BE_MALE"');
@@ -674,7 +674,7 @@ export default async function test(bundle, assert) {
 	});
 
 	await bundle.describe('Menu', async feature => {
-		await feature.it('updates profiles when a menu is updated (FS_MENU_003)', () => {
+		await feature.it('updates profiles when a menu is updated (RENAME_MENU_UPDATES_PROFILES)', () => {
 			//change menu id
 			menu_1.id = 'SUPPORT';
 			assert.notOk(profile.isAssigned(Entities.Menu, 'HELP'), 'Profile no more contains id of menu "CONTACT"');
@@ -687,7 +687,7 @@ export default async function test(bundle, assert) {
 		});
 
 		//delete menus
-		await feature.it('deletes menu properly and updates profiles (FS_MENU_004, FS_MENU_005)', () => {
+		await feature.it('deletes menu properly and updates profiles (DELETE_MENU, DELETE_MENU_UPDATES_PROFILES)', () => {
 			assert.equal(study.menus.length, 3, 'There is 3 menus in study');
 			menu['delete']();
 			assert.equal(study.menus.length, 2, 'There is 2 menus in study after a menu has been deleted');

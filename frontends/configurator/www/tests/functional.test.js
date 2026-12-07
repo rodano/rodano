@@ -46,7 +46,7 @@ export default async function test(bundle, assert, driver) {
 
 	await bundle.describe('creation', async feature => {
 		//add language
-		await feature.it('adds a language (FS_LANGUAGE_001)', async () => {
+		await feature.it('adds a language (ADD_LANGUAGE)', async () => {
 			await driver.click('#tree img[title="Add language"]');
 			await driver.wait();
 			await driver.type('#language_id', 'de');
@@ -62,7 +62,7 @@ export default async function test(bundle, assert, driver) {
 		const features_number = study.features.length;
 
 		//add feature
-		await feature.it('adds a feature (FS_FEATURE_001)', async () => {
+		await feature.it('adds a feature (ADD_FEATURE)', async () => {
 			await driver.click('#tree img[title="Add feature"]');
 			await driver.wait();
 			await driver.type('#feature_id', 'TEST_FEATURE');
@@ -74,7 +74,7 @@ export default async function test(bundle, assert, driver) {
 			assert.equal(study.features.last().shortname['en'], 'Test feature', 'Feature is added with good shortname');
 		});
 
-		await feature.it('adds a profile (FS_PROFILE_001)', async () => {
+		await feature.it('adds a profile (ADD_PROFILE)', async () => {
 			//add profile INVESTIGATOR
 			await driver.click('#tree img[title="Add profile"]');
 			await driver.wait();
@@ -97,7 +97,7 @@ export default async function test(bundle, assert, driver) {
 			assert.equal(study.profiles.last().shortname['en'], 'Nurse', 'Profile is added with good shortname');
 		});
 
-		await feature.it('adds a scope model (FS_SCOPE_MODEL_001)', async () => {
+		await feature.it('adds a scope model (ADD_SCOPE_MODEL)', async () => {
 			//add scope model STUDY
 			await driver.click('#tree img[title="Add scope model"]');
 			await driver.wait();
@@ -185,7 +185,7 @@ export default async function test(bundle, assert, driver) {
 			assert.equal(study.eventGroups.last().shortname['en'], 'Scheduling', 'Event group is added with good shortname');
 		});*/
 
-		await feature.it('adds an event model (FS_EVENT_MODEL_001)', async () => {
+		await feature.it('adds an event model (ADD_EVENT_MODEL)', async () => {
 			//add event model UNEXPECTED
 			await driver.click('#tree ul.scope_model > li:has(a[href="#node=Study:TEST|ScopeModel:PATIENT"]) img[title="Add event model"]');
 			await driver.wait();
@@ -211,7 +211,7 @@ export default async function test(bundle, assert, driver) {
 		});
 
 		//add dataset model PATIENT_DOCUMENT
-		await feature.it('adds a dataset model (FS_DATASET_MODEL_001)', async () => {
+		await feature.it('adds a dataset model (ADD_DATASET_MODEL)', async () => {
 			await driver.click('#tree img[title="Add dataset model"]');
 			await driver.wait();
 			await driver.type('#dataset_model_id', 'PATIENT_DOCUMENTATION');
@@ -225,7 +225,7 @@ export default async function test(bundle, assert, driver) {
 		});
 
 		//add field model DATE_OF_BIRTH
-		await feature.it('adds an field model (FS_FIELD_MODEL_001)', async () => {
+		await feature.it('adds an field model (ADD_FIELD_MODEL)', async () => {
 			await driver.click(await driver.eval('#tree ul.dataset_model > li a[href="#node=Study:TEST|DatasetModel:PATIENT_DOCUMENTATION"]', e => e.nextElementSibling));
 			await driver.wait();
 			await driver.type('#field_model_id', 'DATE_OF_BIRTH');
@@ -239,7 +239,7 @@ export default async function test(bundle, assert, driver) {
 		});
 
 		//add dataset model ADDRESS
-		await feature.it('adds another dataset model (FS_DATASET_MODEL_001)', async () => {
+		await feature.it('adds another dataset model (ADD_DATASET_MODEL)', async () => {
 			await driver.click('#tree img[title="Add dataset model"]');
 			await driver.wait();
 			await driver.type('#dataset_model_id', 'ADDRESS');
@@ -253,7 +253,7 @@ export default async function test(bundle, assert, driver) {
 		});
 
 		//add field model STREET
-		await feature.it('adds another field model (FS_FIELD_MODEL_001)', async () => {
+		await feature.it('adds another field model (ADD_FIELD_MODEL)', async () => {
 			await driver.click(await driver.eval('#tree ul.dataset_model > li a[href="#node=Study:TEST|DatasetModel:ADDRESS"]', e => e.nextElementSibling));
 			await driver.wait();
 			await driver.type('#field_model_id', 'STREET');
@@ -267,7 +267,7 @@ export default async function test(bundle, assert, driver) {
 		});
 
 		//add validator VALIDATOR_1
-		await feature.it('adds a validator (FS_VALIDATOR_001)', async () => {
+		await feature.it('adds a validator (ADD_VALIDATOR)', async () => {
 			await driver.click('#tree img[title="Add validator"]');
 			await driver.wait();
 			await driver.type('#validator_id', 'VALIDATOR_1');
@@ -281,7 +281,7 @@ export default async function test(bundle, assert, driver) {
 		});
 
 		//add workflow WORKFLOW
-		await feature.it('adds a workflow (FS_WORKFLOW_001)', async () => {
+		await feature.it('adds a workflow (ADD_WORKFLOW)', async () => {
 			await driver.click('img[title="Add workflow"]');
 			await driver.wait();
 			await driver.type('#workflow_id', 'WORKFLOW');
@@ -294,7 +294,7 @@ export default async function test(bundle, assert, driver) {
 		});
 
 		//add action
-		await feature.it('adds a action (FS_ACTION_001)', async () => {
+		await feature.it('adds a action (ADD_ACTION)', async () => {
 			await driver.click(await driver.eval('#tree ul.workflow > li a[href="#node=Study:TEST|Workflow:WORKFLOW"]', e => e.previousElementSibling));
 			await driver.click('#tree img[title="Add action"]');
 			await driver.wait();
@@ -308,7 +308,7 @@ export default async function test(bundle, assert, driver) {
 		});
 
 		//add state
-		await feature.it('adds a state (FS_WORKFLOW_STATE_001)', async () => {
+		await feature.it('adds a state (ADD_WORKFLOW_STATE)', async () => {
 			await driver.click('#tree img[title="Add state"]');
 			await driver.wait();
 			await driver.type('#workflow_state_id', 'STATE');
@@ -320,7 +320,7 @@ export default async function test(bundle, assert, driver) {
 			assert.equal(study.getWorkflow('WORKFLOW').states.last().shortname['en'], 'State', 'State is created with good shortname');
 		});
 
-		await feature.it('adds a form model (FS_FORM_MODEL_001)', async () => {
+		await feature.it('adds a form model (ADD_FORM_MODEL)', async () => {
 			//add form model DEMOGRAPHICS
 			await driver.click('#tree img[title="Add form model"]');
 			await driver.wait();
@@ -344,7 +344,7 @@ export default async function test(bundle, assert, driver) {
 			assert.equal(study.formModels.last().shortname['en'], 'Location', 'Form model is created with good shortname');
 		});
 
-		await feature.it('adds a menu (FS_MENU_001)', async () => {
+		await feature.it('adds a menu (ADD_MENU)', async () => {
 			//add menu
 			await driver.click('#tree img[title="Add menu"]');
 			await driver.wait();
@@ -372,7 +372,7 @@ export default async function test(bundle, assert, driver) {
 		const resource_categories_number = study.resourceCategories.length;
 
 		//add resource category
-		await feature.it('adds a resource category (FS_RESOURCE_CATEGORY_001)', async () => {
+		await feature.it('adds a resource category (ADD_RESOURCE_CATEGORY)', async () => {
 			await driver.click('#tree img[title="Add resource category"]');
 			await driver.wait();
 			await driver.type('#resource_category_id', 'RESOURCE_CATEGORY_1');
@@ -385,7 +385,7 @@ export default async function test(bundle, assert, driver) {
 		});
 
 		//add workflow widget
-		await feature.it('adds a workflow widget (FS_WORKFLOW_WIDGET_001)', async () => {
+		await feature.it('adds a workflow widget (ADD_WORKFLOW_WIDGET)', async () => {
 			await driver.click('#tree img[title="Add workflow widget"]');
 			await driver.wait();
 			await driver.type('#workflow_widget_id', 'WORKFLOW_WIDGET_1');
@@ -398,7 +398,7 @@ export default async function test(bundle, assert, driver) {
 		});
 
 		//add privacy policy
-		await feature.it('adds a privacy policy (FS_PRIVACY_POLICY_001)', async () => {
+		await feature.it('adds a privacy policy (ADD_PRIVACY_POLICY)', async () => {
 			await driver.click('#tree img[title="Add privacy policy"]');
 			await driver.wait();
 			await driver.type('#privacy_policy_id', 'PRIVACY_POLICY_1');
@@ -653,7 +653,7 @@ export default async function test(bundle, assert, driver) {
 
 	await bundle.describe('modifications', async feature => {
 		//edit language de
-		await feature.it('edits language (FS_LANGUAGE_002)', async () => {
+		await feature.it('edits language (EDIT_LANGUAGE)', async () => {
 			await driver.click('#tree ul.language > li a[href="#node=Study:TEST|Language:de"]');
 			await driver.wait();
 			await driver.type('#language_id', 'es');
@@ -671,12 +671,12 @@ export default async function test(bundle, assert, driver) {
 		await driver.type(await driver.getShadow('#profile_shortname', 'input'), 'Principal nurse');
 		await driver.submit('#edit_profile_form');
 
-		await feature.it('edits profile (FS_PROFILE_002)', async () => {
+		await feature.it('edits profile (EDIT_PROFILE)', async () => {
 			assert.equal(study.profiles.last().id, 'PRINCIPAL_NURSE', 'Profile id is modified');
 			assert.equal(study.profiles.last().shortname['en'], 'Principal nurse', 'Profile shortname is modified');
 		});
 
-		await feature.it('edits profile and updates other profiles (FS_PROFILE_003)', async () => {
+		await feature.it('edits profile and updates other profiles (RENAME_PROFILE_UPDATES_PROFILES)', async () => {
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedProfileIdRights.hasOwnProperty('NURSE'), 'Profile has right on other profile');
 			assert.ok(study.getProfile('INVESTIGATOR').grantedProfileIdRights.hasOwnProperty('PRINCIPAL_NURSE'), 'Profile has right on other profile');
 		});
@@ -688,12 +688,12 @@ export default async function test(bundle, assert, driver) {
 		await driver.type(await driver.getShadow('#feature_shortname', 'input'), 'Test feature modified');
 		await driver.submit('#edit_feature_form');
 
-		await feature.it('edits feature (FS_FEATURE_002)', async () => {
+		await feature.it('edits feature (EDIT_FEATURE)', async () => {
 			assert.equal(study.features.last().id, 'TEST_FEATURE_MODIFIED', 'Feature id is modified');
 			assert.equal(study.features.last().shortname['en'], 'Test feature modified', 'Feature shortname is modified');
 		});
 
-		await feature.it('edits feature and updates profiles (FS_FEATURE_003)', async () => {
+		await feature.it('edits feature and updates profiles (RENAME_FEATURE_UPDATES_PROFILES)', async () => {
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedFeatureIds.includes('TEST_FEATURE'), 'Profile has right on updated feature');
 			assert.ok(study.getProfile('INVESTIGATOR').grantedFeatureIds.includes('TEST_FEATURE_MODIFIED'), 'Profile has right on updated feature');
 		});
@@ -705,12 +705,12 @@ export default async function test(bundle, assert, driver) {
 		await driver.type(await driver.getShadow('#menu_shortname', 'input'), 'Dashboard modified');
 		await driver.submit('#edit_menu_form');
 
-		await feature.it('edits menu (FS_MENU_002)', async () => {
+		await feature.it('edits menu (EDIT_MENU)', async () => {
 			assert.equal(study.getMenu('HOME').submenus[0].id, 'DASHBOARD_MODIFIED', 'Menu id is changed');
 			assert.equal(study.getMenu('HOME').submenus[0].parent.id, 'HOME', 'Menu is still the child of the same menu');
 		});
 
-		await feature.it('edits menu and updates profiles (FS_MENU_003)', async () => {
+		await feature.it('edits menu and updates profiles (RENAME_MENU_UPDATES_PROFILES)', async () => {
 			assert.equal(study.getProfile('INVESTIGATOR').grantedMenuIds.length, 2, 'Menus have been given to a profile');
 			assert.ok(study.getProfile('INVESTIGATOR').grantedMenuIds.includes('HOME'), 'Profile has right on updated menu');
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedMenuIds.includes('DASHBOARD'), 'Profile has right on updated menu');
@@ -724,21 +724,21 @@ export default async function test(bundle, assert, driver) {
 		await driver.type(await driver.getShadow('#action_shortname', 'input'), 'Action modified');
 		await driver.submit('#edit_action_form');
 
-		await feature.it('edits action (FS_ACTION_002)', async () => {
+		await feature.it('edits action (EDIT_ACTION)', async () => {
 			assert.equal(study.getWorkflow('WORKFLOW').actions.last().id, 'ACTION_MODIFIED', 'Action id is modified');
 			assert.equal(study.getWorkflow('WORKFLOW').actions.last().shortname['en'], 'Action modified', 'Action shortname is modified');
 		});
 
-		await feature.it('edits action and updates profiles (FS_ACTION_003)', async () => {
+		await feature.it('edits action and updates profiles (RENAME_ACTION_UPDATES_PROFILES)', async () => {
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedWorkflowIds['WORKFLOW'].includes('ACTION'), 'Profile has right on updated action');
 			assert.ok(study.getProfile('INVESTIGATOR').grantedWorkflowIds['WORKFLOW'].includes('ACTION_MODIFIED'), 'Profile has right on updated action');
 		});
 
-		await feature.it('edits action and updates workflows (FS_ACTION_004)', async () => {
+		await feature.it('edits action and updates workflows (RENAME_ACTION_UPDATES_WORKFLOWS)', async () => {
 			assert.equal(study.getWorkflow('WORKFLOW').actionId, 'ACTION_MODIFIED', 'Workflow is linked to updated action');
 		});
 
-		await feature.it('edits action and updates workflow states (FS_ACTION_005)', async () => {
+		await feature.it('edits action and updates workflow states (RENAME_ACTION_UPDATES_WORKFLOW_STATES)', async () => {
 			assert.notOk(study.getWorkflow('WORKFLOW').getState('STATE').possibleActionIds.includes('ACTION'), 'Workflow state is linked to updated action');
 			assert.ok(study.getWorkflow('WORKFLOW').getState('STATE').possibleActionIds.includes('ACTION_MODIFIED'), 'Workflow state is linked to updated action');
 		});
@@ -750,7 +750,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.type(await driver.getShadow('#workflow_state_shortname', 'input'), 'State modified');
 		await driver.submit('#edit_workflow_state_form');
 
-		await feature.it('edits workflow state (FS_WORKFLOW_STATE_002)', async () => {
+		await feature.it('edits workflow state (EDIT_WORKFLOW_STATE)', async () => {
 			assert.equal(study.getWorkflow('WORKFLOW').states.last().id, 'STATE_MODIFIED', 'Workflow state id is modified');
 			assert.equal(study.getWorkflow('WORKFLOW').states.last().shortname['en'], 'State modified', 'Workflow state shortname is modified');
 		});
@@ -762,34 +762,34 @@ export default async function test(bundle, assert, driver) {
 		await driver.type(await driver.getShadow('#workflow_shortname', 'input'), 'Workflow modified');
 		await driver.submit('#edit_workflow_form');
 
-		await feature.it('edits workflow (FS_WORKFLOW_002)', async () => {
+		await feature.it('edits workflow (EDIT_WORKFLOW)', async () => {
 			assert.equal(study.workflows.last().id, 'WORKFLOW_MODIFIED', 'Workflow is modified');
 			assert.equal(study.workflows.last().shortname['en'], 'Workflow modified', 'Workflow shortname is modified');
 		});
 
-		await feature.it('edits workflow and updates profiles (FS_WORKFLOW_003)', async () => {
+		await feature.it('edits workflow and updates profiles (RENAME_WORKFLOW_UPDATES_PROFILES)', async () => {
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedWorkflowIds.hasOwnProperty('WORKFLOW'), 'Profile has right on modified workflow');
 			assert.ok(study.getProfile('INVESTIGATOR').grantedWorkflowIds.hasOwnProperty('WORKFLOW_MODIFIED'), 'Profile has right on modified workflow');
 			assert.ok(study.getProfile('INVESTIGATOR').grantedWorkflowIds['WORKFLOW_MODIFIED'].includes('ACTION_MODIFIED'), 'Profile has right on action');
 		});
 
-		await feature.it('edits workflow and updates scope models (FS_WORKFLOW_004)', async () => {
+		await feature.it('edits workflow and updates scope models (RENAME_WORKFLOW_UPDATES_SCOPE_MODELS)', async () => {
 			assert.notOk(study.getScopeModel('PATIENT').workflowIds.includes('WORKFLOW'), 'Scope model is linked to modified workflow');
 			assert.ok(study.getScopeModel('PATIENT').workflowIds.includes('WORKFLOW_MODIFIED'), 'Scope model is linked to modified workflow');
 		});
 
-		await feature.it('edits workflow and updates event models (FS_WORKFLOW_005)', async () => {
+		await feature.it('edits workflow and updates event models (RENAME_WORKFLOW_UPDATES_EVENT_MODELS)', async () => {
 			const event_model = study.getScopeModel('PATIENT').getEventModel('UNEXPECTED');
 			assert.notOk(event_model.workflowIds.includes('WORKFLOW'), 'Event model is linked to modified workflow');
 			assert.ok(event_model.workflowIds.includes('WORKFLOW_MODIFIED'), 'Event model is linked to modified workflow');
 		});
 
-		await feature.it('edits workflow and updates form models (FS_WORKFLOW_006)', async () => {
+		await feature.it('edits workflow and updates form models (RENAME_WORKFLOW_UPDATES_FORM_MODELS)', async () => {
 			assert.notOk(study.getFormModel('DEMOGRAPHICS').workflowIds.includes('WORKFLOW'), 'Form model is linked to modified workflow');
 			assert.ok(study.getFormModel('DEMOGRAPHICS').workflowIds.includes('WORKFLOW_MODIFIED'), 'Form model is linked to modified workflow');
 		});
 
-		await feature.it('edits workflow and updates field models (FS_WORKFLOW_007)', async () => {
+		await feature.it('edits workflow and updates field models (RENAME_WORKFLOW_UPDATES_FIELD_MODELS)', async () => {
 			assert.notOk(study.getDatasetModel('ADDRESS').getFieldModel('STREET').workflowIds.includes('WORKFLOW'), 'Field model is linked to modified workflow');
 			assert.ok(study.getDatasetModel('ADDRESS').getFieldModel('STREET').workflowIds.includes('WORKFLOW_MODIFIED'), 'Field model is linked to modified workflow');
 		});
@@ -808,7 +808,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.type(await driver.getShadow('#scope_model_shortname', 'input'), 'Subject');
 		await driver.submit('#edit_scope_model_form');
 
-		await feature.it('edits scope model (FS_SCOPE_MODEL_002)', async () => {
+		await feature.it('edits scope model (EDIT_SCOPE_MODEL)', async () => {
 			assert.equal(study.scopeModels[1].id, 'CONTINENT', 'Scope model id is changed');
 			assert.equal(study.scopeModels[1].shortname['en'], 'Continent', 'Scope model shortname is modified');
 
@@ -816,7 +816,7 @@ export default async function test(bundle, assert, driver) {
 			assert.equal(study.scopeModels[3].shortname['en'], 'Subject', 'Scope model shortname is modified');
 		});
 
-		await feature.it('edits scope model and updates profiles (FS_SCOPE_MODEL_003)', async () => {
+		await feature.it('edits scope model and updates profiles (RENAME_SCOPE_MODEL_UPDATES_PROFILES)', async () => {
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedScopeModelIdRights.hasOwnProperty('COUNTRY'), 'Profile has right on updated scope model');
 			assert.ok(study.getProfile('INVESTIGATOR').grantedScopeModelIdRights.hasOwnProperty('CONTINENT'), 'Profile has right on updated scope model');
 
@@ -824,7 +824,7 @@ export default async function test(bundle, assert, driver) {
 			assert.ok(study.getProfile('INVESTIGATOR').grantedScopeModelIdRights.hasOwnProperty('SUBJECT'), 'Profile has right on updated scope model');
 		});
 
-		await feature.it('edits scope model and updates other scope models (FS_SCOPE_MODEL_004)', async () => {
+		await feature.it('edits scope model and updates other scope models (RENAME_SCOPE_MODEL_UPDATES_SCOPE_MODELS)', async () => {
 			assert.notOk(study.getScopeModel('CENTER').parentIds.includes('COUNTRY'), 'Scope model is linked on updated scope model');
 			assert.ok(study.getScopeModel('CENTER').parentIds.includes('CONTINENT'), 'Scope model is linked on updated scope model');
 
@@ -852,13 +852,13 @@ export default async function test(bundle, assert, driver) {
 		await driver.type(await driver.getShadow('#event_model_shortname', 'input'), 'Unexpected modified');
 		await driver.submit('#edit_event_model_form');
 
-		await feature.it('edits event model (FS_EVENT_MODEL_002)', async () => {
+		await feature.it('edits event model (EDIT_EVENT_MODEL)', async () => {
 			const scope_model = study.getScopeModel('SUBJECT');
 			assert.equal(scope_model.eventModels.first().id, 'UNEXPECTED_MODIFIED', 'Event model is modified');
 			assert.equal(scope_model.eventModels.first().shortname['en'], 'Unexpected modified', 'Event model shortname is modified');
 		});
 
-		await feature.it('edits event model and updates profiles (FS_EVENT_MODEL_003)', async () => {
+		await feature.it('edits event model and updates profiles (RENAME_EVENT_MODEL_UPDATES_PROFILES)', async () => {
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedEventModelIdRights.hasOwnProperty('UNEXPECTED'), 'Profile has right on event model');
 			assert.ok(study.getProfile('INVESTIGATOR').grantedEventModelIdRights.hasOwnProperty('UNEXPECTED_MODIFIED'), 'Profile has right on event model');
 		});
@@ -877,7 +877,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.type(await driver.getShadow('#dataset_model_shortname', 'input'), 'Address modified');
 		await driver.submit('#edit_dataset_model_form');
 
-		await feature.it('edits dataset model (FS_DATASET_MODEL_002)', async () => {
+		await feature.it('edits dataset model (EDIT_DATASET_MODEL)', async () => {
 			assert.equal(study.datasetModels[0].id, 'PATIENT_DOCUMENTATION_MODIFIED', 'Dataset model id is modified');
 			assert.equal(study.datasetModels[0].shortname['en'], 'Patient documentation', 'Dataset model shortname is modified');
 
@@ -885,23 +885,23 @@ export default async function test(bundle, assert, driver) {
 			assert.equal(study.datasetModels[1].shortname['en'], 'Address modified', 'Dataset model shortname is modified');
 		});
 
-		await feature.it('edits dataset model and updates profiles (FS_DATASET_MODEL_003)', async () => {
+		await feature.it('edits dataset model and updates profiles (RENAME_DATASET_MODEL_UPDATES_PROFILES)', async () => {
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedDatasetModelIdRights.hasOwnProperty('PATIENT_DOCUMENTATION'), 'Profile has right on modified dataset model');
 			assert.ok(study.getProfile('INVESTIGATOR').grantedDatasetModelIdRights.hasOwnProperty('PATIENT_DOCUMENTATION_MODIFIED'), 'Profile has right on modified dataset model');
 		});
 
-		await feature.it('edits dataset model and updates scope models (FS_DATASET_MODEL_004)', async () => {
+		await feature.it('edits dataset model and updates scope models (RENAME_DATASET_MODEL_UPDATES_SCOPE_MODELS)', async () => {
 			assert.notEqual(study.getScopeModel('CENTER').datasetModelIds.last(), 'ADDRESS', 'Scope model is linked to modified dataset model');
 			assert.equal(study.getScopeModel('CENTER').datasetModelIds.last(), 'ADDRESS_MODIFIED', 'Scope model is linked to modified dataset model');
 		});
 
-		await feature.it('edits dataset model and updates event models (FS_DATASET_MODEL_005)', async () => {
+		await feature.it('edits dataset model and updates event models (RENAME_DATASET_MODEL_UPDATES_EVENT_MODELS)', async () => {
 			const event_model = study.getScopeModel('SUBJECT').getEventModel('UNEXPECTED_MODIFIED');
 			assert.notOk(event_model.datasetModelIds.includes('PATIENT_DOCUMENTATION'), 'Event model is linked to modified dataset model');
 			assert.ok(event_model.datasetModelIds.includes('PATIENT_DOCUMENTATION_MODIFIED'), 'Event model is linked to modified dataset model');
 		});
 
-		await feature.it('edits dataset model and updates form models (FS_DATASET_MODEL_006)', async () => {
+		await feature.it('edits dataset model and updates form models (RENAME_DATASET_MODEL_UPDATES_FORM_MODELS)', async () => {
 			assert.notEqual(study.getFormModel('DEMOGRAPHICS').layouts[0].lines[0].cells[0].datasetModelId, 'PATIENT_DOCUMENTATION', 'Form model is linked to modified dataset model');
 			assert.equal(study.getFormModel('DEMOGRAPHICS').layouts[0].lines[0].cells[0].datasetModelId, 'PATIENT_DOCUMENTATION_MODIFIED', 'Form model is linked to modified dataset model');
 		});
@@ -913,12 +913,12 @@ export default async function test(bundle, assert, driver) {
 		await driver.type(await driver.getShadow('#field_model_shortname', 'input'), 'Date of birth modified');
 		await driver.submit('#edit_field_model_form');
 
-		await feature.it('edits field model (FS_FIELD_MODEL_002)', async () => {
+		await feature.it('edits field model (EDIT_FIELD_MODEL)', async () => {
 			assert.equal(study.getDatasetModel('PATIENT_DOCUMENTATION_MODIFIED').fieldModels.last().id, 'DATE_OF_BIRTH_MODIFIED', 'Field model id is modified');
 			assert.equal(study.getDatasetModel('PATIENT_DOCUMENTATION_MODIFIED').fieldModels.last().shortname['en'], 'Date of birth modified', 'Field model shortname is modified');
 		});
 
-		await feature.it('edits field model and updates form models (FS_FIELD_MODEL_003)', async () => {
+		await feature.it('edits field model and updates form models (RENAME_FIELD_MODEL_UPDATES_FORM_MODELS)', async () => {
 			assert.equal(study.getFormModel('DEMOGRAPHICS').layouts[0].lines[0].cells[0].fieldModelId, 'DATE_OF_BIRTH_MODIFIED', 'Form model is linked to modified field model');
 		});
 
@@ -929,12 +929,12 @@ export default async function test(bundle, assert, driver) {
 		await driver.type(await driver.getShadow('#validator_shortname', 'input'), 'Validator modified');
 		await driver.submit('#edit_validator_form');
 
-		await feature.it('edits validator (FS_VALIDATOR_002)', async () => {
+		await feature.it('edits validator (EDIT_VALIDATOR)', async () => {
 			assert.equal(study.validators.last().id, 'VALIDATOR_MODIFIED', 'Validator is modified');
 			assert.equal(study.validators.last().shortname['en'], 'Validator modified', 'Validator shortname is modified');
 		});
 
-		await feature.it('edits validator and updates field models (FS_VALIDATOR_003)', async () => {
+		await feature.it('edits validator and updates field models (RENAME_VALIDATOR_UPDATES_FIELD_MODELS)', async () => {
 			assert.notOk(study.getDatasetModel('PATIENT_DOCUMENTATION_MODIFIED').getFieldModel('DATE_OF_BIRTH_MODIFIED').validatorIds.includes('VALIDATOR'), 'Field model is linked to modified validator');
 			assert.ok(study.getDatasetModel('PATIENT_DOCUMENTATION_MODIFIED').getFieldModel('DATE_OF_BIRTH_MODIFIED').validatorIds.includes('VALIDATOR_MODIFIED'), 'Field model is linked to modified validator');
 		});
@@ -953,7 +953,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.type(await driver.getShadow('#form_model_shortname', 'input'), 'Location modified');
 		await driver.submit('#edit_form_model_form');
 
-		await feature.it('edits form model (FS_FORM_MODEL_002)', async () => {
+		await feature.it('edits form model (EDIT_FORM_MODEL)', async () => {
 			assert.equal(study.formModels[0].id, 'DEMOGRAPHICS_MODIFIED', 'Form model is modified');
 			assert.equal(study.formModels[0].shortname['en'], 'Demographics modified', 'Form model shortname is modified');
 
@@ -961,17 +961,17 @@ export default async function test(bundle, assert, driver) {
 			assert.equal(study.formModels[1].shortname['en'], 'Location modified', 'Form model shortname is modified');
 		});
 
-		await feature.it('edits form model and update profiles (FS_FORM_MODEL_003)', async () => {
+		await feature.it('edits form model and update profiles (RENAME_FORM_MODEL_UPDATES_PROFILES)', async () => {
 			assert.equal(study.getProfile('INVESTIGATOR').grantedFormModelIdRights['DEMOGRAPHICS_MODIFIED'][0], 'WRITE','Profile has right on modified form model');
 			assert.equal(study.getProfile('INVESTIGATOR').grantedFormModelIdRights['LOCATION_MODIFIED'][0], 'WRITE', 'Profile has right on modified form model');
 		});
 
-		await feature.it('edits form model and update scope models (FS_FORM_MODEL_004)', async () => {
+		await feature.it('edits form model and update scope models (RENAME_FORM_MODEL_UPDATES_SCOPE_MODELS)', async () => {
 			assert.notOk(study.getScopeModel('CENTER').formModelIds.includes('LOCATION'), 'Scope model is linked to modified form model');
 			assert.ok(study.getScopeModel('CENTER').formModelIds.includes('LOCATION_MODIFIED'), 'Scope model is linked to modified form model');
 		});
 
-		await feature.it('edits form model and update event models (FS_FORM_MODEL_005)', async () => {
+		await feature.it('edits form model and update event models (RENAME_FORM_MODEL_UPDATES_EVENT_MODELS)', async () => {
 			const event_model = study.getScopeModel('SUBJECT').getEventModel('UNEXPECTED_MODIFIED');
 			assert.notOk(event_model.formModelIds.includes('DEMOGRAPHICS'), 'Event model is linked to modified form model');
 			assert.ok(event_model.formModelIds.includes('DEMOGRAPHICS_MODIFIED'), 'Event model is linked to modified form model');
@@ -984,7 +984,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.type(await driver.getShadow('#workflow_widget_label', 'input'), 'Workflow widget modified');
 		await driver.submit('#edit_workflow_widget_form');
 
-		await feature.it('edits workflow widget (FS_WORKFLOW_WIDGET_002)', async () => {
+		await feature.it('edits workflow widget (EDIT_WORKFLOW_WIDGET)', async () => {
 			assert.equal(study.workflowWidgets.last().id, 'WORKFLOW_WIDGET_MODIFIED', 'Workflow widget is modified');
 			assert.equal(study.workflowWidgets.last().label['en'], 'Workflow widget modified', 'Workflow widget label is modified');
 		});
@@ -996,12 +996,12 @@ export default async function test(bundle, assert, driver) {
 		await driver.type(await driver.getShadow('#resource_category_shortname', 'input'), 'Resource category modified');
 		await driver.submit('#edit_resource_category_form');
 
-		await feature.it('edits resource category (FS_RESOURCE_CATEGORY_002)', async () => {
+		await feature.it('edits resource category (EDIT_RESOURCE_CATEGORY)', async () => {
 			assert.equal(study.resourceCategories.last().id, 'RESOURCE_CATEGORY_MODIFIED', 'Resource category id is modified');
 			assert.equal(study.resourceCategories.last().shortname['en'], 'Resource category modified', 'Resource category shortname is modified');
 		});
 
-		await feature.it('edits resource category and update profiles (FS_RESOURCE_CATEGORY_003)', async () => {
+		await feature.it('edits resource category and update profiles (RENAME_RESOURCE_CATEGORY_UPDATES_PROFILES)', async () => {
 			assert.equal(study.getProfile('INVESTIGATOR').grantedCategoryIds[0], 'RESOURCE_CATEGORY_MODIFIED', 'Profile has right on modified resource category');
 		});
 
@@ -1012,7 +1012,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.type(await driver.getShadow('#privacy_policy_shortname', 'input'), 'Privacy policy modified');
 		await driver.submit('#edit_privacy_policy_form');
 
-		await feature.it('edits privacy policy (FS_PRIVACY_POLICY_002)', async () => {
+		await feature.it('edits privacy policy (EDIT_PRIVACY_POLICY)', async () => {
 			assert.equal(study.privacyPolicies.last().id, 'PRIVACY_POLICY_MODIFIED', 'Privacy policy is modified');
 			assert.equal(study.privacyPolicies.last().shortname['en'], 'Privacy policy modified', 'Privacy policy shortname is modified');
 		});
@@ -1025,7 +1025,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes language (FS_LANGUAGE_003)', async () => {
+		await feature.it('deletes language (DELETE_LANGUAGE)', async () => {
 			assert.equal(study.languages.length, 2, 'Language is deleted');
 			assert.equal(study.languages[0].id, 'en', 'Language is deleted, existing language is unchanged');
 			assert.equal(study.languages[1].id, 'fr', 'Language is deleted, existing language is unchanged');
@@ -1039,7 +1039,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes feature and updates profiles (FS_FEATURE_004, FS_FEATURE_005)', async () => {
+		await feature.it('deletes feature and updates profiles (DELETE_FEATURE, DELETE_FEATURE_UPDATES_PROFILES)', async () => {
 			assert.equal(study.features.length, features_number - 1, 'Feature is deleted');
 			assert.equal(study.getProfile('INVESTIGATOR').grantedFeatureIds.length, 0, 'Deleted feature is removed from profile');
 		});
@@ -1050,7 +1050,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes action and updates profiles, workflows and workflow states (FS_ACTION_006, FS_ACTION_007, FS_ACTION_008, FS_ACTION_009)', async () => {
+		await feature.it('deletes action and updates profiles, workflows and workflow states (DELETE_ACTION, DELETE_ACTION_UPDATES_PROFILES, DELETE_ACTION_UPDATES_WORKFLOWS, DELETE_ACTION_UPDATES_WORKFLOW_STATES)', async () => {
 			assert.equal(study.getWorkflow('WORKFLOW_MODIFIED').actions.length, 0, 'Action is deleted');
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedWorkflowIds['WORKFLOW_MODIFIED'].includes('ACTION_MODIFIED'), 'Deleted action is removed from profile');
 			assert.equal(study.getWorkflow('WORKFLOW_MODIFIED').actionId, undefined, 'Deleted action is removed from workflow');
@@ -1063,7 +1063,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes workflow state (FS_WORKFLOW_STATE_003)', async () => {
+		await feature.it('deletes workflow state (DELETE_WORKFLOW_STATE)', async () => {
 			assert.equal(study.getWorkflow('WORKFLOW_MODIFIED').states.length, 0, 'Workflow state is deleted');
 		});
 
@@ -1073,7 +1073,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes workflow and updates profiles, scope models, event models, form models and field models (FS_WORKFLOW_008, FS_WORKFLOW_009, FS_WORKFLOW_010, FS_WORKFLOW_011, FS_WORKFLOW_012, FS_WORKFLOW_013)', async () => {
+		await feature.it('deletes workflow and updates profiles, scope models, event models, form models and field models (DELETE_WORKFLOW, DELETE_WORKFLOW_UPDATES_PROFILES, DELETE_WORKFLOW_UPDATES_SCOPE_MODELS, DELETE_WORKFLOW_UPDATES_EVENT_MODELS, DELETE_WORKFLOW_UPDATES_FORM_MODELS, DELETE_WORKFLOW_UPDATES_FIELD_MODELS)', async () => {
 			assert.equal(study.workflows.length, 0, 'Workflow is deleted');
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedWorkflowIds.hasOwnProperty('WORKFLOW_MODIFIED'), 'Deleted workflow is removed from profile');
 			assert.notOk(study.getScopeModel('SUBJECT').workflowIds.includes('WORKFLOW_MODIFIED'), 'Deleted workflow is removed from scope model');
@@ -1088,7 +1088,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes validator and updates field models (FS_VALIDATOR_004, FS_VALIDATOR_005)', async () => {
+		await feature.it('deletes validator and updates field models (DELETE_VALIDATOR, DELETE_VALIDATOR_UPDATES_FIELD_MODELS)', async () => {
 			assert.equal(study.validators.length, 0, 'Validator is deleted');
 			assert.equal(study.getDatasetModel('PATIENT_DOCUMENTATION_MODIFIED').getFieldModel('DATE_OF_BIRTH_MODIFIED').validatorIds.length, 0, 'Deleted validator is removed from field model');
 		});
@@ -1099,7 +1099,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes field models and updates form models (FS_FIELD_MODEL_004, FS_FIELD_MODEL_005)', async () => {
+		await feature.it('deletes field models and updates form models (DELETE_FIELD_MODEL, DELETE_FIELD_MODEL_UPDATES_FORM_MODELS)', async () => {
 			assert.equal(study.getDatasetModel('ADDRESS_MODIFIED').fieldModels.length, 0, 'Field model is deleted');
 			assert.equal(study.getFormModel('LOCATION_MODIFIED').layouts[0].lines[0].cells[0].datasetModelId, undefined, 'Deleted field model is removed from form model');
 			assert.equal(study.getFormModel('LOCATION_MODIFIED').layouts[0].lines[0].cells[0].fieldModelId, undefined, 'Deleted field model is removed from form model');
@@ -1111,7 +1111,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes dataset model and updates profiles, event models and form models (FS_DATASET_MODEL_007, FS_DATASET_MODEL_008, FS_DATASET_MODEL_010, FS_DATASET_MODEL_011)', async () => {
+		await feature.it('deletes dataset model and updates profiles, event models and form models (DELETE_DATASET_MODEL, DELETE_DATASET_MODEL_UPDATES_PROFILES, DELETE_DATASET_MODEL_UPDATES_EVENT_MODELS, DELETE_DATASET_MODEL_UPDATES_FORM_MODELS)', async () => {
 			assert.equal(study.datasetModels.length, 1, 'Dataset model is deleted');
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedDatasetModelIdRights.hasOwnProperty('PATIENT_DOCUMENTATION'), 'Deleted dataset model is removed from profile');
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedDatasetModelIdRights.hasOwnProperty('PATIENT_DOCUMENTATION_MODIFIED'), 'Deleted dataset model is removed from profile');
@@ -1126,7 +1126,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes dataset model and updates scope models (FS_DATASET_MODEL_007, FS_DATASET_MODEL_009)', async () => {
+		await feature.it('deletes dataset model and updates scope models (DELETE_DATASET_MODEL, DELETE_DATASET_MODEL_UPDATES_SCOPE_MODELS)', async () => {
 			assert.equal(study.datasetModels.length, 0, 'Dataset model is deleted');
 			assert.notOk(study.getScopeModel('CENTER').datasetModelIds.includes('ADDRESS_MODIFIED'), 'Deleted dataset model is removed from scope model');
 			assert.notOk(study.getScopeModel('CENTER').datasetModelIds.includes('ADDRESS'), 'Deleted dataset model is removed from scope model');
@@ -1138,7 +1138,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes form model and updates profiles and event models (FS_FORM_MODEL_006, FS_FORM_MODEL_007, FS_FORM_MODEL_009)', async () => {
+		await feature.it('deletes form model and updates profiles and event models (DELETE_FORM_MODEL, DELETE_FORM_MODEL_UPDATES_PROFILES, DELETE_FORM_MODEL_UPDATES_EVENT_MODELS)', async () => {
 			assert.equal(study.formModels.length, 1, 'Form model is deleted');
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedFormModelIdRights.hasOwnProperty('DEMOGRAPHICS_MODIFIED'), 'Deleted form model is removed from profile');
 			assert.notOk(study.getScopeModel('SUBJECT').getEventModel('UNEXPECTED_MODIFIED').formModelIds.includes('DEMOGRAPHICS_MODIFIED'), 'Deleted form model is removed from event model');
@@ -1150,7 +1150,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes form model and updates profiles and scope models (FS_FORM_MODEL_006, FS_FORM_MODEL_007, FS_FORM_MODEL_008)', async () => {
+		await feature.it('deletes form model and updates profiles and scope models (DELETE_FORM_MODEL, DELETE_FORM_MODEL_UPDATES_PROFILES, DELETE_FORM_MODEL_UPDATES_SCOPE_MODELS)', async () => {
 			assert.equal(study.formModels.length, 0, 'Form model is deleted');
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedFormModelIdRights.hasOwnProperty('LOCATION_MODIFIED'), 'Deleted form model is removed from profile');
 			assert.notOk(study.getScopeModel('CENTER').formModelIds.includes('DEMOGRAPHICS_MODIFIED'), 'Deleted form model is removed from scope model');
@@ -1162,7 +1162,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes event model and updates profiles (FS_EVENT_MODEL_005, FS_EVENT_MODEL_006)', async () => {
+		await feature.it('deletes event model and updates profiles (DELETE_EVENT_MODEL, DELETE_EVENT_MODEL_UPDATES_PROFILES)', async () => {
 			assert.equal(study.getScopeModel('SUBJECT').eventModels.length, 1, 'Event model is deleted');
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedEventModelIdRights.hasOwnProperty('UNEXPECTED_MODIFIED'), 'Deleted event model is removed from profile');
 		});
@@ -1183,7 +1183,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes scope model and updates other scope models and event models (FS_SCOPE_MODEL_006, FS_SCOPE_MODEL_007)', async () => {
+		await feature.it('deletes scope model and updates other scope models and event models (DELETE_SCOPE_MODEL, DELETE_SCOPE_MODEL_UPDATES_PROFILES)', async () => {
 			assert.equal(study.scopeModels.length, 3, 'Scope model is deleted');
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedScopeModelIdRights.hasOwnProperty('SUBJECT'), 'Deleted scope model is removed from profile');
 		});
@@ -1194,7 +1194,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes scope model and updates profiles and other scope models (FS_SCOPE_MODEL_006, FS_SCOPE_MODEL_007, FS_SCOPE_MODEL_008)', async () => {
+		await feature.it('deletes scope model and updates profiles and other scope models (DELETE_SCOPE_MODEL, DELETE_SCOPE_MODEL_UPDATES_PROFILES, DELETE_SCOPE_MODEL_UPDATES_SCOPE_MODELS)', async () => {
 			assert.equal(study.scopeModels.length, 2, 'Scope model is deleted');
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedScopeModelIdRights.hasOwnProperty('CONTINENT'), 'Deleted scope model is removed from profile');
 			assert.notOk(study.getScopeModel('CENTER').parentIds.includes('CONTINENT'), 'Deleted scope model is no more linked to deleted scope model');
@@ -1206,7 +1206,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes menu and updates profiles (FS_MENU_004, FS_MENU_005)', async () => {
+		await feature.it('deletes menu and updates profiles (DELETE_MENU, DELETE_MENU_UPDATES_PROFILES)', async () => {
 			assert.equal(study.getMenu('HOME').submenus.length, 0, 'Menu is deleted');
 			assert.equal(study.getProfile('INVESTIGATOR').grantedMenuIds.length, 1, 'Menu is deleted from profile');
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedMenuIds.includes('DASHBOARD_MODIFIED'), 'Menus is deleted from profile');
@@ -1221,7 +1221,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes resource category and updates profiles (FS_RESOURCE_CATEGORY_004, FS_RESOURCE_CATEGORY_005)', async () => {
+		await feature.it('deletes resource category and updates profiles (DELETE_RESOURCE_CATEGORY, DELETE_RESOURCE_CATEGORY_UPDATES_PROFILES)', async () => {
 			assert.equal(study.resourceCategories.length, resource_categories_number - 1, 'Resource category is deleted');
 			assert.equal(study.getProfile('INVESTIGATOR').grantedCategoryIds.length, 0, 'Resource category is deleted from profile');
 		});
@@ -1232,7 +1232,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes workflow widget (FS_WORKFLOW_WIDGET_003)', async () => {
+		await feature.it('deletes workflow widget (DELETE_WORKFLOW_WIDGET)', async () => {
 			assert.equal(study.workflowWidgets.length, 0, 'Workflow widget is deleted');
 		});
 
@@ -1242,7 +1242,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes privacy policy (FS_PRIVACY_POLICY_003)', async () => {
+		await feature.it('deletes privacy policy (DELETE_PRIVACY_POLICY)', async () => {
 			assert.equal(study.privacyPolicies.length, 0, 'Privacy policy is deleted');
 		});
 
@@ -1252,7 +1252,7 @@ export default async function test(bundle, assert, driver) {
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes profile and updates other profiles (FS_PROFILE_004, FS_PROFILE_005)', async () => {
+		await feature.it('deletes profile and updates other profiles (DELETE_PROFILE, DELETE_PROFILE_UPDATES_PROFILES)', async () => {
 			assert.equal(study.profiles.length, 1, 'Profile is deleted');
 			assert.equal(study.profiles[0].id, 'INVESTIGATOR', 'Profile is deleted, existing profile is unchanged');
 			assert.notOk(study.getProfile('INVESTIGATOR').grantedProfileIdRights.hasOwnProperty('NURSE'), 'Deleted profile is removed from other profile');
