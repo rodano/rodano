@@ -362,6 +362,8 @@
 			scopes.</p>
 		<p>Profiles grant read and write rights independently. A profile that has read access but not write access to
 			a dataset model can view its data but cannot modify it (tested in {% requirement "READ_ONLY_PROFILE" %}).</p>
+		<p>An ePRO robot is assigned to its subject's patient scope. Tests confirm that it can read that scope but
+			cannot read another patient's scope (tested in {% requirement "EPRO_SUBJECT_ACCESS" %}).</p>
 	</section>
 	<section id="scope-creation">
 		<h3>Creation</h3>
