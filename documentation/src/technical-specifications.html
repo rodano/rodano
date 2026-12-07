@@ -902,7 +902,7 @@
 		locked object results in error. Lock is employed on two levels: event and scope. Lock on an event prevents all
 		modifications to the event itself, to its datasets and fields (tested in {% requirement "EVENT_LOCK" %}). Locking a scope locks the scope itself, its
 		events and all its descendant scopes and their events. A locked scope or event can be unlocked at any time by an
-		authorized user. When a scope is unlocked, all of its events and descendant scopes are unlocked.</p>
+		authorized user. When a scope is unlocked, all of its events and descendant scopes are unlocked (tested in {% requirement "SCOPE_LOCK" %}).</p>
 	<p>Note that when a scope is locked, all its descendant scopes are locked, but this doesn’t prevent the descendant
 		scopes from being unlocked individually at any time.</p>
 </section>

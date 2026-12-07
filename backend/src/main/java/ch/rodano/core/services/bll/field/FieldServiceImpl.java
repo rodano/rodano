@@ -168,6 +168,8 @@ public class FieldServiceImpl implements FieldService {
 		final DatabaseActionContext context,
 		final String rationale
 	) throws InvalidValueException, BadlyFormattedValue {
+		new DataFamily(scope, event, dataset, field).checkNotLocked();
+
 		//no null value can be set
 		if(value == null) {
 			throw new IllegalArgumentException("Null value is not allowed");
@@ -342,6 +344,7 @@ public class FieldServiceImpl implements FieldService {
 		final String rationale
 	) {
 		final var family = new DataFamily(scope, event, dataset, field);
+		family.checkNotLocked();
 		workflowStatusService.resetMandatoryAndDeleteTheRest(family, field, context, rationale);
 
 		//reset field value and execute rules only if field has a value
