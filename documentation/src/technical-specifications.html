@@ -581,6 +581,10 @@
 			<li>A manual user call using a <a href="#workflow_action">workflow action</a>.</li>
 			<li>The <a href="#field-validation">field validation</a> mechanism.</li>
 		</ol>
+		<p>For a manual action, the action must be listed as available in the current workflow state, and the user's
+			profile must grant that action. The API rejects actions that are not enabled for the current state (tested
+			in {% requirement "WORKFLOW_SEQUENCE" %}) and denies users without the action right (tested in
+			{% requirement "WORKFLOW_PROFILE_RIGHTS" %}).</p>
 		<p>Note that the status can not be modified if the associated <em>workflowable</em> object is <a href="#lock">locked</a>.</p>
 	</section>
 	<section id="workflow-status-signature">

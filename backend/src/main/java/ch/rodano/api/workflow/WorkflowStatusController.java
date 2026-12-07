@@ -32,6 +32,7 @@ import ch.rodano.api.controller.AbstractSecuredController;
 import ch.rodano.api.dto.paging.PagedResult;
 import ch.rodano.api.event.EventDTO;
 import ch.rodano.api.event.EventDTOService;
+import ch.rodano.api.exception.http.BadArgumentException;
 import ch.rodano.api.exception.http.MissingArgumentException;
 import ch.rodano.api.field.FieldDTO;
 import ch.rodano.api.field.FieldDTOService;
@@ -663,11 +664,14 @@ public class WorkflowStatusController extends AbstractSecuredController {
 		// Retrieve action
 		final var action = workflow.getAction(actionId);
 
+		// Respect the actions enabled by the current state, not only the action's rights.
+		acl.checkRight(action);
+		if(!workflowStatus.getState().getPossibleActionIds().contains(actionId)) {
+			throw new BadArgumentException("The selected action is not available in the current workflow state");
+		}
+
 		// Check rationale or login and password if needed
 		checkRequiredParameters(acl, email, password, rationale, action);
-
-		// Check right on action
-		acl.checkRight(action);
 
 		ruleService.execute(new DataState(family, workflowStatus), action.getRules(), currentContext(), rationale, Collections.emptyMap());
 

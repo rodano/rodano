@@ -76,6 +76,58 @@ public class WorkflowStatusControllerTest extends TransactionalControllerTest {
 		);
 	}
 
+	@Test
+	@DisplayName("A workflow action unavailable in the current state is rejected without adding history")
+	@Tag("WORKFLOW_SEQUENCE")
+	public void actionUnavailableInCurrentStateIsRejected() {
+		final var fixture = createSignatureFixture();
+		final var action = new WorkflowUpdateDTO("SIGNATURE", "SIGN", null, adminOnStudyEmail, TEST_USER_PASSWORD);
+		client.put()
+			.uri("/scopes/{scopePk}/workflows/{workflowPk}", fixture.scope().getPk(), fixture.workflowStatus().getPk())
+			.body(action)
+			.exchange().expectStatus().isOk();
+
+		unitOfWorkService.clear();
+		final var status = workflowStatusDAOService.getWorkflowStatusByPk(fixture.workflowStatus().getPk());
+		final var trailCount = workflowStatusDAOService.getAuditTrails(status, Optional.empty(), Optional.empty()).size();
+
+		client.put()
+			.uri("/scopes/{scopePk}/workflows/{workflowPk}", fixture.scope().getPk(), fixture.workflowStatus().getPk())
+			.body(action)
+			.exchange().expectStatus().isBadRequest()
+			.expectBody().jsonPath("$.message").isEqualTo("The selected action is not available in the current workflow state");
+
+		unitOfWorkService.clear();
+		assertAll(
+			() -> assertEquals("SIGNED", workflowStatusDAOService.getWorkflowStatusByPk(status.getPk()).getStateId()),
+			() -> assertEquals(trailCount, workflowStatusDAOService.getAuditTrails(status, Optional.empty(), Optional.empty()).size())
+		);
+	}
+
+	@Test
+	@DisplayName("A profile without the workflow action right cannot perform the action")
+	@Tag("WORKFLOW_PROFILE_RIGHTS")
+	public void profileWithoutWorkflowActionRightIsDenied() {
+		final var fixture = createSignatureFixture();
+		final var status = fixture.workflowStatus();
+		final var trailCount = workflowStatusDAOService.getAuditTrails(status, Optional.empty(), Optional.empty()).size();
+		final var adminToken = token.orElseThrow();
+
+		token = Optional.empty();
+		authenticate(dataManagerOnStudyEmail);
+		client.put()
+			.uri("/scopes/{scopePk}/workflows/{workflowPk}", fixture.scope().getPk(), status.getPk())
+			.body(new WorkflowUpdateDTO("SIGNATURE", "SIGN", null, adminOnStudyEmail, TEST_USER_PASSWORD))
+			.exchange().expectStatus().isUnauthorized();
+
+		unitOfWorkService.clear();
+		assertAll(
+			() -> assertEquals("UNSIGNED", workflowStatusDAOService.getWorkflowStatusByPk(status.getPk()).getStateId()),
+			() -> assertEquals(trailCount, workflowStatusDAOService.getAuditTrails(status, Optional.empty(), Optional.empty()).size())
+		);
+		token = Optional.of(adminToken);
+	}
+
 	@ParameterizedTest
 	@MethodSource("invalidSignatureCredentials")
 	@DisplayName("A signature rejects missing or incorrect credentials without changing the workflow")
