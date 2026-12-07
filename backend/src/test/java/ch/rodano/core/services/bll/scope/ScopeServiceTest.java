@@ -9,18 +9,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
-import java.util.TreeSet;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.rodano.configuration.exceptions.NoRespectForConfigurationException;
 import ch.rodano.configuration.model.rules.Operator;
-import ch.rodano.configuration.model.scope.ScopeModel;
 import ch.rodano.core.helpers.ScopeCreatorService;
 import ch.rodano.core.helpers.builder.ScopeBuilder;
 import ch.rodano.core.model.common.IdentifiableObject;
@@ -31,8 +31,12 @@ import ch.rodano.core.model.scope.FieldModelCriterion;
 import ch.rodano.core.model.scope.Scope;
 import ch.rodano.core.model.scope.exceptions.ImpossibleScopeModelPathException;
 import ch.rodano.core.model.scope.exceptions.MaxDescendantScopesReachedException;
+import ch.rodano.core.services.bll.dataset.DatasetService;
+import ch.rodano.core.services.bll.field.FieldService;
 import ch.rodano.core.services.bll.study.SubstudyService;
 import ch.rodano.core.services.dao.scope.ScopeDAOService;
+import ch.rodano.core.services.plugin.validator.exception.BadlyFormattedValue;
+import ch.rodano.core.services.plugin.validator.exception.InvalidValueException;
 import ch.rodano.test.DatabaseTest;
 import ch.rodano.test.SpringTestConfiguration;
 import ch.rodano.test.TestHelperService;
@@ -63,6 +67,12 @@ public class ScopeServiceTest extends DatabaseTest {
 
 	@Autowired
 	private TestHelperService testHelperService;
+
+	@Autowired
+	private DatasetService datasetService;
+
+	@Autowired
+	private FieldService fieldService;
 
 	@Test
 	@DisplayName("Root scope retrieval is correct")
@@ -266,38 +276,28 @@ public class ScopeServiceTest extends DatabaseTest {
 		);
 	}
 
-	// TODO this should be in its own separate substudy test class
-	@Disabled
 	@Test
-	@DisplayName("Test substudy")
-	public void stepZTestSubstudy() {
+	@DisplayName("Automatic substudy enrollment respects the selected centers and field criteria")
+	public void stepZTestSubstudy() throws InvalidValueException, BadlyFormattedValue {
 		final var rationale = "Test substudy";
 		final var study = studyService.getStudy();
-
-		//create scope model
-		final var groupModel = new ScopeModel();
-		groupModel.setId("GROUP");
-
-		final var rootScopeModelId = study.getRootScopeModel().getId();
-		groupModel.setParentIds(Collections.singletonList(rootScopeModelId));
-		groupModel.setDefaultParentId(rootScopeModelId);
-		groupModel.setVirtual(true);
-		groupModel.setScopeFormat("${parent}-${siblingsNumber:2}");
-
-		//add scope model in study
-		groupModel.setStudy(study);
-		final var scopeModels = new TreeSet<>(study.getScopeModels());
-		scopeModels.add(groupModel);
-		study.setScopeModels(scopeModels);
-
-		final var substudyScopeModel = study.getScopeModel("GROUP");
-		final var groupCode = scopeService.getNextCode(substudyScopeModel, scopeService.getRootScope());
+		final var substudyScopeModel = study.getScopeModel("COHORT");
+		final var groupCode = "COHORT-" + UUID.randomUUID();
 		final var group = scopeCreatorService.createScope(new ScopeBuilder(context).createScope(substudyScopeModel, scopeService.getRootScope(), groupCode));
-
+		final var center = testHelperService.createCenter(context);
+		final var otherCenter = testHelperService.createCenter(context);
+		final var matchingPatient = testHelperService.createPatient(center, context);
+		final var nonMatchingPatient = testHelperService.createPatient(center, context);
+		final var outsidePatient = testHelperService.createPatient(otherCenter, context);
 		assertTrue(group.getVirtual());
-		assertTrue(scopeRelationService.isVirtual(scopeRelationService.getDefaultParentRelation(group)));
+		assertFalse(scopeRelationService.isVirtual(scopeRelationService.getDefaultParentRelation(group)));
 
 		final var employment = study.getDatasetModel("PATIENT_DOCUMENTATION").getFieldModel("EMPLOYMENT");
+		for(final var patient : List.of(matchingPatient, outsidePatient)) {
+			final var dataset = datasetService.get(patient, employment.getDatasetModel());
+			final var field = fieldService.get(dataset, employment);
+			fieldService.updateValue(patient, Optional.empty(), dataset, field, "EMPLOYED", context, rationale);
+		}
 		final var ac = new FieldModelCriterion(employment, Operator.EQUALS, "EMPLOYED");
 		final var model = new EnrollmentModel();
 		model.setCriteria(Collections.singletonList(ac));
@@ -305,7 +305,7 @@ public class ScopeServiceTest extends DatabaseTest {
 		scopeService.save(group, context, rationale);
 
 		assertThrows(
-			ScopeRelationException.class,
+			NoRespectForConfigurationException.class,
 			() -> substudyService.enrollScopesInSubstudy(group, context, rationale),
 			"We manage to enroll scopes in a non automatic substudy"
 		);
@@ -316,19 +316,14 @@ public class ScopeServiceTest extends DatabaseTest {
 		substudyService.enrollScopesInSubstudy(group, context, rationale);
 		assertTrue(scopeRelationService.getDescendants(group).isEmpty());
 
-		model.getScopesContainerIds().add(scopeDAOService.getScopeByCode("FR-01").getId());
-		substudyService.enrollScopesInSubstudy(group, context, rationale);
-
-		final var scope = scopeDAOService.getScopeByCode("FR-01-01");
-		assertTrue(scopeRelationService.isDescendantOf(scope.getPk(), group.getPk()));
-		assertTrue(scopeRelationService.isChildOf(scope, group));
-
+		model.getScopesContainerIds().add(center.getId());
+		assertEquals(List.of(matchingPatient.getPk()), substudyService.enrollScopesInSubstudy(group, context, rationale).stream().map(Scope::getPk).toList());
+		assertTrue(scopeRelationService.isChildOf(matchingPatient, group));
+		assertTrue(scopeRelationService.isVirtual(scopeRelationService.getActiveRelation(matchingPatient, group)));
+		assertFalse(scopeRelationService.isChildOf(nonMatchingPatient, group));
+		assertFalse(scopeRelationService.isChildOf(outsidePatient, group));
 		assertEquals(1, scopeRelationService.getDescendants(group).size());
-
-		model.setSystem(true);
-		substudyService.enrollScopesInSubstudy(group, context, rationale);
-
-		scopeService.delete(group, context, "Test substudy");
+		assertTrue(substudyService.enrollScopesInSubstudy(group, context, rationale).isEmpty());
 	}
 
 	private Map<Scope, List<Scope>> dispatchScopeByAncestors(final Collection<Scope> ancestors, final Collection<Scope> scopes) {
