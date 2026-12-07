@@ -1,6 +1,7 @@
 package ch.rodano.api;
 
 import java.time.Instant;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -20,9 +21,16 @@ import ch.rodano.api.role.RoleCreationDTO;
 import ch.rodano.api.workflow.WorkflowUpdateDTO;
 import ch.rodano.core.model.scope.Scope;
 import ch.rodano.core.model.workflow.WorkflowStatus;
+import ch.rodano.core.services.bll.dataset.DatasetService;
+import ch.rodano.core.services.bll.field.FieldService;
+import ch.rodano.core.services.bll.form.FormService;
 import ch.rodano.core.services.bll.user.UserService;
+import ch.rodano.core.services.bll.workflowStatus.AggregateWorkflowDAOService;
+import ch.rodano.core.services.bll.workflowStatus.DataFamily;
 import ch.rodano.core.services.bll.workflowStatus.WorkflowStatusService;
 import ch.rodano.core.services.dao.workflow.WorkflowStatusDAOService;
+import ch.rodano.core.services.plugin.validator.exception.BadlyFormattedValue;
+import ch.rodano.core.services.plugin.validator.exception.InvalidValueException;
 import ch.rodano.test.SpringTestConfiguration;
 import ch.rodano.test.TestHelperService;
 import ch.rodano.test.TransactionalControllerTest;
@@ -41,6 +49,18 @@ public class WorkflowStatusControllerTest extends TransactionalControllerTest {
 
 	@Autowired
 	private WorkflowStatusService workflowStatusService;
+
+	@Autowired
+	private AggregateWorkflowDAOService aggregateWorkflowDAOService;
+
+	@Autowired
+	private DatasetService datasetService;
+
+	@Autowired
+	private FieldService fieldService;
+
+	@Autowired
+	private FormService formService;
 
 	@Autowired
 	private WorkflowStatusDAOService workflowStatusDAOService;
@@ -101,6 +121,59 @@ public class WorkflowStatusControllerTest extends TransactionalControllerTest {
 		assertAll(
 			() -> assertEquals("SIGNED", workflowStatusDAOService.getWorkflowStatusByPk(status.getPk()).getStateId()),
 			() -> assertEquals(trailCount, workflowStatusDAOService.getAuditTrails(status, Optional.empty(), Optional.empty()).size())
+		);
+	}
+
+	@ParameterizedTest
+	@MethodSource("aggregateWorkflowTargets")
+	@DisplayName("An aggregate workflow action unavailable in its current state is rejected")
+	@Tag("WORKFLOW_SEQUENCE")
+	public void aggregateActionUnavailableInCurrentStateIsRejected(final boolean onForm, final String workflowId) throws InvalidValueException, BadlyFormattedValue {
+		final var center = testHelperService.createCenter(context);
+		final var patient = testHelperService.createPatient(center, context);
+		final var form = formService.get(patient, studyService.getStudy().getFormModel("MS_HISTORY"));
+		final var datasetModel = studyService.getStudy().getDatasetModel("PATIENT_DOCUMENTATION");
+		final var dataset = datasetService.get(patient, datasetModel);
+		final var field = fieldService.get(dataset, datasetModel.getFieldModel("DATE_OF_FIRST_SYMPTOMS"));
+		fieldService.updateValue(patient, Optional.empty(), dataset, field, "01.2015", context, TEST_RATIONALE);
+
+		final var verificationWorkflow = studyService.getStudy().getWorkflow("SOURCE_DATA_VERIFICATION");
+		final var status = workflowStatusService.create(
+			new DataFamily(patient, dataset, field),
+			field,
+			verificationWorkflow,
+			Optional.of(verificationWorkflow.getState("VERIFIED")),
+			Optional.empty(),
+			Optional.empty(),
+			Collections.emptyMap(),
+			context,
+			TEST_RATIONALE
+		);
+		final var family = onForm ? new DataFamily(patient, form) : new DataFamily(patient);
+		final var aggregateState = aggregateWorkflowDAOService.getAggregateState(family, studyService.getStudy().getWorkflow(workflowId)).orElseThrow();
+		assertEquals("VERIFIED", aggregateState.getId());
+		final var trailCount = workflowStatusDAOService.getAuditTrails(status, Optional.empty(), Optional.empty()).size();
+
+		final var uri = onForm
+			? "/scopes/%d/forms/%d/workflows/%s/VERIFY_ALL".formatted(patient.getPk(), form.getPk(), workflowId)
+			: "/scopes/%d/workflows/%s/VERIFY_ALL".formatted(patient.getPk(), workflowId);
+		client.put()
+			.uri(uri)
+			.body(new WorkflowUpdateDTO(workflowId, "VERIFY_ALL", null, null, null))
+			.exchange().expectStatus().isBadRequest()
+			.expectBody().jsonPath("$.message").isEqualTo("The selected action is not available in the current workflow state");
+
+		unitOfWorkService.clear();
+		assertAll(
+			() -> assertEquals("VERIFIED", workflowStatusDAOService.getWorkflowStatusByPk(status.getPk()).getStateId()),
+			() -> assertEquals(trailCount, workflowStatusDAOService.getAuditTrails(status, Optional.empty(), Optional.empty()).size())
+		);
+	}
+
+	private Stream<Arguments> aggregateWorkflowTargets() {
+		return Stream.of(
+			Arguments.argumentSet("form", true, "FORM_VERIFICATION_SUMMARY"),
+			Arguments.argumentSet("scope", false, "SCOPE_VERIFICATION_SUMMARY")
 		);
 	}
 

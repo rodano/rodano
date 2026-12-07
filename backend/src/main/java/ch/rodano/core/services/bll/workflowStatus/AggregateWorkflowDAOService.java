@@ -307,6 +307,45 @@ public class AggregateWorkflowDAOService {
 		return getAggregateWorkflowStatusByForms(scope, event, Collections.singletonList(form));
 	}
 
+	/**
+	 * Compute the current state of a single aggregate workflow for the deepest scope, event or form of the given family.
+	 * Only the requested workflow is aggregated, which is cheaper than retrieving all aggregate statuses of the entity.
+	 *
+	 * @return the aggregate state, or an empty optional if the workflow is not an aggregator attached to the entity or if there is nothing to aggregate
+	 */
+	public Optional<WorkflowState> getAggregateState(final DataFamily family, final Workflow workflow) {
+		if(!workflow.isAggregator()) {
+			return Optional.empty();
+		}
+		if(family.form().isPresent()) {
+			final var form = family.form().get();
+			if(!form.getFormModel().getWorkflowIds().contains(workflow.getId())) {
+				return Optional.empty();
+			}
+			final var statuses = workflowStatusService.getContained(family.scope(), family.event(), Collections.singletonList(form)).get(form).stream()
+				.filter(ws -> ws.getWorkflowId().equals(workflow.getAggregateWorkflowId()))
+				.toList();
+			return retrieveState(statuses, workflow);
+		}
+		final Select<?> query;
+		if(family.event().isPresent()) {
+			final var event = family.event().get();
+			if(!event.getEventModel().getWorkflowIds().contains(workflow.getId())) {
+				return Optional.empty();
+			}
+			query = generateEventQuery(Optional.of(workflow), Optional.of(Collections.singleton(event.getPk())));
+		}
+		else {
+			if(!family.scope().getScopeModel().getWorkflowIds().contains(workflow.getId())) {
+				return Optional.empty();
+			}
+			query = generateScopeQuery(Optional.of(workflow), Optional.of(Collections.singleton(family.scope().getPk())));
+		}
+		return create.fetchOptional(query)
+			.map(r -> r.get("state_id", String.class))
+			.map(workflow::getState);
+	}
+
 	private Optional<WorkflowState> retrieveState(final List<WorkflowStatus> statuses, final Workflow workflow) {
 		if(!statuses.isEmpty()) {
 			for(final var state : workflow.getStatesHavingMatcher(StateMatcher.ALL)) {

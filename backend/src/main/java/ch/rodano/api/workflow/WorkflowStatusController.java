@@ -64,6 +64,7 @@ import ch.rodano.core.services.bll.form.FormService;
 import ch.rodano.core.services.bll.role.RoleService;
 import ch.rodano.core.services.bll.study.StudyService;
 import ch.rodano.core.services.bll.user.UserSecurityService;
+import ch.rodano.core.services.bll.workflowStatus.AggregateWorkflowDAOService;
 import ch.rodano.core.services.bll.workflowStatus.DataFamily;
 import ch.rodano.core.services.bll.workflowStatus.WorkflowStatusService;
 import ch.rodano.core.services.dao.dataset.DatasetDAOService;
@@ -89,6 +90,7 @@ public class WorkflowStatusController extends AbstractSecuredController {
 	private final EventService eventService;
 	private final EventDTOService eventDTOService;
 	private final WorkflowStatusService workflowStatusService;
+	private final AggregateWorkflowDAOService aggregateWorkflowDAOService;
 	private final WorkflowStatusDAOService workflowStatusDAOService;
 	private final ScopeDAOService scopeDAOService;
 	private final FieldDTOService fieldDTOService;
@@ -114,6 +116,7 @@ public class WorkflowStatusController extends AbstractSecuredController {
 		final EventService eventService,
 		final EventDTOService eventDTOService,
 		final WorkflowStatusService workflowStatusService,
+		final AggregateWorkflowDAOService aggregateWorkflowDAOService,
 		final ScopeDAOService scopeDAOService,
 		final FieldDTOService fieldDTOService,
 		final UserSecurityService userSecurityService,
@@ -133,6 +136,7 @@ public class WorkflowStatusController extends AbstractSecuredController {
 		this.eventService = eventService;
 		this.eventDTOService = eventDTOService;
 		this.workflowStatusService = workflowStatusService;
+		this.aggregateWorkflowDAOService = aggregateWorkflowDAOService;
 		this.workflowStatusDAOService = workflowStatusDAOService;
 		this.scopeDAOService = scopeDAOService;
 		this.fieldDTOService = fieldDTOService;
@@ -698,11 +702,17 @@ public class WorkflowStatusController extends AbstractSecuredController {
 		// Retrieve action
 		final var action = workflow.getAction(actionId);
 
-		// Check rationale or login and password if needed
-		checkRequiredParameters(acl, email, password, rationale, action);
-
 		//Check right on action
 		acl.checkRight(action);
+
+		// Respect the actions enabled by the current aggregate state.
+		final var aggregateState = aggregateWorkflowDAOService.getAggregateState(family, workflow);
+		if(aggregateState.isEmpty() || !aggregateState.get().getPossibleActionIds().contains(actionId)) {
+			throw new BadArgumentException("The selected action is not available in the current workflow state");
+		}
+
+		// Check rationale or login and password if needed
+		checkRequiredParameters(acl, email, password, rationale, action);
 
 		ruleService.execute(new DataState(family), action.getRules(), currentContext(), rationale, Collections.emptyMap());
 
