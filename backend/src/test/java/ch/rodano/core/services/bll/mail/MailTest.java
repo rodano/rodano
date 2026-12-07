@@ -6,7 +6,6 @@ import jakarta.mail.MessagingException;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,20 +58,18 @@ public class MailTest extends StatelessDatabaseTest {
 		assertEquals("spok@enterprise.com", receivedMessage.getFrom()[0].toString());
 	}
 
-	@Disabled
 	@Test
 	@DisplayName("MailTaskSender works correctly")
 	public void mailSenderTaskWorks() throws MessagingException {
 		// Clear out all the pending e-mails
-		final var pendingMails = mailService.getMails(MailStatus.PENDING, 10);
+		final var pendingMails = mailService.getMails(MailStatus.PENDING, Integer.MAX_VALUE);
 		for(final var pendingEmail : pendingMails) {
 			pendingEmail.setStatus(MailStatus.CANCELED);
 			mailService.saveMail(pendingEmail, context, "E-mail test");
 		}
 
 		// Create a new dummy mail
-		final var mailStub = createTestMail();
-		mailService.createMail(mailStub, context, "E-mail test");
+		final var mail = mailService.createMail(createTestMail(), context, "E-mail test");
 
 		// Verify that only the newly created mail is present
 		final var mails = mailService.getMails(MailStatus.PENDING, 10);
@@ -87,6 +84,8 @@ public class MailTest extends StatelessDatabaseTest {
 		final var receivedMessage = greenMail.getReceivedMessages()[0];
 		assertEquals(1, receivedMessage.getAllRecipients().length);
 		assertEquals(studyService.getStudy().getEmail(), receivedMessage.getFrom()[0].toString());
+		unitOfWorkService.clear();
+		assertEquals(MailStatus.SENT, mailService.getMailByPk(mail.getPk()).getStatus());
 	}
 
 	private Mail createTestMail() {
