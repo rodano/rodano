@@ -1,6 +1,7 @@
 package ch.rodano.api;
 
 import java.time.Instant;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,6 +22,7 @@ import ch.rodano.api.dataset.DatasetUpdateDTO;
 import ch.rodano.api.dto.RationaleDTO;
 import ch.rodano.api.field.FieldUpdateDTO;
 import ch.rodano.api.role.RoleCreationDTO;
+import ch.rodano.core.model.actor.Actor;
 import ch.rodano.core.model.event.Event;
 import ch.rodano.core.model.scope.Scope;
 import ch.rodano.core.services.bll.dataset.DatasetService;
@@ -28,6 +30,7 @@ import ch.rodano.core.services.bll.event.EventService;
 import ch.rodano.core.services.bll.field.FieldService;
 import ch.rodano.core.services.bll.form.FormService;
 import ch.rodano.core.services.bll.scope.ScopeService;
+import ch.rodano.core.services.bll.scope.ScopeRelationService;
 import ch.rodano.core.services.bll.user.UserService;
 import ch.rodano.core.services.bll.workflowStatus.WorkflowStatusService;
 import ch.rodano.core.services.dao.event.EventDAOService;
@@ -63,6 +66,9 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 	private ScopeService scopeService;
 
 	@Autowired
+	private ScopeRelationService scopeRelationService;
+
+	@Autowired
 	private EventDAOService eventDAOService;
 
 	@Autowired
@@ -76,10 +82,11 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 
 	private Scope patient;
 	private Event event;
+	private Scope center;
 
 	@BeforeEach
 	public void createPatient() {
-		final var center = testHelperService.createCenter(context);
+		center = testHelperService.createCenter(context);
 		patient = testHelperService.createPatient(center, context);
 		event = eventService.get(patient, patient.getScopeModel().getEventModel("VISIT_6"), 0);
 	}
@@ -344,6 +351,45 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 		client.get().uri("/scopes/{scopePk}/versions", patient.getPk())
 			.headers(headers -> headers.setBasicAuth(robot.getName(), robot.getKey()))
 			.exchange().expectStatus().isUnauthorized();
+	}
+
+	@Test
+	@DisplayName("Scope history respects the actor's relationship timeframe")
+	@Tag("AUDIT_TRAIL_TIMEFRAME")
+	public void scopeHistoryRespectsActorTimeframe() {
+		final var firstUpdatedId = "timeframe-before-" + patient.getPk();
+		final var excludedUpdatedId = "timeframe-after-" + patient.getPk();
+		final var firstUpdateTime = ZonedDateTime.now().plusSeconds(1);
+		final var relationshipEndTime = ZonedDateTime.now().plusSeconds(5);
+		final var excludedUpdateTime = relationshipEndTime.plusSeconds(1);
+
+		patient.setId(firstUpdatedId);
+		scopeService.save(
+			patient,
+			auditActionService.createAuditActionAndGenerateContext(Actor.SYSTEM, "Update before relationship end", firstUpdateTime),
+			"Update before relationship end"
+		);
+		final var newCenter = testHelperService.createCenter(context);
+		scopeRelationService.transfer(patient, newCenter, relationshipEndTime, context);
+
+		patient.setId(excludedUpdatedId);
+		scopeService.save(
+			patient,
+			auditActionService.createAuditActionAndGenerateContext(Actor.SYSTEM, "Update after relationship end", excludedUpdateTime),
+			"Update after relationship end"
+		);
+
+		final var role = new RoleCreationDTO();
+		role.setScopePk(center.getPk());
+		role.setProfileId("DATAMANAGER");
+		final var robot = post("/robots", new RobotCreationDTO(UUID.randomUUID().toString(), role, null), RobotDTO.class);
+		unitOfWorkService.clear();
+
+		client.get().uri("/scopes/{scopePk}/versions", patient.getPk())
+			.headers(headers -> headers.setBasicAuth(robot.getName(), robot.getKey()))
+			.exchange().expectStatus().isOk()
+			.expectBody()
+			.jsonPath("$[-1].id").isEqualTo(firstUpdatedId);
 	}
 
 	private void updateField(final Long datasetPk, final String value) {
