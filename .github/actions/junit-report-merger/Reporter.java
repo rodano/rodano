@@ -6,7 +6,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -32,16 +35,22 @@ public class Reporter {
 	private static final Path POM_FILE = Path.of("pom.xml");
 	private static final Path SUREFIRE_REPORTS_DIR = Path.of("target", "surefire-reports");
 	private static final Path RESULT_FILE = Path.of("test-output", "results.xml");
+	//written by the RequirementsListener of the tests, one file per test class
+	private static final Path REQUIREMENTS_DIR = Path.of("target", "test-requirements");
 
 	private static final String TESTSUITE = "testsuite";
 	//unexpected exceptions are reported as errors, failed assertions as failures
 	private static final Set<String> FAILURE_ELEMENTS = Set.of("failure", "error");
-	private static final Set<String> COPIED_ELEMENTS = Set.of(TESTSUITE, "testcase", "failure", "error");
+	private static final String TESTCASE = "testcase";
+	private static final String REQUIREMENT = "requirement";
+	private static final Set<String> COPIED_ELEMENTS = Set.of(TESTSUITE, TESTCASE, "failure", "error");
 
 	private static final XMLInputFactory INPUT_FACTORY = createInputFactory();
 	private static final XMLEventFactory EVENT_FACTORY = XMLEventFactory.newInstance();
 
 	private record Report(List<XMLEvent> events, BigDecimal time, int tests, int failures, int errors) {}
+
+	private record TestCase(String description, List<String> requirements) {}
 
 	public static void main(final String[] args) throws IOException, XMLStreamException, ParserConfigurationException, SAXException {
 		final List<Report> reports = readReports(SUREFIRE_REPORTS_DIR);
@@ -81,6 +90,9 @@ public class Reporter {
 	}
 
 	private static Report readReport(final Path file) throws IOException, XMLStreamException {
+		//Surefire names its reports after the test class, whereas the test suite is named after the display name of the class
+		final String className = file.getFileName().toString().replaceFirst("^TEST-", "").replaceFirst("\\.xml$", "");
+		final Map<String, TestCase> testCases = readTestCases(REQUIREMENTS_DIR.resolve(className + ".xml"));
 		final List<XMLEvent> events = new ArrayList<>();
 		BigDecimal time = BigDecimal.ZERO;
 		int tests = 0;
@@ -102,7 +114,10 @@ public class Reporter {
 							failures += Integer.parseInt(getAttribute(element, "failures", "0"));
 							errors += Integer.parseInt(getAttribute(element, "errors", "0"));
 						}
-						if(COPIED_ELEMENTS.contains(name)) {
+						if(TESTCASE.equals(name)) {
+							events.addAll(enrichTestCase(element, testCases.get(getAttribute(element, "name", ""))));
+						}
+						else if(COPIED_ELEMENTS.contains(name)) {
 							events.add(event);
 							inFailure = FAILURE_ELEMENTS.contains(name);
 						}
@@ -124,6 +139,57 @@ public class Reporter {
 			}
 		}
 		return new Report(events, time, tests, failures, errors);
+	}
+
+	private static Map<String, TestCase> readTestCases(final Path file) throws IOException, XMLStreamException {
+		final Map<String, TestCase> testCases = new HashMap<>();
+		if(!Files.isRegularFile(file)) {
+			return testCases;
+		}
+		try(InputStream input = Files.newInputStream(file)) {
+			final XMLEventReader reader = INPUT_FACTORY.createXMLEventReader(input);
+			try {
+				List<String> requirements = null;
+				while(reader.hasNext()) {
+					final XMLEvent event = reader.nextEvent();
+					if(event.isStartElement()) {
+						final StartElement element = event.asStartElement();
+						final String name = element.getName().getLocalPart();
+						if(TESTCASE.equals(name)) {
+							requirements = new ArrayList<>();
+							testCases.put(getAttribute(element, "name", ""), new TestCase(getAttribute(element, "description", ""), requirements));
+						}
+						else if(REQUIREMENT.equals(name) && requirements != null) {
+							requirements.add(getAttribute(element, "name", ""));
+						}
+					}
+				}
+			}
+			finally {
+				reader.close();
+			}
+		}
+		return testCases;
+	}
+
+	private static List<XMLEvent> enrichTestCase(final StartElement element, final TestCase testCase) {
+		if(testCase == null) {
+			return List.of(element);
+		}
+		final List<Attribute> attributes = new ArrayList<>();
+		for(final Iterator<Attribute> iterator = element.getAttributes(); iterator.hasNext();) {
+			attributes.add(iterator.next());
+		}
+		if(!testCase.description().isEmpty()) {
+			attributes.add(EVENT_FACTORY.createAttribute("description", testCase.description()));
+		}
+		final List<XMLEvent> events = new ArrayList<>();
+		events.add(EVENT_FACTORY.createStartElement(element.getName(), attributes.iterator(), null));
+		for(final String requirement : testCase.requirements()) {
+			events.add(EVENT_FACTORY.createStartElement("", "", REQUIREMENT, List.of(EVENT_FACTORY.createAttribute("name", requirement)).iterator(), null));
+			events.add(EVENT_FACTORY.createEndElement("", "", REQUIREMENT));
+		}
+		return events;
 	}
 
 	private static String getAttribute(final StartElement element, final String name, final String defaultValue) {

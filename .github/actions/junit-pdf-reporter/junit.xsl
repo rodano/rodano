@@ -70,6 +70,26 @@
 						background-color: #fddfde;
 						border-color: #fbc7c6;
 					}
+					.requirement {
+						margin-left: 5px;
+						padding: 0 4px;
+						border: 1px solid #9ab;
+						border-radius: 3px;
+						background-color: #eef3f8;
+						font-family: 'Inconsolata';
+						font-size: 0.85rem;
+					}
+					table.requirements {
+						width: 100%;
+						margin: 5px 0;
+						border-collapse: collapse;
+						td, th {
+							padding: 2px 4px;
+							border: 1px solid #ddd;
+							text-align: left;
+							vertical-align: top;
+						}
+					}
 				</style>
 			</head>
 			<body>
@@ -93,9 +113,56 @@
 						Run on <xsl:value-of select="@hostname" /> <span style="font-size: 9px;">(<xsl:value-of select="@hostname" />)</span> at <xsl:value-of select="report/date" /> UTC
 					</p>
 				</xsl:if>
+				<xsl:if test="testsuite/testcase/requirement">
+					<h2>Requirements</h2>
+					<table class="requirements">
+						<tr>
+							<th>Requirement</th>
+							<th>Tests</th>
+							<th>Status</th>
+						</tr>
+						<!-- list each requirement once, using its first occurrence -->
+						<xsl:for-each select="testsuite/testcase/requirement[not(@name = preceding::requirement/@name)]">
+							<xsl:sort select="@name" />
+							<xsl:call-template name="requirement">
+								<xsl:with-param name="name" select="@name" />
+							</xsl:call-template>
+						</xsl:for-each>
+					</table>
+				</xsl:if>
 				<xsl:apply-templates select="testsuite" />
 			</body>
 		</html>
+	</xsl:template>
+
+	<xsl:template name="requirement">
+		<xsl:param name="name" />
+		<xsl:variable name="testcases" select="/testsuites/testsuite/testcase[requirement/@name = $name]" />
+		<tr>
+			<xsl:if test="count($testcases/failure | $testcases/error) = 0">
+				<xsl:attribute name="class">success</xsl:attribute>
+			</xsl:if>
+			<xsl:if test="count($testcases/failure | $testcases/error) != 0">
+				<xsl:attribute name="class">fail</xsl:attribute>
+			</xsl:if>
+			<td><code><xsl:value-of select="$name" /></code></td>
+			<td>
+				<!-- list the invocations of parameterized and repeated tests once -->
+				<xsl:for-each select="$testcases">
+					<xsl:variable name="method" select="substring-before(concat(@name, '('), '(')" />
+					<xsl:if test="not(preceding-sibling::testcase[requirement/@name = $name][substring-before(concat(@name, '('), '(') = $method])">
+						<div>
+							<xsl:value-of select="../@name" /> - <xsl:value-of select="$method" />
+							<xsl:if test="@description != ''">: <xsl:value-of select="@description" /></xsl:if>
+						</div>
+					</xsl:if>
+				</xsl:for-each>
+			</td>
+			<td>
+				<xsl:if test="count($testcases/failure | $testcases/error) = 0">Passed</xsl:if>
+				<xsl:if test="count($testcases/failure | $testcases/error) != 0">Failed</xsl:if>
+			</td>
+		</tr>
 	</xsl:template>
 
 	<xsl:template match="testsuite">
@@ -130,6 +197,9 @@
 			<span class="description">
 				<xsl:value-of select="@description" />
 			</span>
+			<xsl:for-each select="requirement">
+				<span class="requirement"><xsl:value-of select="@name" /></span>
+			</xsl:for-each>
 			<xsl:apply-templates select="failure | error" />
 		</li>
 	</xsl:template>
