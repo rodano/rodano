@@ -4,6 +4,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,6 +53,7 @@ public class FieldFormatTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Test integer field model format")
+	@Tag("FIELD_VALIDATION")
 	public void testIntegerFieldModelFormat() throws InvalidValueException, BadlyFormattedValue {
 		final var horsepower = fieldService.get(patientDocumentation, horsepowerFieldModel);
 		final var horsePowerFieldModel = horsepower.getFieldModel();
@@ -136,6 +138,7 @@ public class FieldFormatTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Test decimal field model format")
+	@Tag("FIELD_VALIDATION")
 	public void testDecimalFieldModelFormat() throws InvalidValueException, BadlyFormattedValue {
 		final var horsepower = fieldService.get(patientDocumentation, horsepowerFieldModel);
 		final var horsePowerFieldModel = horsepower.getFieldModel();

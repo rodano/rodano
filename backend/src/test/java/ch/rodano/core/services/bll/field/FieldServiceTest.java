@@ -106,6 +106,7 @@ public class FieldServiceTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Test that the max string length defined in the field model is respected")
+	@Tag("FIELD_VALIDATION")
 	public void fieldModelMaxLengthTest() throws InvalidValueException, BadlyFormattedValue {
 		final var dataset = datasetService.get(center, addressDatasetModel);
 		final var field = fieldService.get(dataset, addressFieldModel);
@@ -177,6 +178,7 @@ public class FieldServiceTest extends DatabaseTest {
 
 	@DisplayName("Test future date validation")
 	@Test
+	@Tag("FIELD_VALIDATION")
 	public void testFutureDates() throws InvalidValueException, BadlyFormattedValue {
 		final var visit = createTelephoneVisit(patient);
 		final var dataset = datasetService.get(visit, telephoneDatasetModel);
@@ -201,6 +203,7 @@ public class FieldServiceTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Test time field model value")
+	@Tag("FIELD_VALIDATION")
 	public void testTimeFieldModelValue() throws InvalidValueException, BadlyFormattedValue {
 		final var dataset = datasetService.get(createTelephoneVisit(patient), telephoneDatasetModel);
 		final var field = fieldService.get(dataset, callDurationFieldModel);
@@ -232,6 +235,7 @@ public class FieldServiceTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Test select field model value")
+	@Tag("FIELD_VALIDATION")
 	public void testSelectFieldModelValue() throws InvalidValueException, BadlyFormattedValue {
 		final var dataset = datasetService.get(patient, patientDatasetModel);
 		final var field = fieldService.get(dataset, genderFieldModel);
@@ -260,6 +264,7 @@ public class FieldServiceTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Test date select field model value")
+	@Tag("FIELD_VALIDATION")
 	public void testDateSelectFieldModelValue() throws InvalidValueException, BadlyFormattedValue {
 		final var dataset = datasetService.get(patient, patientDatasetModel);
 		final var field = fieldService.get(dataset, dateOfFirstStudyDrugFieldModel);

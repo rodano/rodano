@@ -109,6 +109,7 @@ public class FieldValidationServiceTest extends DatabaseTest {
 
 	@Test
 	@DisplayName("Field validation works")
+	@Tag("FIELD_VALIDATION")
 	public void testFieldValidation() throws InvalidValueException, BadlyFormattedValue {
 		//set empty value for date of first study drug
 		final var dateOfFirstStudyDrugField = fieldService.get(patientDocumentation, dateFirstDrugFieldModel);
