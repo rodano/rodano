@@ -5,17 +5,26 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
 
 import ch.rodano.api.dataset.DatasetDTO;
+import ch.rodano.api.dataset.DatasetUpdateDTO;
+import ch.rodano.api.field.FieldUpdateDTO;
 import ch.rodano.core.services.dao.scope.ScopeDAOService;
 import ch.rodano.test.ControllerTest;
 import ch.rodano.test.SpringTestConfiguration;
 
 @SpringTestConfiguration
 public class DatasetControllerTest extends ControllerTest {
+	private static final ParameterizedTypeReference<List<DatasetDTO>> DATASETS_TYPE = new ParameterizedTypeReference<>() {
+		//don't care
+	};
 
 	@Autowired
 	private ScopeDAOService scopeDAOService;
@@ -41,5 +50,37 @@ public class DatasetControllerTest extends ControllerTest {
 		assertNull(candidate.getPk());
 		assertFalse(candidate.getFields().isEmpty());
 		assertTrue(candidate.getFields().stream().allMatch(f -> f.getPk() == null));
+	}
+
+	@Test
+	@DisplayName("A read-only profile cannot modify patient data")
+	@Tag("READ_ONLY_PROFILE")
+	public void readOnlyProfileCannotUpdatePatientDataset() {
+		authenticate(dataManagerOnStudyEmail);
+
+		final var patient = scopeDAOService.getScopeByCode("FR-01-01");
+		final var datasets = client.get()
+			.uri("/scopes/{scopePk}/datasets?datasetModelIds=PATIENT_DOCUMENTATION", patient.getPk())
+			.exchange()
+			.expectStatus().isOk()
+			.expectBody(DATASETS_TYPE)
+			.returnResult()
+			.getResponseBody();
+		final var dataset = datasets.getFirst();
+		assertFalse(dataset.isCanWrite());
+
+		final var field = new FieldUpdateDTO();
+		field.setModelId("EYES_COLOR");
+		field.setValue("Blue");
+		final var update = new DatasetUpdateDTO();
+		update.setPk(dataset.getPk());
+		update.setFields(List.of(field));
+
+		client.put()
+			.uri("/scopes/{scopePk}/datasets/{datasetPk}", patient.getPk(), dataset.getPk())
+			.header("X-Rationale", "Read-only profile test")
+			.body(update)
+			.exchange()
+			.expectStatus().isUnauthorized();
 	}
 }

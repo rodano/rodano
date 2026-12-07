@@ -360,6 +360,8 @@
 			rights on a virtual scope of which the patient scope is a descendant of, then the user will be able to see
 			all the patient’s data before the transfer. In this way the virtual scope "overrides" the usual rights on
 			scopes.</p>
+		<p>Profiles grant read and write rights independently. A profile that has read access but not write access to
+			a dataset model can view its data but cannot modify it (tested in {% requirement "READ_ONLY_PROFILE" %}).</p>
 	</section>
 	<section id="scope-creation">
 		<h3>Creation</h3>
