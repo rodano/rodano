@@ -36,11 +36,42 @@ public class LogicalDeletionControllerTest extends TransactionalControllerTest {
 	private ScopeDAOService scopeDAOService;
 
 	private Scope patient;
+	private Scope center;
 
 	@BeforeEach
 	public void createPatient() {
-		final var center = testHelperService.createCenter(context);
+		center = testHelperService.createCenter(context);
 		patient = testHelperService.createPatient(center, context);
+	}
+
+	@Test
+	@DisplayName("Users without removed-data permission cannot see a patient with a removed ancestor")
+	@Tag("LOGICAL_DELETION")
+	public void removedAncestorHidesPatient() {
+		final var adminToken = token.orElseThrow();
+		token = Optional.empty();
+		authenticate(investigatorOnStudyEmail);
+		assertEquals(1, searchScopes(patient.getPk()).getObjects().size());
+
+		token = Optional.of(adminToken);
+		client.put().uri("/scopes/{scopePk}/remove", center.getPk())
+			.body(new RationaleDTO("Duplicate center"))
+			.exchange().expectStatus().isOk();
+		unitOfWorkService.clear();
+
+		token = Optional.empty();
+		authenticate(investigatorOnStudyEmail);
+		assertEquals(0, searchScopes(patient.getPk()).getObjects().size());
+
+		token = Optional.of(adminToken);
+		client.put().uri("/scopes/{scopePk}/restore", center.getPk())
+			.body(new RationaleDTO("Center confirmed"))
+			.exchange().expectStatus().isOk();
+		unitOfWorkService.clear();
+
+		token = Optional.empty();
+		authenticate(investigatorOnStudyEmail);
+		assertEquals(1, searchScopes(patient.getPk()).getObjects().size());
 	}
 
 	@Test
