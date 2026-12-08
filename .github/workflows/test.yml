@@ -294,14 +294,6 @@ jobs:
       - name: Test PDF generation
         run: npm test
 
-  release:
-    name: Release
-    if: github.ref_type == 'tag'
-    needs: [ansible, backend, frontend-main, frontend-configurator, frontend-epro, modules-dm-reporter, documentation]
-    permissions:
-      contents: write
-    uses: ./.github/workflows/release.yml
-
   docker-images:
     name: Docker images
     if: github.ref_type == 'tag' || github.ref_name == 'dev' || github.ref_name == 'main'
@@ -311,3 +303,11 @@ jobs:
       packages: write
       id-token: write
     uses: ./.github/workflows/docker-images.yml
+
+  release:
+    name: Release
+    if: github.ref_type == 'tag'
+    needs: docker-images
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml

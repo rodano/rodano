@@ -1,6 +1,6 @@
 name: Release
 
-# called by the Test workflow once all tests of a release tag have passed, so the release is never created for a failing version and the attached test reports come from the same run
+# called by the Test workflow after all tests pass and Docker images are published for a release tag; the attached test reports come from the same run
 on:
   workflow_call:
 
