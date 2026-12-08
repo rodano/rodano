@@ -455,7 +455,7 @@
 			<fo:table-column column-number="1">
 				<xsl:attribute name="column-width">
 					<xsl:choose>
-						<xsl:when test="../displayLabel = 'true'"><xsl:value-of select="../width"/>mm</xsl:when>
+						<xsl:when test="../displayLabel = 'true'"><xsl:value-of select="../labelWidth * 0.7"/>mm</xsl:when>
 						<xsl:otherwise>0</xsl:otherwise>
 					</xsl:choose>
 				</xsl:attribute>
