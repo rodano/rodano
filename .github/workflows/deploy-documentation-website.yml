@@ -6,10 +6,12 @@ permissions:
   id-token: write # to verify the deployment originates from an appropriate source
 
 on:
-  push:
-    tags:
-    - 'v[0-9]+.[0-9]+.[0-9]+'
-    - 'v[0-9]+.[0-9]+.[0-9]+-rc[0-9]+'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish (e.g. vX.Y.Z)'
+        required: true
+        type: string
 
 jobs:
   build:
@@ -21,6 +23,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
       - name: Setup Node
         uses: actions/setup-node@v7
         with:

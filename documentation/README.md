@@ -11,6 +11,24 @@ npm run pdf         # generate one PDF per page in _pdf
 npm test            # test PDF generation and diagram error handling
 ```
 
+## Website deployment
+
+The [Build and deploy documentation website workflow](../.github/workflows/deploy-documentation-website.yml) publishes the website to https://docs.rodano.ch. It runs only manually, so patch releases do not automatically replace the published documentation.
+
+After the GitHub release has been created, open **Actions > Build and deploy documentation website > Run workflow**, select the default branch and enter the release tag (e.g. `vX.Y.Z`). The workflow checks out that tag, installs dependencies, lints and builds the website, then deploys `documentation/_site` to GitHub Pages.
+
+### GitHub Pages setup
+
+Configure GitHub Pages for `docs.rodano.ch` as follows:
+
+1. In the `rodano` organization's **Settings > Pages**, verify ownership of `docs.rodano.ch` using GitHub's DNS TXT record to protect it against domain takeover.
+2. In `rodano/rodano`'s **Settings > Pages**, select **GitHub Actions** as the publishing source and save `docs.rodano.ch` as the **Custom domain**.
+3. At the DNS provider, ensure the `docs.rodano.ch` CNAME points to `rodano.github.io` (without a repository path). If it already does, no DNS change is needed.
+4. Enable **Enforce HTTPS** when the certificate is ready; DNS and certificate provisioning can take up to 24 hours.
+5. Ensure the `github-pages` environment permits deployments from the default branch used to run the workflow.
+
+The custom domain is configured in the repository settings, not in a `CNAME` file when deploying through GitHub Actions. See [GitHub's custom-domain setup](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
+
 ## Pages and links
 
 Each page is published in its own folder (e.g. `/vision/`), using a `permalink` ending with `/` in its JSON file. Link to other pages and resources with root-relative paths (e.g. `/technical-specifications/`, `/images/...`), never with `.html` paths.
