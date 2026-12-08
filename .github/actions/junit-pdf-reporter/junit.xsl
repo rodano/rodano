@@ -210,7 +210,8 @@
 					<!-- list the invocations of parameterized and repeated tests once -->
 					<xsl:for-each select="$testcases">
 						<xsl:variable name="method" select="substring-before(concat(@name, '('), '(')" />
-						<xsl:if test="not(preceding-sibling::testcase[requirement/@name = $name][substring-before(concat(@name, '('), '(') = $method])">
+						<xsl:variable name="description" select="string(@description)" />
+						<xsl:if test="not(preceding-sibling::testcase[requirement/@name = $name][substring-before(concat(@name, '('), '(') = $method][string(@description) = $description])">
 							<li>
 								<xsl:value-of select="../@name" /> - <xsl:value-of select="$method" />
 								<xsl:if test="@description != ''">: <xsl:value-of select="@description" /></xsl:if>

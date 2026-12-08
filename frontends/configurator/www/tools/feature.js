@@ -12,10 +12,15 @@ export class Feature {
 	addEventListener(event, callback) {
 		this.listeners[event].push(callback);
 	}
-	async it(message, block) {
-		const specification = {message: message};
+	async it(message, requirements, block) {
+		const no_requirements = typeof requirements === 'function' && block === undefined;
+		if(!no_requirements && (!Array.isArray(requirements) || typeof block !== 'function')) {
+			throw new TypeError('Expected a test function, optionally preceded by an array of requirements');
+		}
+		const test = no_requirements ? requirements : block;
+		const specification = {message: message, requirements: no_requirements ? [] : [...new Set(requirements)]};
 		try {
-			await block.call();
+			await test.call();
 			specification.success = true;
 		}
 		catch(exception) {

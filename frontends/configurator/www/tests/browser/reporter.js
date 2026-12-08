@@ -16,13 +16,16 @@ function contribute(report, suite) {
 	properties.appendChild(report.createFullElement('property', {name: 'platform', value: window.navigator.platform}));
 	properties.appendChild(report.createFullElement('property', {name: 'os.name', value: window.navigator.userAgent}));
 	//add test cases
-	suite.getSpecifications().map(specification => {
-		const test_case = report.createFullElement('testcase', {name: specification.message || ''});
-		if(!specification.success) {
-			test_case.appendChild(report.createFullElement('failure', {message: specification.error}));
-		}
-		return test_case;
-	}).forEach(Node.prototype.appendChild, test_suite);
+	suite.bundles.flatMap(bundle => bundle.features).forEach(feature => {
+		feature.specifications.forEach(specification => {
+			const test_case = report.createFullElement('testcase', {name: feature.name, description: specification.message});
+			specification.requirements.forEach(name => test_case.appendChild(report.createFullElement('requirement', {name: name})));
+			if(!specification.success) {
+				test_case.appendChild(report.createFullElement('failure', {message: specification.error}));
+			}
+			test_suite.appendChild(test_case);
+		});
+	});
 }
 
 export default function(name, suites) {

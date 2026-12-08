@@ -113,6 +113,34 @@ test('renders skipped tests when the root has no skipped count', async() => {
 	assert.doesNotMatch(compact, /<time/);
 });
 
+test('lists distinct configurator specifications without duplicating backend invocations', async() => {
+	const html = await render(`
+		<testsuites name="Tests" tests="4">
+			<testsuite name="Configurator" tests="2">
+				<testcase name="deletions" description="deletes profile">
+					<requirement name="DELETE_PROFILE" />
+				</testcase>
+				<testcase name="deletions" description="deletes another profile">
+					<requirement name="DELETE_PROFILE" />
+				</testcase>
+			</testsuite>
+			<testsuite name="Backend" tests="2">
+				<testcase name="deleteProfile(boolean)[1]" description="Deletes a profile">
+					<requirement name="DELETE_PROFILE" />
+				</testcase>
+				<testcase name="deleteProfile(boolean)[2]" description="Deletes a profile">
+					<requirement name="DELETE_PROFILE" />
+				</testcase>
+			</testsuite>
+		</testsuites>`);
+	const compact = html.replace(/\s+/g, ' ');
+	const table = compact.match(/<table>.*?<\/table>/)[0];
+	assert.match(table, /Configurator - deletions: deletes profile/);
+	assert.match(table, /Configurator - deletions: deletes another profile/);
+	assert.equal((table.match(/Backend - deleteProfile: Deletes a profile/g) ?? []).length, 1);
+	assert.match(compact, /<li class="status success">deletions<span class="description">deletes profile<\/span><span class="requirement">DELETE_PROFILE<\/span><\/li>/);
+});
+
 test('uses the earliest suite timestamp when the root has none', async() => {
 	const html = await render(`
 		<testsuites name="Frontend" time="3">

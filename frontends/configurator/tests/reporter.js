@@ -21,7 +21,8 @@ function contribute(report, suite) {
 	suite.bundles.flatMap(b => b.features).forEach(feature => {
 		const prefix = feature.name;
 		feature.specifications.forEach(specification => {
-			const test_case = test_suite.ele('testcase', {'name': `${prefix}: ${specification.message}`});
+			const test_case = test_suite.ele('testcase', {name: prefix, description: specification.message});
+			specification.requirements.forEach(name => test_case.ele('requirement', {name: name}));
 			if(!specification.success) {
 				test_case.ele('failure', {'message': specification.error});
 			}

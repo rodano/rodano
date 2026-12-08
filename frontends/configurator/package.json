@@ -11,7 +11,7 @@
 	],
 	"scripts": {
 		"start": "node server.js",
-		"test": "node --experimental-vm-modules tests/test.js www/tests/suites",
+		"test": "node --test tests/reporter.test.js && node --experimental-vm-modules tests/test.js www/tests/suites",
 		"lint": "eslint .",
 		"tsc": "tsc",
 		"update-worker-cache": "node update_worker_cache.js",

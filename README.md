@@ -109,4 +109,6 @@ The [Test workflow](.github/workflows/test.yml) uses embedded [JUnit report merg
 
 Backend tests cite the [requirements](documentation/README.md#requirements) they verify with JUnit tags in UPPER_SNAKE_CASE (e.g. `@Tag("USER_LOGIN_TRAIL")`); other tags are ignored. During the tests, the [RequirementsListener](backend/src/test/java/ch/rodano/test/RequirementsListener.java) writes the display name and the requirements of each test to `backend/target/test-requirements`. The merger adds them to the report, and the backend PDF report shows them next to each test and in a "Requirements" table, with the status of each requirement.
 
+Configurator tests declare requirement IDs as the optional second argument of `feature.it(description, requirements, test)`, e.g. `feature.it('deletes a profile', ['DELETE_PROFILE', 'DELETE_PROFILE_UPDATES_PROFILES'], async () => { /* assertions */ })`. Tests without requirements can use `feature.it(description, test)`. Both configurator reporters write this metadata as `<requirement name="..."/>` elements without interpreting the description, so the PDF shows the same requirement badges and summary table as the backend.
+
 The backend build also generates a JaCoCo coverage report. The CI stores its CSV summary with the backend test reports and attaches it to each release.
