@@ -163,6 +163,8 @@ To run only one test, use:
 mvn test -Dtest=ch.rodano.core.services.bll.EventServiceTest#progression
 ```
 
+The test profile disables the mail sender's cron trigger to prevent background sends from interfering with mailbox assertions and transactional database changes. Mail tests invoke the sender task explicitly.
+
 ### Deploy package on Rodano Maven repository (without tests)
 
 ```
