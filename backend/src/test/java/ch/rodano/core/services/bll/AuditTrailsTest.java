@@ -6,6 +6,8 @@ import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,10 +41,11 @@ public class AuditTrailsTest extends DatabaseTest {
 		assertEquals(1, scopeVersions.size());
 	}
 
-	@Test
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
 	@DisplayName("Audit trails depict history correctly")
 	@Tag("AUDIT_TRAIL_HISTORY")
-	public void auditTrailsDepictHistory() {
+	public void auditTrailsDepictHistory(final boolean sameTimestamp) {
 		final var newScope = createScope();
 
 		//update ID
@@ -50,7 +53,8 @@ public class AuditTrailsTest extends DatabaseTest {
 		newScope.setId(secondId);
 
 		final var secondContextRationale = "Update ID";
-		final var secondContext = createDatabaseActionContext(secondContextRationale);
+		final var secondTimestamp = context.auditAction().getDate().plusSeconds(1).withNano(123_000_000);
+		final var secondContext = auditActionService.createAuditActionAndGenerateContext(Actor.SYSTEM, secondContextRationale, secondTimestamp);
 		scopeService.save(newScope, secondContext, secondContextRationale);
 
 		//update ID again
@@ -58,7 +62,8 @@ public class AuditTrailsTest extends DatabaseTest {
 		newScope.setId(thirdId);
 
 		final var thirdContextRationale = "Update ID again";
-		final var thirdContext = createDatabaseActionContext(thirdContextRationale);
+		final var thirdTimestamp = sameTimestamp ? secondTimestamp : secondTimestamp.plusSeconds(1);
+		final var thirdContext = auditActionService.createAuditActionAndGenerateContext(Actor.SYSTEM, thirdContextRationale, thirdTimestamp);
 		scopeService.save(newScope, thirdContext, thirdContextRationale);
 
 		final var scopeVersions = scopeDAOService.getAuditTrails(newScope, Optional.empty(), Optional.empty());
@@ -77,7 +82,9 @@ public class AuditTrailsTest extends DatabaseTest {
 		assertAll(
 			"Check that the audit date order is correct",
 			() -> assertTrue(firstAuditTrail.getAuditDatetime().isBefore(secondAuditTrail.getAuditDatetime())),
-			() -> assertTrue(secondAuditTrail.getAuditDatetime().isBefore(thirdAuditTrail.getAuditDatetime()))
+			() -> assertEquals(secondTimestamp.toInstant(), secondAuditTrail.getAuditDatetime().toInstant()),
+			() -> assertEquals(thirdTimestamp.toInstant(), thirdAuditTrail.getAuditDatetime().toInstant()),
+			() -> assertTrue(secondAuditTrail.getPk() < thirdAuditTrail.getPk())
 		);
 
 		assertAll(
