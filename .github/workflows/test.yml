@@ -102,7 +102,11 @@ jobs:
           working-directory: backend
 
       - name: Test report generation
-        run: node --test ../.github/actions/junit-pdf-reporter/report.test.js
+        working-directory: .github/actions/junit-pdf-reporter
+        # The composite action installs dependencies in its own copy, not in this checkout.
+        run: |
+          npm ci --omit=dev
+          node --test report.test.js
 
       # store test and coverage reports as artifacts
       - name: Store test report
