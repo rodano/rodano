@@ -6,9 +6,8 @@ import path from 'node:path';
 import test from 'node:test';
 import {Xslt, XmlParser} from 'xslt-processor';
 
-import generatePdf from './generate_pdf.js';
-
 const merger = path.resolve(import.meta.dirname, '../junit-report-merger/Reporter.java');
+const reporter = path.join(import.meta.dirname, 'index.js');
 const stylesheet = await readFile(path.join(import.meta.dirname, 'junit.xsl'), 'utf8');
 
 function render(xml) {
@@ -48,24 +47,36 @@ test('merges and renders skipped tests without treating them as passed', async t
 			</testclass>`)
 	]);
 
-	execFileSync('java', [merger], {cwd: fixture});
 	const report = path.join(fixture, 'test-output/results.xml');
+	const mergeOutput = execFileSync('java', [merger], {cwd: fixture, encoding: 'utf8'});
+	assert.equal(mergeOutput.trimEnd(), `XML report generated: ${report}`);
 	const xml = await readFile(report, 'utf8');
 	assert.match(xml, /<testsuites[^>]*skipped="2"/);
+	assert.match(xml, /<testsuites[^>]*timestamp="\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z"/);
+	assert.doesNotMatch(xml, /<testsuites[^>]*\bdate=/);
 	assert.match(xml, /<skipped message="Not available">Reason text<\/skipped>/);
 	const html = await render(xml);
 	const compact = html.replace(/\s+/g, ' ');
 	assert.match(compact, /<h1 class="fail">.*?1\/5 passed.*?2 skipped.*?<\/h1>/);
+	assert.match(compact, /<h1[^>]*>.*?<span>\s*<time id="run-date" datetime="\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z">[^<]+<\/time>\s*<\/span>\s*<span>1s<\/span>\s*<\/h1>/);
+	assert.doesNotMatch(compact, /Run on/);
 	assert.match(compact, /<h2 class="fail">.*?Mixed.*?1\/4 passed.*?1 skipped.*?<\/h2>/);
 	assert.match(compact, /<h2 class="skipped">.*?Skipped suite.*?0\/1 passed.*?1 skipped.*?<\/h2>/);
-	assert.match(compact, /<li class="skipped">.*?skips.*?Skipped: Not available: Reason text.*?<\/li>/);
-	assert.match(compact, /<tr class="skipped">.*?<code>MIXED<\/code>.*?Incomplete.*?<\/tr>/);
-	assert.match(compact, /<tr class="skipped">.*?<code>SKIPPED<\/code>.*?Skipped.*?<\/tr>/);
-	assert.match(compact, /<tr class="fail">.*?<code>FAIL<\/code>.*?Failed.*?<\/tr>/);
-	assert.match(compact, /<tr class="success">.*?<code>PASS<\/code>.*?Passed.*?<\/tr>/);
+	assert.match(compact, /<li class="status skipped">skips<span class="requirement">MIXED<\/span><span class="requirement">FAIL<\/span><div class="failure">Skipped: Not available: Reason text<\/div><\/li>/);
+	assert.doesNotMatch(compact, /<th>Status<\/th>/);
+	assert.match(compact, /<tr class="skipped"> <td> <code class="status skipped" title="Incomplete">MIXED<\/code> <\/td>/);
+	assert.match(compact, /<tr class="skipped"> <td> <code class="status skipped" title="Skipped">SKIPPED<\/code> <\/td>/);
+	assert.match(compact, /<tr class="fail"> <td> <code class="status fail" title="Failed">FAIL<\/code> <\/td>/);
+	assert.match(compact, /<tr class="success"> <td> <code class="status success" title="Passed">PASS<\/code> <\/td>/);
+	assert.match(compact, /<li class="status success">passes<span class="requirement">MIXED<\/span><span class="requirement">PASS<\/span><\/li>/);
+	assert.match(compact, /<li class="status fail">errors<div class="failure">Error<\/div><\/li>/);
 
 	const pdf = path.join(fixture, 'test-output/results.pdf');
-	await generatePdf(report, pdf);
+	const output = execFileSync(process.execPath, [reporter], {cwd: fixture, encoding: 'utf8'});
+	assert.ok(output.trimEnd().endsWith(`PDF report generated: ${pdf}`));
+	const htmlReport = path.join(fixture, 'test-output/results.html');
+	assert.match(output, new RegExp(`HTML report generated: ${htmlReport.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+	assert.match(await readFile(htmlReport, 'utf8'), /@font-face \{ font-family: 'Roboto'.*<\/style><\/head>/s);
 	assert.equal((await readFile(pdf)).subarray(0, 5).toString(), '%PDF-');
 });
 
@@ -96,6 +107,32 @@ test('renders skipped tests when the root has no skipped count', async() => {
 	const compact = html.replace(/\s+/g, ' ');
 	assert.match(compact, /<h1 class="skipped">.*?1\/2 passed.*?1 skipped.*?<\/h1>/);
 	assert.match(compact, /<h2 class="skipped">.*?1\/2 passed.*?1 skipped.*?<\/h2>/);
-	assert.match(compact, /<li class="success">.*?passed.*?<\/li>/);
-	assert.match(compact, /<li class="skipped">.*?skipped.*?Skipped.*?<\/li>/);
+	assert.match(compact, /<li class="status success">passed<\/li>/);
+	assert.match(compact, /<li class="status skipped">skipped<div class="failure">Skipped<\/div><\/li>/);
+	assert.doesNotMatch(compact, /<span>s<\/span>/);
+	assert.doesNotMatch(compact, /<time/);
+});
+
+test('uses the earliest suite timestamp when the root has none', async() => {
+	const html = await render(`
+		<testsuites name="Frontend" time="3">
+			<testsuite name="later" timestamp="2026-12-08T09:10:11.900Z" time="1" />
+			<testsuite name="earlier" timestamp="2026-12-08T09:08:07.321Z" time="2" />
+		</testsuites>`);
+	const compact = html.replace(/\s+/g, ' ');
+	assert.match(compact, /<h1[^>]*>.*?<span>\s*<time id="run-date" datetime="2026-12-08T09:08:07Z">2026-12-08T09:08:07Z<\/time>\s*<\/span>\s*<span>3s<\/span>\s*<\/h1>/);
+	assert.match(compact, /<h2[^>]*>later.*?<span>\s*<time datetime="2026-12-08T09:10:11Z">2026-12-08T09:10:11Z<\/time>\s*<\/span>\s*<span>1s<\/span>\s*<\/h2>/);
+	assert.match(compact, /<h2[^>]*>earlier.*?<span>\s*<time datetime="2026-12-08T09:08:07Z">2026-12-08T09:08:07Z<\/time>\s*<\/span>\s*<span>2s<\/span>\s*<\/h2>/);
+});
+
+test('prefers the report timestamp and omits unavailable class dates', async() => {
+	const html = await render(`
+		<testsuites name="Frontend" timestamp="2026-12-08T09:10:11Z" time="3">
+			<testsuite name="dated" timestamp="2026-12-08T10:08:07+01:00" time="1" />
+			<testsuite name="undated" timestamp=" " time="2" />
+		</testsuites>`);
+	const compact = html.replace(/\s+/g, ' ');
+	assert.match(compact, /<h1[^>]*>.*?<time id="run-date" datetime="2026-12-08T09:10:11Z">2026-12-08T09:10:11Z<\/time>/);
+	assert.match(compact, /<h2[^>]*>dated.*?<time datetime="2026-12-08T10:08:07\+01:00">2026-12-08T10:08:07\+01:00<\/time>/);
+	assert.doesNotMatch(compact.match(/<h2[^>]*>undated.*?<\/h2>/)[0], /<time/);
 });

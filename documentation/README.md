@@ -18,6 +18,7 @@ Regulated features are identified by a requirement name in UPPER_SNAKE_CASE (e.g
 - `{% requirement "USER_LOGIN_TRAIL" %}` defines the requirement where it is specified, with an anchor so other pages can link to it;
 
 The test PDF reports identify skipped tests separately. A requirement with both passing and skipped tests is marked incomplete; one with only skipped tests is marked skipped. Requirements with failing tests are marked failed.
+The report and test-class headers show their XML timestamps before the duration when available; the report falls back to the earliest test-class timestamp if it has no timestamp of its own.
 
 ## PDF generation
 

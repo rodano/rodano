@@ -4,7 +4,8 @@ import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -56,7 +57,7 @@ public class Reporter {
 		final List<Report> reports = readReports(SUREFIRE_REPORTS_DIR);
 		Files.createDirectories(RESULT_FILE.getParent());
 		writeReport(RESULT_FILE, readProjectName(POM_FILE), reports);
-		System.out.println("The report is ready!");
+		System.out.println("XML report generated: " + RESULT_FILE.toAbsolutePath());
 	}
 
 	private static XMLInputFactory createInputFactory() {
@@ -224,7 +225,7 @@ public class Reporter {
 				writer.add(EVENT_FACTORY.createAttribute("failures", String.valueOf(failures)));
 				writer.add(EVENT_FACTORY.createAttribute("errors", String.valueOf(errors)));
 				writer.add(EVENT_FACTORY.createAttribute("skipped", String.valueOf(skipped)));
-				writer.add(EVENT_FACTORY.createAttribute("date", LocalDate.now().toString()));
+				writer.add(EVENT_FACTORY.createAttribute("timestamp", Instant.now().truncatedTo(ChronoUnit.SECONDS).toString()));
 				writer.add(endLine);
 
 				for(final Report report : reports) {
