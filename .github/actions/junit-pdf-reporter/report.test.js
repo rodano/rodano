@@ -69,6 +69,22 @@ test('merges and renders skipped tests without treating them as passed', async t
 	assert.equal((await readFile(pdf)).subarray(0, 5).toString(), '%PDF-');
 });
 
+test('fails the merge when test reports are missing or unreadable', async t => {
+	const fixture = await mkdtemp(path.join(tmpdir(), 'rodano-test-report-'));
+	t.after(() => rm(fixture, {recursive: true, force: true}));
+	await writeFile(path.join(fixture, 'pom.xml'), '<project><name>Test report</name></project>');
+	const merge = () => execFileSync('java', [merger], {cwd: fixture, stdio: 'pipe'});
+
+	assert.throws(merge, /Missing test reports folder/);
+
+	const reports = path.join(fixture, 'target/surefire-reports');
+	await mkdir(reports, {recursive: true});
+	assert.throws(merge, /No test report in folder/);
+
+	await writeFile(path.join(reports, 'TEST-example.Broken.xml'), '<testsuite name="Broken" tests="1">');
+	assert.throws(merge, /Unable to read test report .*TEST-example\.Broken\.xml/);
+});
+
 test('renders skipped tests when the root has no skipped count', async() => {
 	const html = await render(`
 		<testsuites name="Frontend" tests="2" failures="0" errors="0">

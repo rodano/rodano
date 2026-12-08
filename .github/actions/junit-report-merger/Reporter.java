@@ -68,22 +68,25 @@ public class Reporter {
 		return factory;
 	}
 
+	//the merged report is used as release evidence, so any missing or unreadable report must fail the merge instead of being silently omitted
 	private static List<Report> readReports(final Path folder) throws IOException {
 		if(!Files.isDirectory(folder)) {
-			return List.of();
+			throw new IllegalStateException("Missing test reports folder %s".formatted(folder));
 		}
 		final List<Path> files;
 		try(Stream<Path> paths = Files.list(folder)) {
 			files = paths.filter(path -> path.getFileName().toString().endsWith(".xml")).sorted().toList();
+		}
+		if(files.isEmpty()) {
+			throw new IllegalStateException("No test report in folder %s".formatted(folder));
 		}
 		final List<Report> reports = new ArrayList<>();
 		for(final Path file : files) {
 			try {
 				reports.add(readReport(file));
 			}
-			catch(final IOException | XMLStreamException e) {
-				System.err.printf("Unable to read report %s%n", file);
-				e.printStackTrace();
+			catch(final IOException | XMLStreamException | NumberFormatException e) {
+				throw new IllegalStateException("Unable to read test report %s".formatted(file), e);
 			}
 		}
 		return reports;
