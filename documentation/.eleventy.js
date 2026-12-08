@@ -15,12 +15,14 @@ function escapeHtml(text) {
 function generateMermaidDiagram(filename, title) {
 	const content = readFileSync(join(process.cwd(), filename), 'utf-8');
 	return `<div class="diagram-viewer">
-		<div class="diagram-controls" role="group" aria-label="Diagram zoom">
+		<div class="diagram-controls" role="group" aria-label="Diagram controls">
 			<button type="button" data-zoom="out" disabled>Zoom out</button>
 			<button type="button" data-zoom="in" disabled>Zoom in</button>
-			<button type="button" data-zoom="fit" disabled>Fit width</button>
+			<button type="button" data-zoom="reset" disabled>Reset</button>
+			<button type="button" data-fullscreen disabled>Fullscreen</button>
+			<span data-fullscreen-error role="status" aria-live="polite"></span>
 		</div>
-		<div class="diagram" role="region" aria-label="${escapeHtml(title)}" tabindex="0"><pre class="mermaid" data-render-status="pending">${escapeHtml(content)}</pre></div>
+		<div class="diagram" role="region" aria-label="${escapeHtml(title)}" aria-busy="true" tabindex="0"><pre class="mermaid" data-render-status="pending">${escapeHtml(content)}</pre></div>
 	</div><script type="module" src="/js/diagrams.js"></script>`;
 }
 
