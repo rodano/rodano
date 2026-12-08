@@ -60,7 +60,7 @@
 					<td>
 						<ul>
 							<li>the source code and its complete history;</li>
-							<li>the documentation of each version: vision, system description, design conventions, technical specifications, class diagrams and this report;</li>
+							<li>the documentation of each version: vision, system description, design conventions, technical specifications, class diagrams, configurator specifications and this report;</li>
 							<li>automated test suites, executed for each change and for each release;</li>
 							<li>the test reports of each release;</li>
 							<li>release notes listing the changes of each version;</li>
@@ -97,7 +97,7 @@
 	<p>The development of {{ rodano }} follows these practices, which are enforced by the continuous integration of the source code repository:</p>
 	<ul>
 		<li>all changes to the source code, the configuration and the documentation are versioned in Git, with their author and date;</li>
-		<li>the coding conventions described in the <a href="/design-conventions/">Design conventions</a> document are checked by linters (Checkstyle for the backend, ESLint for the frontends and the documentation);</li>
+		<li>the coding conventions described in the <a href="/design-conventions/">Design conventions</a> document are checked by linters (Checkstyle for the backend, ESLint for the frontends and the documentation, ansible-lint for the deployment scripts and lintr for the dm-reporter module);</li>
 		<li>all automated test suites are executed for each change pushed to the repository;</li>
 		<li>versions are released following a Git-flow process, optionally preceded by release candidates, and identified by a Git tag;</li>
 		<li>a release is created only when all linters and test suites pass on the tagged version;</li>
@@ -135,6 +135,11 @@
 				<td>ePRO frontend</td>
 				<td>unit tests</td>
 				<td>HTML</td>
+			</tr>
+			<tr>
+				<td>Documentation</td>
+				<td>generation of the website and of the PDF documents, including the rendering of all diagrams</td>
+				<td>None, the result is visible in the continuous integration log</td>
 			</tr>
 		</tbody>
 	</table>

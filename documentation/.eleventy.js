@@ -15,16 +15,17 @@ function escapeHtml(text) {
 function generateMermaidDiagram(filename, title) {
 	const content = readFileSync(join(process.cwd(), filename), 'utf-8');
 	return `<div class="diagram-viewer">
+		<p class="diagram-title">${escapeHtml(title)}</p>
+		<div class="diagram" role="region" aria-label="${escapeHtml(title)}" aria-busy="true" tabindex="0"><pre class="mermaid" data-render-status="pending">${escapeHtml(content)}</pre></div>
 		<div class="diagram-controls" role="group" aria-label="Diagram controls">
-			<button type="button" data-zoom="out" disabled>Zoom out</button>
-			<button type="button" data-zoom="in" disabled>Zoom in</button>
-			<button type="button" data-zoom="reset" disabled>Reset</button>
 			<button type="button" data-fullscreen disabled>Fullscreen</button>
 			<span data-fullscreen-error role="status" aria-live="polite"></span>
 		</div>
-		<div class="diagram" role="region" aria-label="${escapeHtml(title)}" aria-busy="true" tabindex="0"><pre class="mermaid" data-render-status="pending">${escapeHtml(content)}</pre></div>
 	</div><script type="module" src="/js/diagrams.js"></script>`;
 }
+
+//requirement identifiers are anchors, so each requirement must be defined only once in the whole website
+const requirementDefinitions = new Map();
 
 //without a page, the requirement is defined here and becomes a link target; with a page, it references the definition in that page
 function generateRequirement(id, page) {
@@ -34,6 +35,11 @@ function generateRequirement(id, page) {
 	if(page) {
 		return `<a class="requirement" href="${escapeHtml(page)}#${id}">${id}</a>`;
 	}
+	const definition = requirementDefinitions.get(id);
+	if(definition !== undefined) {
+		throw new Error(`Requirement "${id}" is defined twice, in ${definition} and in ${this.page.inputPath}; reference it with the page instead`);
+	}
+	requirementDefinitions.set(id, this.page.inputPath);
 	return `<span class="requirement" id="${id}">${id}</span>`;
 }
 
@@ -69,6 +75,7 @@ export default function(config) {
 	});
 
 	config.addShortcode('mermaid', generateMermaidDiagram);
+	config.on('eleventy.before', () => requirementDefinitions.clear());
 	config.addShortcode('requirement', generateRequirement);
 
 	return {

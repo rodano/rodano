@@ -35,31 +35,11 @@ function initializeFullscreen(viewer, button, errorStatus) {
 	updateLabel();
 }
 
-function initializeZoom(diagram, svg) {
+//the diagram is sized by the stylesheet, filling the available width inline and the whole screen in fullscreen
+function initializeDiagram(diagram, svg) {
 	const viewer = diagram.closest('.diagram-viewer');
-	const viewport = viewer.querySelector('.diagram');
-	const {width, height} = svg.viewBox.baseVal;
-	svg.style.maxWidth = 'none';
-	svg.style.setProperty('--diagram-width', `${width}px`);
-
-	let scale;
-	function setZoom(value) {
-		scale = Math.max(Math.min(0.1, viewport.clientWidth / width), Math.min(3, value));
-		svg.style.width = `${width * scale}px`;
-		svg.style.height = `${height * scale}px`;
-	}
-	function resetZoom() {
-		setZoom(Math.min(1, viewport.clientWidth / width));
-		viewport.scrollTo(0, 0);
-	}
-
-	resetZoom();
-	viewer.querySelector('[data-zoom="out"]').addEventListener('click', () => setZoom(scale / 1.25));
-	viewer.querySelector('[data-zoom="in"]').addEventListener('click', () => setZoom(scale * 1.25));
-	viewer.querySelector('[data-zoom="reset"]').addEventListener('click', resetZoom);
-	viewer.querySelectorAll('[data-zoom]').forEach(button => {
-		button.disabled = false;
-	});
+	svg.style.removeProperty('max-width');
+	svg.style.setProperty('--diagram-width', `${svg.viewBox.baseVal.width}px`);
 	const fullscreenButton = viewer.querySelector('[data-fullscreen]');
 	if(document.fullscreenEnabled && fullscreenButton) {
 		initializeFullscreen(viewer, fullscreenButton, viewer.querySelector('[data-fullscreen-error]'));
@@ -95,7 +75,7 @@ try {
 				element.setAttribute('height', element.viewBox.baseVal.height);
 				diagram.replaceChildren(element);
 				diagram.hidden = false;
-				initializeZoom(diagram, element);
+				initializeDiagram(diagram, element);
 				diagram.dataset.renderStatus = 'ready';
 				diagram.closest('.diagram')?.removeAttribute('aria-busy');
 			}

@@ -72,8 +72,6 @@ classDiagram
 		boolean multiple
 		boolean exportable
 		int exportOrder
-		String family
-		boolean master
 	}
 	class FieldModel {
 		<<Displayable>>
@@ -141,6 +139,8 @@ classDiagram
 		boolean important
 		String icon
 		String color
+		String aggregateStateId
+		StateMatcher aggregateStateMatcher
 	}
 	class Action {
 		<<Displayable>>
@@ -155,6 +155,58 @@ classDiagram
 		boolean script
 		String workflowId
 		Map message
+	}
+
+	class ResourceCategory {
+		<<Displayable>>
+		String id
+		String color
+		String icon
+	}
+	class Report {
+		<<Displayable>>
+		String id
+		String rawSql
+		String datasetModelId
+		String workflowId
+		List fieldModelIds
+	}
+	class WorkflowWidget {
+		String id
+		WorkflowableEntity workflowEntity
+		boolean filterExpectedEvents
+		List columns
+	}
+	class WorkflowSummary {
+		String id
+		WorkflowableEntity workflowEntity
+		List workflowIds
+		String leafScopeModelId
+		boolean filterExpectedEvents
+		List columns
+	}
+	class TimelineGraph {
+		<<Displayable>>
+		String id
+		String scopeModelId
+		String studyStartEventModelId
+		String studyStopEventModelId
+		List sections
+	}
+	class Chart {
+		String id
+		ChartType type
+		String datasetModelId
+		String fieldModelId
+		String workflowId
+		String scopeModelId
+		String leafScopeModelId
+	}
+	class Cron {
+		String id
+		Integer interval
+		ChronoUnit intervalUnit
+		List rules
 	}
 
 	Study o--> Language
@@ -191,3 +243,15 @@ classDiagram
 	Workflow *--> "0..n" Action
 	WorkflowState o--> "0..n" Action : possible
 	Workflow -- Validator
+	Study *--> "0..n" ResourceCategory
+	Study *--> "0..n" Report
+	Study *--> "0..n" WorkflowWidget
+	Study *--> "0..n" WorkflowSummary
+	Study *--> "0..n" TimelineGraph
+	Study *--> "0..n" Chart
+	Study *--> "0..n" Cron
+	Report o--> DatasetModel
+	Chart o--> DatasetModel
+	TimelineGraph o--> ScopeModel
+	WorkflowWidget o--> "0..n" Workflow
+	WorkflowSummary o--> "1..n" Workflow

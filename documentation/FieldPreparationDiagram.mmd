@@ -1,0 +1,6 @@
+flowchart TD
+	field("Submitted field") --> readOnly{"Read-only field model?"}
+	readOnly -->|Yes| ignore("Ignore the submitted update")
+	readOnly -->|No| reset{"Marked for reset?"}
+	reset -->|Yes| clear("Reset the field and its workflows")
+	reset -->|No| update("Include in value updates and validation")

@@ -1,12 +1,14 @@
 flowchart TD
-	pending("PENDING") --> self{"Is the user performing the operation on themselves?"}
+	created("A role is created") --> pending("PENDING")
+	pending --> self{"Is the user enabling the role themselves?"}
 	self -->|Yes| ownPolicies{"Are there privacy policies on the role's profile?"}
-	self -->|No| otherPolicies{"Are there privacy policies on the role's profile?"}
-	ownPolicies -->|No| enabled("ENABLED")
+	self -->|"No, an authorized user enables it"| otherPolicies{"Are there privacy policies on the role's profile?"}
+	ownPolicies -->|No| enabled
 	ownPolicies -->|Yes| accept{"Does the user accept the privacy policies?"}
 	accept -->|Yes| enabled
 	accept -->|No| disabled("DISABLED")
 	otherPolicies -->|No| enabled
-	otherPolicies -->|Yes| pending
-	enabled -->|Disable| disabled
-	disabled -->|Enable| self
+	otherPolicies -->|"Yes, the enabling is refused"| pending
+	enabled -->|"Disabled by an authorized user, unless it is the last enabled role of the actor"| disabled
+	pending -->|Disabled by an authorized user| disabled
+	disabled -->|Re-enabled| self

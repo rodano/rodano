@@ -13,6 +13,8 @@
 		<li><strong>Configurator</strong> — a JavaScript tool used by data managers to produce a study's configuration file.</li>
 		<li><strong>ePRO</strong> — an Ionic and Angular mobile web application used by study subjects to report outcomes themselves.</li>
 		<li><strong>Manager</strong> — a web application used to operate and maintain a Dockerized Rodano instance.</li>
+		<li><strong>Modules</strong> — optional add-ons, such as <em>dm-reporter</em>, an R Shiny application used to build custom data reports.</li>
+		<li><strong>Deployment tooling</strong> — a Docker Compose file to run the platform and Ansible playbooks to deploy it on a remote server.</li>
 	</ul>
 </section>
 <section id="backend">
@@ -40,7 +42,11 @@
 </section>
 <section id="manager">
 	<h2>Manager</h2>
-	<p>The Manager is a web application that lets system administrators operate a Rodano instance running in a Dockerized environment. It reports the status of the platform's containers and can restart the application when needed. It also schedules automatic backups, cleans up old ones, and can restore a chosen backup.</p>
+	<p>The Manager is a web application that lets system administrators operate a Rodano instance running in a Dockerized environment. It reports the status of the platform's containers, displays the backend logs, shows the connected users and can restart the application when needed. It also schedules automatic backups, cleans up old ones, and can restore a chosen backup.</p>
+</section>
+<section id="modules">
+	<h2>Modules</h2>
+	<p>Modules extend the platform without being part of the core application. The <em>dm-reporter</em> module is a Shiny application, written in R and run in its own container, that retrieves the study data through the backend HTTP API and lets data managers build custom reports.</p>
 </section>
 <section id="study-deployment">
 	<h2>Study deployment</h2>

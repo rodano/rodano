@@ -1,10 +1,13 @@
 flowchart TD
+	created["An authorized user creates a user with a first role"] --> external{"Is the user externally managed?"}
+	external -->|Yes| activatedExternal["The user is activated and the role is enabled immediately"]
+	activatedExternal --> loginExternal["The user can log in through the external authentication"]
+	external -->|No| pending
 	subgraph unverified["During these steps the user cannot log into the system"]
-		created["A user is created in an unverified state"] --> invited["User is invited to a role"]
-		invited --> enabled["User enables the role"]
-		created --> assigned["User role is assigned and enabled"]
+		pending["The user is created not activated, with a PENDING role"] --> invited["An activation email with a unique link is sent to the user"]
+		invited --> policies["The user accepts the privacy policies of the role, if any"]
+		policies --> password["The user chooses a valid password"]
 	end
-	enabled --> verified["When the user's first role is enabled, their status is set to verified"]
-	assigned --> verified
-	verified --> login["The user can now log in"]
+	password --> activated["The user is activated, their email is considered verified and the role is enabled"]
+	activated --> login["The user can log in with their email and password"]
 	style unverified fill:none,stroke-dasharray:5 5

@@ -1,10 +1,10 @@
 flowchart TD
-	changed["User email is changed"] --> confirm["The actor of the change must confirm their identity by typing in their password"]
+	changed["A user changes their own email"] --> confirm["The user confirms their identity by typing in their password"]
 	confirm --> send
-	subgraph pending["During this phase the user cannot be invited to any role"]
-		send["Email verification email is sent to the user with the verification code"] --> receive["The user receives the code"]
-		receive --> verify["The user now has 7 days to verify their new email"]
+	subgraph pending["During this phase the current email remains valid for login and the new email cannot be used by another account"]
+		send["An email with a verification link is sent to the new email address"] --> receive["The user receives the link"]
+		receive --> verify["The user has 7 days to verify their new email"]
 	end
-	verify -->|User uses the code to activate the email address| activated["The user's email is changed"]
-	verify -->|The user does not do anything| expired["The pending email expires and no action is taken"]
+	verify -->|The user uses the link| activated["The new email replaces the current email"]
+	verify -->|The user does not do anything| expired["The pending email expires and the user's email does not change"]
 	style pending fill:none,stroke-dasharray:5 5

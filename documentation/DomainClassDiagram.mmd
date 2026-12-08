@@ -1,5 +1,5 @@
 classDiagram
-	note "All entities have a primary key (pk) and creationTime.<br/>All except Session also have lastUpdateTime.<br/>Soft-deletable entities have a removed flag.<br/>All entities have a dedicated table storing their audit trail.<br/>Files may be uploaded before they are linked to a field."
+	note "All entities have a primary key (pk) and creationTime.<br/>All except Session also have lastUpdateTime.<br/>Soft-deletable entities have a removed flag.<br/>Scopes, events, datasets, fields, forms, workflow statuses,<br/>users, robots and roles have a dedicated table<br/>storing their audit trail.<br/>Files may be uploaded before they are linked to a field."
 
 	class Scope {
 		String id

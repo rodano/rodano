@@ -93,14 +93,14 @@
 
 <section id="angular-best-practices">
 	<h2>Angular best practices</h2>
-	<p>The frontend of the Rodano application is built in JavaScript using the Angular framework. Following practices shall be applied in this context:</p>
+	<p>The main frontend and the ePRO application are built in TypeScript using the Angular framework. Following practices shall be applied in this context:</p>
 	<ul>
-		<li>Split the application into multiple modules with each module contained in its own folder (logic, template, style and tests).</li>
-		<li>Use proper naming conventions (e.g. suffix every controller name by <em>Ctrl</em>).</li>
-		<li>Create a separate Angular service for each individual REST resource.</li>
+		<li>Split the application into features, each contained in its own folder (logic, template, style and tests).</li>
+		<li>Suffix every class name by its Angular type (e.g. <em>Component</em>, <em>Service</em>, <em>Pipe</em>, <em>Directive</em>, <em>Guard</em> or <em>Resolver</em>).</li>
+		<li>Create a separate Angular service for each individual REST resource. In the main frontend, the API model is generated from the backend OpenAPI specification with <code>npm run generate-model</code> and must not be edited manually.</li>
 		<li>The business logic shall reside inside Angular services.</li>
-		<li>Use standalone components</li>
-		<li>Favour import of components instead of modules</li>
-		<li>Use Reactive Forms for all forms</li>
+		<li>Use standalone components.</li>
+		<li>Import standalone components directly instead of grouping them in Angular modules.</li>
+		<li>Use Reactive Forms for all forms.</li>
 	</ul>
 </section>

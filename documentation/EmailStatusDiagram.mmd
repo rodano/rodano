@@ -1,9 +1,11 @@
 stateDiagram-v2
 	direction TB
-	[*] --> PENDING
-	PENDING --> SENT: Production mode
-	PENDING --> SIMULATED: Debug mode
-	SENT --> CANCELED: If cancelled by user before dispatch
-	SENT --> FAILED: If dispatch fails
-	CANCELED --> PENDING: If marked for resend
-	FAILED --> PENDING: If marked for resend
+	[*] --> PENDING: Email created
+	PENDING --> SENT: Dispatched in the PROD environment
+	PENDING --> SIMULATED: Dispatched in other environments
+	PENDING --> FAILED: SMTP dispatch fails
+	PENDING --> CANCELED: Cancelled by a user, or discarded because it has no recipient
+	SENT --> PENDING: Marked for resend
+	SIMULATED --> PENDING: Marked for resend
+	FAILED --> PENDING: Marked for resend
+	CANCELED --> PENDING: Marked for resend

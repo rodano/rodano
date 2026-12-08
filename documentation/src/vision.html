@@ -40,7 +40,7 @@
 		<dd>To be allowed to perform a clinical study and therefore collecting patients data for statistical or other reasons, even if it is done anonymously, an official body must first give its approval. There is usually an ethics committee dependent on the health authorities which give an authorization for a study. Then, locally within a hospital, there are also ethics committees which give authorizations to perform studies.</dd>
 
 		<dt>Consent form</dt>
-		<dd>Even with the ethics committees giving their approval for a study, in most countries, the law requires asking the patient for his approval before including him in a study, even when data is collected anonymously. For that reason a consent form must be signed by the patient.</dd>
+		<dd>Even with the ethics committees giving their approval for a study, in most countries, the law requires asking the patient for their approval before including them in a study, even when data is collected anonymously. For that reason a consent form must be signed by the patient.</dd>
 
 		<dt>CRO</dt>
 		<dd>Clinical Research Organization. Company taking care of part or all of the organization of a study.</dd>
@@ -53,7 +53,7 @@
 
 
 		<dt>Investigator</dt>
-		<dd>Usually a physician identified at a center who will recruit patients to be included in a study. Some centers might identify more than one investigator. A principal investigator will be the main contact and person in charge of the study at a center. An investigator will often be paid for his time spent providing patients data.</dd>
+		<dd>Usually a physician identified at a center who will recruit patients to be included in a study. Some centers might identify more than one investigator. A principal investigator will be the main contact and person in charge of the study at a center. An investigator will often be paid for their time spent providing patients data.</dd>
 
 		<dt>Data manager</dt>
 		<dd>Person who checks the validity of the patient data provided by the investigators.</dd>
@@ -124,7 +124,7 @@
 	<h2>Rights management</h2>
 	<section id="features">
 		<h3>Features</h3>
-		<p>Features are the basic unit of authorizations and allow performing certain actions in the system. They are hard-coded in the system and are not configurable.</p>
+		<p>Features are the basic unit of authorizations and allow performing certain actions in the system. Most of them are hard-coded in the system because the application relies on them, for example to allow exporting data or viewing the audit trail. A study can also define its own features, for example to restrict the display of some dashboard sections and widgets to the profiles that have them.</p>
 	</section>
 
 	<section id="profiles">
@@ -160,7 +160,7 @@
 					<td>No</td>
 				</tr>
 				<tr>
-					<td>MANAGE_RESOURCES</td>
+					<td>MANAGE_RESOURCE</td>
 					<td>No</td>
 					<td>No</td>
 					<td>Yes</td>
@@ -168,7 +168,7 @@
 			</tbody>
 		</table>
 		<p>In addition to features, profiles are used to configure the rights over most of the configuration entities. This is done through different matrices. Some matrices, such as the profiles/features matrix allows giving or not a right, but advanced matrices allow configuring if the profile has the right to "Read" or "Write" an entity. For example, there is a profiles/event models matrix which determine which profile has the right to read or write each event model.</p>
-		<p>There is even a profiles/profiles matrix that defines which profiles can be managed by a user having a specific profile. For example, if a user has an investigator role on a center, and the investigator profile allows “assistant investigator” in the managed profiles, then that user can give assistant investigator roles on his center.</p>
+		<p>There is even a profiles/profiles matrix that defines which profiles can be managed by a user having a specific profile. For example, if a user has an investigator role on a center, and the investigator profile allows “assistant investigator” in the managed profiles, then that user can give assistant investigator roles on their center.</p>
 		<p>The advantages of handling authorizations in such a way are obvious. Any changes in the authorizations can be done globally for a professional activity and not individually for each user. On top of that, profiles carry some semantics (the profession of the user) and they can be used to easily group or identify users, for example:</p>
 		<ul>
 			<li>All investigators in Germany</li>

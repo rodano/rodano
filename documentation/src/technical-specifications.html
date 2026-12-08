@@ -1,13 +1,13 @@
 <nav id="table-of-contents"></nav>
 <section id="introduction">
 	<h2>Introduction</h2>
-	<p>This document describes the general architecture of the Rodano system.</p>
+	<p>This document describes Rodano’s architecture, configuration model, API conventions and main business behavior. Endpoint-level schemas are provided by OpenAPI; the <a href="/configuration-class-diagram/">configuration</a> and <a href="/domain-class-diagram/">domain</a> diagrams complement the concepts below. Deployment settings and operating commands are documented in the repository README files.</p>
 </section>
 <section id="good-coding-practices">
 	<h2>Good coding practices</h2>
 	<p>The design conventions and general guidelines are the following:</p>
 	<ol>
-		<li>Always use the style guide provided by your IDE of choice. Keeps the code style consistent.</li>
+		<li>Use the project’s style conventions and configure your IDE to keep the code style consistent.</li>
 		<li>Try to keep the code simple. Comment and document the complicated parts.</li>
 		<li>Code should be as readable as possible: try to stay concise, limit the line character length, always think of the most readable and consistent naming for variables and functions.</li>
 		<li>Think about the separation of concerns. If a function or a class does too many things, break them up.</li>
@@ -25,18 +25,98 @@
 </section>
 <section id="technologies">
 	<h2>Technologies</h2>
-	<p>Several technologies are used in the Rodano system, the most prominent ones are:</p>
+	<p>The main technologies used in Rodano are:</p>
 	<ul>
-		<li><strong>Spring boot</strong>: used for general application framework</li>
+		<li><strong>Spring Boot</strong>: the application framework</li>
 		<li><strong>MariaDB</strong>: acts as the database for all the persistent data</li>
 		<li><strong>jOOQ</strong>: used to write SQL queries in a type-safe way</li>
 		<li><strong>OpenCSV</strong>: used to generate CSV files</li>
 		<li><strong>JUnit</strong>: used for tests</li>
 	</ul>
 </section>
-<section id="test-study-configuration">
-	<h2>Backend test study configuration</h2>
-	<p>The backend integration tests use the bundled illustrative TEST study configuration. It exercises scope, event, dataset, form, workflow and profile models (tested in {% requirement "REPRESENTATIVE_STUDY" %}); a regulated user's intended configuration still requires separate validation.</p>
+<section id="architecture-and-persistence">
+	<h2>Architecture and persistence</h2>
+	<p>The main frontend and ePRO frontend call the Spring Boot HTTP API. The configurator produces the study’s JSON configuration. The backend separates API controllers and DTOs (<code>ch.rodano.api</code>), business services and database access (<code>ch.rodano.core</code>), and configuration models (<code>ch.rodano.configuration</code>). MariaDB stores application records; uploaded file contents are stored separately on the filesystem.</p>
+	<section id="transactions-and-unit-of-work">
+		<h3>Transactions and unit of work</h3>
+		<p>Database access uses jOOQ with a Spring transaction-aware data source. Controllers define read-only or writable transaction boundaries. Dataset and form submissions roll back their database transaction when blocking validation fails; successful fields are not partially committed from that submission.</p>
+		<p>A unit of work holds one Java instance of each loaded database object during a logical operation, so cascading service and rule calls see the same objects. It is bound with Java <code>ScopedValue</code> and released when the operation ends. HTTP requests open it before authentication; scheduled tasks and asynchronous response streams have their own boundaries. A unit of work is not itself a database transaction. A transaction listener rejects a second physical transaction within a single-operation unit of work; nested savepoints do not count as a second transaction.</p>
+		<p>Application <a href="#lock">locks</a> are business controls on scopes and events, not a description of SQL row-locking or transaction isolation.</p>
+	</section>
+	<section id="background-processing">
+		<h3>Background processing</h3>
+		<p>The backend runs the following scheduled tasks. Their cron schedules use UTC and are set with the property <code>rodano.schedule.&lt;task&gt;.cron</code>; tasks that can be disabled are enabled or disabled with the property <code>rodano.schedule.&lt;task&gt;</code>.</p>
+		<table>
+			<thead>
+				<tr>
+					<th>Task</th>
+					<th>Default</th>
+					<th>Description</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><code>mail-sender</code></td>
+					<td>Enabled, every minute</td>
+					<td>Sends pending <a href="#dispatch-queue">emails</a>.</td>
+				</tr>
+				<tr>
+					<td><code>session-updater</code></td>
+					<td>Always enabled, every minute</td>
+					<td>Persists batched session access times.</td>
+				</tr>
+				<tr>
+					<td><code>session-cleaner</code></td>
+					<td>Enabled, every minute</td>
+					<td>Deletes expired <a href="#sessions">sessions</a>. Expiry is also checked during authentication, independently of this task.</td>
+				</tr>
+				<tr>
+					<td><code>file-cleaner</code></td>
+					<td>Enabled, every hour</td>
+					<td>Deletes files that have been uploaded but never submitted.</td>
+				</tr>
+				<tr>
+					<td><code>cron-runner</code></td>
+					<td>Disabled, every minute</td>
+					<td>Executes the crons configured in the study. A cron has an interval (a number and a unit) and a list of <a href="#rules">rules</a>; its rules are executed on every scope that is not removed, at the first run of the task and then each time the interval has elapsed since the previous execution.</td>
+				</tr>
+			</tbody>
+		</table>
+		<p>Asynchronous response streams run in a read-only unit of work after the controller transaction has ended. General background jobs, such as multi-scope CRF archive generation, use a separate writable unit of work. Administrators can manually invoke a registered scheduled task through the administration API.</p>
+	</section>
+	<section id="database-initialization-and-migrations">
+		<h3>Database initialization and migrations</h3>
+		<p>The <code>database</code> Spring profile initializes a database. The <code>api</code> profile initializes the structure if the database is blank, then applies pending migrations at startup. The migration service reads the highest version in <code>internal_patch</code>, discovers SQL scripts named <code>db_update_&lt;number&gt;.sql</code> and registered Java migration beans, and runs newer migrations in ascending numeric order.</p>
+		<p>SQL scripts and Java migrations record their own applied version. A failed migration raises an error; this mechanism does not provide automatic downgrade migrations or guarantee that a partially executed SQL script can be rolled back. Release migration testing and recoverable backups remain necessary.</p>
+		<p>A blank database can also be initialized through <code>POST /administration/database/bootstrap</code>, with the name of the root scope and the first user. This endpoint is public and is rejected once the database is initialized. <code>GET /administration/database/status</code> tells whether the database is empty.</p>
+	</section>
+	<section id="administration">
+		<h3>Administration</h3>
+		<p>The following operations are restricted to administrators:</p>
+		<ul>
+			<li><strong>Maintenance mode</strong> (<code>POST /administration/maintenance</code>): while enabled, only administrators can log in. The mode is kept in memory: at startup, it is set from the property <code>rodano.maintenance.enable</code> (default: disabled).</li>
+			<li><strong>Debug mode</strong> (<code>POST /administration/debug</code>): switches the log level of the backend core between <em>DEBUG</em> and <em>INFO</em>.</li>
+			<li><strong>Scheduled task execution</strong> (<code>PUT /administration/execute-scheduled-task</code>): runs a <a href="#background-processing">scheduled task</a> immediately.</li>
+			<li><strong>Consistency checks</strong> (<code>POST /administration/database/consistency/configuration</code> and <code>POST /administration/database/consistency/denormalization</code>): report data that does not match the study configuration and denormalized columns that do not match their source data. Unless the request disables the dry run, nothing is fixed.</li>
+			<li><strong>Demo data</strong> (<code>POST /administration/database/create-demo-users</code> and <code>POST /administration/database/generate-random-data</code>): create demo users or random data. They are rejected in a <em>PROD</em> environment.</li>
+		</ul>
+		<p>The current maintenance and debug modes can be read without authentication. <code>GET /administration/is-online</code> is a public health check reporting whether the database connection and the disk space are healthy.</p>
+	</section>
+</section>
+<section id="http-api">
+	<h2>HTTP API</h2>
+	<p>The OpenAPI description is available at <code>/api-docs</code>, with Swagger UI at <code>/api-docs.html</code>. These describe endpoint-specific parameters, DTOs and responses. Frontends use JSON DTOs rather than database records; downloads and multipart file uploads use their endpoint-specific formats.</p>
+	<section id="api-authentication-and-authorization">
+		<h3>Authentication and authorization</h3>
+		<p>Users send their session token as <code>Authorization: Bearer &lt;token&gt;</code>. Robots use HTTP Basic authentication with their name and key. Spring Security does not create an HTTP session cookie for these API requests; user sessions are application records checked during token introspection. Authentication identifies the actor but does not grant unrestricted access: business endpoints also check role, scope, profile and feature rights.</p>
+		<p>Explicit public endpoints include login, account activation, password recovery and reset, public resources and API documentation. The public security filter chain does not process bearer credentials; individual public endpoints still apply their own input and business checks. Missing authentication on private endpoints is rejected with HTTP 401.</p>
+	</section>
+	<section id="api-pagination-and-errors">
+		<h3>Pagination and errors</h3>
+		<p>Paginated searches return <code>objects</code> and <code>paging</code>. The latter contains <code>pageSize</code>, zero-based <code>pageIndex</code> and <code>total</code>. Search parameters and default sizes are endpoint-specific; clients should use the OpenAPI contract rather than assume that every list endpoint is paginated.</p>
+		<p>Controller errors normally use an object containing <code>timestamp</code>, numeric <code>status</code>, <code>error</code>, <code>message</code> and <code>path</code>. Managed business exceptions select their HTTP status; invalid request DTOs return HTTP 400. Errors raised by the security filter chain need not have this body.</p>
+		<p>Blocking dataset and form submission failures return HTTP 400 with a different body: <code>message</code> and an <code>errors</code> array. Each error identifies <code>datasetId</code>, <code>fieldModelId</code> and <code>message</code>. Non-blocking validation instead records validation workflows as described under <a href="#field-validation">Validation</a>.</p>
+	</section>
 </section>
 <section id="technical-configuration">
 	<h2>Technical configuration</h2>
@@ -82,7 +162,8 @@
 	</table>
 	<section id="usage">
 		<h3>Usage</h3>
-		<p>When Rodano is started it deserializes the JSON configuration file into a graph of objects. The configuration object graph is static and global.</p>
+		<p>At startup, Rodano reads the resource selected by <code>rodano.config</code> (or the bundled fallback), deserializes its JSON into a shared study object graph and initializes model references. Its configuration version must match the backend’s expected <code>rodano.config.version</code>; older and newer versions are rejected. The configuration checksum and date are exposed through application information.</p>
+		<p>Administrators can reload the configuration with <code>POST /administration/reload</code>; saving through the configuration service also reloads it. Reloading replaces the in-memory study configuration, not the database migration history or the existing clinical records. Configuration and database consistency checks are separate operations.</p>
 	</section>
 	<section id="configuration-entities">
 		<h3>Configuration entities</h3>
@@ -100,7 +181,7 @@
 		</section>
 		<section id="feature">
 			<h4>Feature</h4>
-			<p>A feature defines a right to access an information or to perform an action. There is a list of pre-configured features in the product. It is possible to define new features dynamically and to use these new features in other parts of the configuration.</p>
+			<p>A feature grants access to information or permission to perform an action. There is a list of pre-configured features in the product. It is possible to define new features dynamically and to use these new features in other parts of the configuration.</p>
 			<p>Here is the list of pre-configured features:</p>
 			<table>
 				<thead>
@@ -115,15 +196,11 @@
 						<td style="text-align: left">Gives global administration rights</td>
 					</tr>
 					<tr>
-						<td style="text-align: left">LOGIN</td>
-						<td style="text-align: left"> Allows to connect on the web interface</td>
-					</tr>
-					<tr>
 						<td style="text-align: left">MANAGE_CONFIGURATION</td>
 						<td style="text-align: left">Allows to edit the configuration</td>
 					</tr>
 					<tr>
-						<td style="text-align: left">MANAGE_DELETED_DATA</td>
+						<td style="text-align: left">MANAGE_REMOVED_DATA</td>
 						<td style="text-align: left"> Allows to view and manage deleted data</td>
 					</tr>
 					<tr>
@@ -159,38 +236,53 @@
 		</section>
 		<section id="profile">
 			<h4>Profile</h4>
-			<p>A profile is a set of features that can be assigned to a user.</p>
+			<p>A profile defines features and access rights. It is assigned to a user or robot through a role on a scope.</p>
 		</section>
 		<section id="scope-model">
 			<h4>Scope model</h4>
 			<p>A scope model describes the behavior of a scope. Scopes are main elements of a study. A scope can be a
-				patient, a center or a country and will be used as a data container. A scope can be it-self contained in
+				patient, a center or a country and will be used as a data container. A scope can itself be contained in
 				one or more other scopes following the scheme described by scope models. For example, the scope model
 				<em>PATIENT</em> can be configured as a child of scope models <em>CENTER</em> and <em>SUBSTUDY</em>. In
 				this case, all “patients” (scopes having <em>PATIENT</em> as scope model) of a study would be able to be
 				stored in “centers” or “substudies”. The leaf scope model does not have any children.</p>
 			<p>Here are notable settings of a scope model:</p>
 			<ul>
-				<li>"maxNumber" is the maximum number of scopes that can be created with this scope model.</li>
-				<li>"virtual" means that the scope model is a logical group than a physical one.</li>
-				<li>"format" is the pattern that be used to generate the id/code of a scope created from this scope model.</li>
+				<li>"maxNumber" is the maximum number of non-removed scopes of this scope model. A scope also has its own optional maximum number, which limits the number of leaf scopes that can be created among its descendants.</li>
+				<li>"virtual" means that the scope represents a logical grouping rather than a physical container.</li>
+				<li>"scopeFormat" is the pattern used to propose the code of a scope created from this scope model (see <a href="#scope-code">scope code</a>).</li>
 			</ul>
 			<p>A profile can have the following rights on a scope model: <em>READ</em> and <em>WRITE</em>.</p>
 		</section>
 		<section id="event-model">
 			<h4>Event model</h4>
-			<p>An event model is a generic configuration for an event in time.</p>
+			<p>An event model is a generic configuration for an event in time. Here are notable settings of an event model:</p>
+			<ul>
+				<li>"mandatory" means that the event is created automatically with its scope and cannot be removed.</li>
+				<li>"maxOccurrence" limits the number of events of this model in a scope.</li>
+				<li>"preventAdd" means that users cannot add events of this model: the model is not listed among the available event models of a scope and its events are flagged as not removable. Such events can still be created automatically or by rules.</li>
+				<li>"blockedEventModelIds" lists the event models that can no longer be created once an event of this model exists in the scope.</li>
+				<li>"impliedEventModelIds" lists the event models whose events are created together with an event of this model.</li>
+				<li>"deadline", "deadlineUnit", "deadlineReferenceEventModelIds" and "deadlineAggregationFunction" make the event model <a href="#planned-event">planned</a> and define how its expected date is calculated (see <a href="#event-scheduling">scheduling</a>).</li>
+				<li>"constraint" is a rule constraint that must be satisfied to create an event of this model.</li>
+				<li>"eventGroupId" assigns the event model to an event group.</li>
+			</ul>
+			<p>An event group gathers event models of a scope model for display purposes. It has localized names, a description, an icon and a display order; it has no effect on the behavior of the events. Rules can however use the event group of an event in their conditions.</p>
 		</section>
 		<section id="dataset-model">
 			<h4>Dataset model</h4>
-			<p>A dataset model is a group of field models. A dataset model can be associated to a minimum of 2 other dataset models to create a family. Every family of models must contain one and only one master model. Other models are called slaves. When a value of a slave model is updated, it is compared to the same value on the other slave models. If all values are equals, the value is saved in the master model. If it is not the case, a “disparity” is created and a manual action is required to choose the correct value.
-			</p>
+			<p>A dataset model is a group of field models.</p>
 			<p>Here are notable settings of a dataset model:</p>
 			<ul>
+				<li>"multiple" means that several datasets of this model can be created in the same scope or event (see <a href="#single-and-multiple-datasets">single and multiple datasets</a>).</li>
 				<li>"exportable" means that the model will be available on the export page of Rodano.</li>
 			</ul>
 			<p>In an export, each dataset is a line and each field of the dataset is a column (tested in {% requirement "DATA_EXPORT" %}).</p>
 			A profile can have the following rights on a dataset model: <em>READ</em> and <em>WRITE</em>.
+		</section>
+		<section id="form-model">
+			<h4>Form model</h4>
+			<p>A form model defines layouts, workflow associations and presentation settings. Layouts contain lines and cells; cells can reference a dataset model and field model, and can define visibility criteria. A layout can also bind to a dataset model to display repeated records. This presentation structure is separate from the datasets that store the values: multiple forms can display fields from the same dataset.</p>
 		</section>
 		<section id="field-model">
 			<h4>Field model</h4>
@@ -206,7 +298,7 @@
 				<tbody>
 					<tr>
 						<td style="text-align: left">STRING</td>
-						<td style="text-align: left">Alphanumeric value with a maximum of 200 characters.</td>
+						<td style="text-align: left">Alphanumeric value with a configurable maximum length.</td>
 					</tr>
 					<tr>
 						<td style="text-align: left">NUMBER</td>
@@ -230,8 +322,8 @@
 					</tr>
 					<tr>
 						<td style="text-align: left">CHECKBOX_GROUP</td>
-						<td style="text-align: left">Values among a list of options, more the one value possible.
-							Option "other" allows to have the user fill his own value.</td>
+						<td style="text-align: left">Values selected from a list of options; more than one value is allowed.
+							The "other" option allows users to enter their own value.</td>
 					</tr>
 					<tr>
 						<td style="text-align: left">DATE</td>
@@ -242,6 +334,10 @@
 						<td style="text-align: left">DATE_SELECT</td>
 						<td style="text-align: left">Date using 3 dropdowns. Allows choosing "Unknown" for some fields
 							(e.g. "Unknown.05.1974").</td>
+					</tr>
+					<tr>
+						<td style="text-align: left">FILE</td>
+						<td style="text-align: left">Reference to an uploaded file, represented by its name and checksum; file contents are stored separately.</td>
 					</tr>
 					<tr>
 						<td style="text-align: left">AUTO_COMPLETION</td>
@@ -266,10 +362,33 @@
 		</section>
 		<section id="privacy-policy">
 			<h4>Privacy policy</h4>
-			<p>A privacy policy is a text that will be displayed to the user when he activates every new role. It is
-				linked to a <a href="#profile">profile</a>. The user must accept the policy to activate his role.
+			<p>A privacy policy is a text that will be displayed to the user each time they activate a new role. It is
+				linked to a <a href="#profile">profile</a>. The user must accept the policy to activate their role.
 			</p>
 		</section>
+	</section>
+</section>
+<section id="test-study-configuration">
+	<h2>Backend test study configuration</h2>
+	<p>The backend integration tests use the bundled illustrative TEST study configuration. It exercises scope, event, dataset, form, workflow and profile models (tested in {% requirement "REPRESENTATIVE_STUDY" %}); a regulated user's intended configuration still requires separate validation.</p>
+</section>
+<section id="rules">
+	<h2>Rules and formulas</h2>
+	<section id="rule">
+		<h3>Rules</h3>
+		<p>Rules are configured reactions to business operations, such as creating an event, changing a field value or changing a workflow state. A rule contains a constraint, ordered actions and an optional localized message. The rule engine evaluates its constraint against the current data state; if the constraint does not match, its actions are skipped.</p>
+		<p>For a matching rule, actions run in their configured order. An action can operate on entities from the current context or a named condition, invoke a registered static action, or execute the rules of another configured workflow action. Parameters can be literal values, entity references or formulas beginning with <code>=</code>. Callers can supply a set of action IDs to skip.</p>
+		<p>Rule action exceptions are caught and logged by the rule engine, and the remaining actions of that rule are skipped. A logged rule failure alone is not a guarantee that the enclosing operation was rejected or rolled back; the surrounding transaction and any propagated errors determine the outcome.</p>
+	</section>
+	<section id="formula">
+		<h3>Formulas</h3>
+		<p>Formulas begin with <code>=</code> and support numeric literals, double-quoted strings, function calls and references of the form <code>conditionId:propertyId</code>. References use the first entity selected by the named condition. Missing or empty conditions and invalid function parameters can make a formula impossible to calculate; a missing reference is not implicitly zero.</p>
+		<p>Functions include arithmetic, comparisons, string conversion and concatenation, date creation and offsets, date differences, and statistical calculations. Function names are case-sensitive. For example, <code>=SUM(2,3)</code> returns a number and <code>=CONCAT("Site ","A")</code> returns a string. Use functions such as <code>SUM</code> and <code>MULTIPLY</code> rather than assume support for infix arithmetic such as <code>2+3</code>.</p>
+		<p>Available functions and parameter checks are implemented in <code>FormulaFunction</code>; the configurator provides formula help. Formula failures are reported to the calling service, which decides how to handle them. A computed field value is not necessarily stored: see <a href="#interpreted-value">Interpreted value</a>.</p>
+	</section>
+	<section id="backend-plugins">
+		<h3>Backend plugins</h3>
+		<p>Backend extension services provide custom validator logic, possible-value providers and rule actions. A configuration that references a plugin depends on the corresponding implementation being installed in the backend; the JSON configuration alone does not supply that Java implementation.</p>
 	</section>
 </section>
 <section id="scope">
@@ -284,7 +403,7 @@
 		</section>
 		<section id="scope-code">
 			<h4>Scope code</h4>
-			<p>When a scope is created, a unique and non-modifiable scope code is created for it. The format of the scope code is based on the code format specified in the relevant scope model.</p>
+			<p>Each scope has a unique code. When the scope model defines a scope format, the backend proposes a code generated from this format when a scope candidate is requested; otherwise the client provides the code. The code is checked for uniqueness when the scope is created and it can be modified afterwards by updating the scope.</p>
 		</section>
 	</section>
 	<section id="virtual-scope">
@@ -294,24 +413,22 @@
 			providing a scope model that is marked as virtual.</p>
 		<section id="enrollment-model">
 			<h4>Enrollment model</h4>
-			<p>It is possible to define an enrollment model for a virtual scope. An enrollment model describes characteristics required for other scopes to be associated with the virtual scope. Here are the available options when creating an enrollment model:</p>
+			<p>It is possible to define an enrollment model for a virtual scope. It is stored in the data of the virtual scope itself, not in the study configuration. An enrollment model describes characteristics required for other scopes to be associated with the virtual scope. Candidates must have a scope model that is a descendant of the virtual scope model. Here are the available options of an enrollment model:</p>
 			<ul>
-				<li><strong>Scope model ID</strong>: scope model to match</li>
-				<li><strong>Scope container IDs</strong>: candidates must be contained in one of the specified scope container. This is used to build a white list of ancestors to which candidates must be related</li>
-				<li><strong>Field model criterion</strong>: candidate’s data must match specified criterion. A criterion is a combination of a reference to particular models (i.e. dataset and field models), an operator (equals, greater, lower or equals, etc.) and a value</li>
+				<li><strong>System</strong>: candidates are searched in the whole study. Otherwise, candidates must be contained in one of the specified scope containers.</li>
+				<li><strong>Scope container IDs</strong>: white list of ancestors to which candidates must be related, used when the enrollment model is not a system one.</li>
+				<li><strong>Field model criteria</strong>: candidate’s data must match all specified criteria. A criterion is a combination of a reference to particular models (i.e. dataset and field models), an operator (equals, greater, lower or equals, etc.) and a value.</li>
+				<li><strong>Type</strong>: automatic or manual.</li>
 			</ul>
-			<p>An enrollment model can be automatic or manual. In automatic mode, if a scope matches enrollment model
-				constraints, it is automatically added as a child of the virtual scope. In manual mode, a user must
-				validate each candidate manually. An enrolled scope will never be removed automatically from a virtual
-				scope even if, after being updated, it no longer matches required constraints.</p>
+			<p>In automatic mode, when a field used in a criterion is updated, the scope containing the field is added as a child of each open virtual scope whose constraints it matches. A user with write rights on the virtual scope can also enroll all matching scopes at once (<code>POST /scopes/{scopePk}/enrollment/enroll</code>). In manual mode, scopes are not enrolled automatically and must be added to the virtual scope with a scope relation. An enrolled scope is never removed automatically from a virtual scope, even if, after being updated, it no longer matches the required constraints. A user with write rights on the virtual scope can end all its child relations at once (<code>POST /scopes/{scopePk}/enrollment/unenroll</code>).</p>
 		</section>
 	</section>
 	<section id="scope-relation">
 		<h3>Scope relations</h3>
-		<p>Scope relations are the entities that define the edges between the scopes in the scope hierarchy tree. They define the relations between individual scopes. All scope relations are created with a start date and can feature an optional end date. The relation end date thus defines the end of the relation between the two referenced scopes. A scope’s model can define the maximum number of allowed child scopes.</p>
+		<p>Scope relations are the entities that define the edges between the scopes in the scope hierarchy tree. They define the relations between individual scopes. All scope relations are created with a start date and can feature an optional end date. The relation end date thus defines the end of the relation between the two referenced scopes.</p>
 		<section id="default-relation">
 			<h4>Default relation</h4>
-			<p>A scope relation can be defined as the default relation between two scopes. Every scope must have exactly one parent relation marked as default at any time. Note that virtual and non-active relations (past or future relations) can not be defined as default.</p>
+			<p>A scope relation can be defined as the default relation between two scopes. Every non-root scope must have exactly one parent relation marked as default. Note that virtual and non-active relations (past or future relations) can not be defined as default.</p>
 		</section>
 		<section id="virtual-relation">
 			<h4>Virtual relation</h4>
@@ -326,13 +443,12 @@
 				<li>The start date of the relation.</li>
 				<li>An optional end date of the relation.</li>
 			</ol>
-			A relation can not be created if at least one of the following statements is true:
+			A relation cannot be created if at least one of the following statements is true:
 			<ul>
-				<li>At least one of the scopes is either deleted or locked</li>
-				<li>The two scopes already have an active relation at the time of creation</li>
-				<li>There is no date overlap in the relations between the parent and child scopes</li>
-				<li>The total number of children scopes does not exceed the maximum allowed in the parent’s scope model, if such a maximum is defined</li>
-				<li>The relation must respect the scope’s model constraints. i.e. The scope model of the child scope must be a child scope model of the scope model of the parent scope</li>
+				<li>At least one of the scopes is removed or locked.</li>
+				<li>The two scopes already have an active relation.</li>
+				<li>The proposed dates overlap an existing relation between the same parent and child scopes.</li>
+				<li>The child scope’s model is not configured as a child of the parent scope’s model.</li>
 			</ul>
 		</section>
 		<section id="end-of-relation">
@@ -341,21 +457,21 @@
 			<ul>
 				<li>Neither of the scopes is locked or deleted</li>
 				<li>The relation is not the default relation</li>
-				<li>The provided relation end date is after the relation start date</li>
+				<li>The provided end date is on or after the relation start date and does not extend an existing end date.</li>
 			</ul>
 			<p>Important to note that the virtual relations will be immediately and permanently removed from the database, while the non-virtual relations will just have an end date set to them.</p>
 		</section>
 	</section>
 	<section id="user-rights-on-scopes">
 		<h3>User rights on scopes</h3>
-		<p>When a user is granted the rights to manage a scope, he can see all current descendant scopes of this scope.
-			This means that he has rights to see descendant scopes that have been added in the scope before he has been
+		<p>When a user is granted the rights to manage a scope, they can see all current descendant scopes of this scope.
+			This means that they have rights to see descendant scopes that have been added in the scope before they have been
 			given the right on the scope. The user will also have right to see any future descendant scopes that could
 			be added afterwards (tested in {% requirement "SCOPE_ACCESS" %}).</p>
 		<p>However, if a descendant scope is transferred to another scope, the user will be able to see only data of
 			events that happened before the transfer. All future collected data will be hidden from the user. This means
 			that they won’t be able to view next events nor the eventual data modifications. Analogously, if a
-			descendant scope is transferred to his scope he will see all pre-existing data in read only mode and won’t
+			descendant scope is transferred to their scope, they will see all pre-existing data in read only mode and won’t
 			be able to add events before the transfer date.</p>
 		<p>Note that in the case of a virtual scope, the user that has rights on the virtual scope can see all the past
 			data of the descendant scopes. To illustrate this concept, suppose that a user has rights on centre
@@ -371,15 +487,18 @@
 	</section>
 	<section id="scope-creation">
 		<h3>Creation</h3>
-		<p>A scope can be created at any time providing the following parameters:</p>
+		<p>A scope is created in two steps. First, the client requests a candidate scope for a scope model and a parent scope (<code>GET /scopes/candidate</code>); the backend returns a skeleton with a proposed code. Then, the client submits the candidate with the following parameters:</p>
 		<ol>
 			<li>Scope model.</li>
 			<li>Parent scope.</li>
+			<li>Code and shortname.</li>
+			<li>Start date, and an optional stop date.</li>
 		</ol>
+		<p>The creation is refused if the scope model is not a child of the parent scope model, if a non-virtual scope is created in a virtual scope, if the scope code is already used or if a maximum number of scopes is reached (see the "maxNumber" setting of the <a href="#scope-model">scope model</a>). When a scope is created, its mandatory workflows, mandatory events, single datasets and forms are created, then the scope model creation rules and the global scope creation rules are executed.</p>
 	</section>
 	<section id="scope-deletion">
 		<h3>Deletion</h3>
-		<p>When a scope is deleted by a user, its <em>deleted</em> flag is set to <em>true</em> and all the scope
+		<p>When a scope is deleted by a user, its <em>removed</em> flag is set to <em>true</em> and all the scope
 			deletion <a href="#rules">rules</a> are executed on the scope. The deleted scope can be restored by a
 			user with the appropriate rights. Scope searches only return deleted scopes to users with the
 			<em>MANAGE_REMOVED_DATA</em> feature (tested in {% requirement "LOGICAL_DELETION" %}). Note that if a parent
@@ -390,11 +509,15 @@
 		<h3>Restoration</h3>
 		<p>Any deleted scope can be restored by an authorized user. When a scope is restored by a user:</p>
 		<ol>
-			<li>The scope’s <em>deleted</em> flag is set to <em>false</em>.</li>
-			<li>All the fields found in the scope’s datasets, the datasets of its events and recursively in all its
-				descendant scopes are <a href="#field-model-validation">validated</a>.</li>
+			<li>The scope’s <em>removed</em> flag is set to <em>false</em>.</li>
+			<li>All the fields found in the scope’s datasets and in the datasets of its unlocked events are <a href="#field-model-validation">validated</a>. Descendant scopes are not validated.</li>
 			<li>All the scope restoration <a href="#rules">rules</a> are executed.</li>
 		</ol>
+	</section>
+	<section id="scope-search">
+		<h3>Search and export</h3>
+		<p>Scopes can be searched with <code>GET /scopes</code>, exported in CSV with <code>GET /scopes/export</code>, and searched for one scope model with <code>GET /scopes/extended-search/{scopeModelId}</code>. Returned scopes include the values of the field models marked as <em>searchable</em>. The criteria include a full-text search on code, shortname and longname, the code, the parent and ancestor scopes, the leaf status, workflow states and field model criteria. Results are paginated and sortable, except for the export.</p>
+		<p>Results are restricted to the scopes the actor can access through their enabled roles. Removed scopes are only returned to actors having the <code>MANAGE_REMOVED_DATA</code> feature, when requested with the <code>includeDeleted</code> parameter.</p>
 	</section>
 </section>
 <section id="event">
@@ -411,9 +534,15 @@
 			An event is considered planned if its <a href="#event-model">event model</a> is planned.
 		</section>
 	</section>
+	<section id="event-scheduling">
+		<h3>Scheduling and occurrences</h3>
+		<p>Each event has an occurrence number within its model; new numbers account for removed occurrences as well. A newly created planned event starts with an expected date, while a non-planned event starts with an actual date. Creating an event can also create the implied event models configured for it, with their datasets, forms and workflows.</p>
+		<p>A planned event’s theoretical date is calculated from the actual or expected dates of its configured reference event models, using the configured aggregation function and deadline offset and unit. Expected dates are recalculated in configuration order when event scheduling changes. If no theoretical date can be calculated, recalculation leaves the existing expected date unchanged.</p>
+		<p>Manual creation is also refused when an existing non-removed occurrence of the same model has no field value. This check is additional to model constraints, blocking event models and maximum occurrence limits.</p>
+	</section>
 	<section id="event-creation">
 		<h3>Creation</h3>
-		<p>If the event’s <a href="#event-model">event model</a> is mandatory, it is created automatically when it’s
+		<p>If the event’s <a href="#event-model">event model</a> is mandatory, it is created automatically when its
 			associated scope is created. Otherwise, the event can be created manually by a user, if the configuration
 			allows it. An event can be created if all the following statements are true:</p>
 		<ol>
@@ -424,28 +553,27 @@
 			</li>
 			<li>There is no rule that forbids the addition of the event.</li>
 		</ol>
-		<section id="event-deletion">
-			<h3>Deletion</h3>
-			<p>A mandatory or locked event can not be deleted or reset. A non-mandatory event can be deleted manually by
-				an authorized user. When an event is deleted, the following sequence occurs:</p>
-			<ol>
-				<li>The event’s <em>deleted</em> flag is set to <em>true</em>.</li>
-				<li>The dates of all the <a href="#planned_event">planned</a> events’ expected dates are
-					recalculated.</li>
-				<li>All the event deletion <a href="#rules">rules</a> are executed.</li>
-			</ol>
-		</section>
-		<section id="event-restoration">
-			<h3>Restoration</h3>
-			Any deleted event can be restored by an authorized user. When an event is restored by a user:
-			<ol>
-				<li>The event’s <em>deleted</em> flag is set to <em>false</em>.</li>
-				<li>If the event is a <a href="#planned_event">planned event</a>, it’s expected date is recalculated.</li>
-				<li>The dates of all the <a href="#planned_event">planned</a> events’ expected dates are recalculated.</li>
-				<li>All the fields found in the event’s datasets are <a href="#field-model-validation">validated</a>.</li>
-				<li>All the event restoration <a href="#rules">rules</a> are executed.</li>
-			</ol>
-		</section>
+	</section>
+	<section id="event-deletion">
+		<h3>Deletion</h3>
+		<p>A mandatory or locked event can not be deleted or reset. A non-mandatory event can be deleted manually by
+			an authorized user. When an event is deleted, the following sequence occurs:</p>
+		<ol>
+			<li>The event’s <em>removed</em> flag is set to <em>true</em>.</li>
+			<li>The expected dates of all <a href="#planned-event">planned events</a> are recalculated.</li>
+			<li>All the event deletion <a href="#rules">rules</a> are executed.</li>
+		</ol>
+	</section>
+	<section id="event-restoration">
+		<h3>Restoration</h3>
+		Any deleted event can be restored by an authorized user. When an event is restored by a user:
+		<ol>
+			<li>The event’s <em>removed</em> flag is set to <em>false</em>.</li>
+			<li>If the event is a <a href="#planned-event">planned event</a>, its expected date is recalculated.</li>
+			<li>The expected dates of all <a href="#planned-event">planned events</a> are recalculated.</li>
+			<li>All the fields found in the event’s datasets are <a href="#field-model-validation">validated</a>.</li>
+			<li>All the event restoration <a href="#rules">rules</a> are executed.</li>
+		</ol>
 	</section>
 </section>
 <section id="dataset">
@@ -455,7 +583,7 @@
 		<p>Dataset is a container for one or more <a href="#field">fields</a>. A dataset represents a collection of
 			one or more fields and can thus serve to regroup fields with the same theme (e.g. all the fields relating to
 			the patient information could be regrouped in a single "patient information" dataset). A dataset can be
-			attached directly to a <a href="#scope">scope</a> or to a <a href="#event">event</a>. A dataset can
+			attached directly to a <a href="#scope">scope</a> or to an <a href="#event">event</a>. A dataset can
 			be either of <em>single</em> or <em>multiple</em> type. Dataset’s model is defined by a <a href="#dataset-model">dataset model</a> in the configuration.</p>
 		<section id="single-and-multiple-datasets">
 			<h4>Single and multiple datasets</h4>
@@ -472,7 +600,7 @@
 	</section>
 	<section id="dataset-deletion">
 		<h3>Deletion</h3>
-		<p>Only a dataset of type <em>multiple</em> can be manually deleted by an authorized user. When a dataset is deleted, all the dataset removal <a href="#rules">rules</a> are executed. A deleted dataset is only flagged as deleted and can be restored; its deletion and its restoration are audit trailed with their rationale (tested in {% requirement "LOGICAL_DELETION" %}). The same applies to forms.</p>
+		<p>A dataset can be deleted by an authorized user with a non-blank rationale, if its scope and event are neither removed nor locked. Only datasets of type <em>multiple</em> can be deleted or restored, whether through the dedicated endpoints or through dataset and form submissions. When a dataset is deleted, the dataset model removal <a href="#rules">rules</a> and the global dataset removal rules are executed. A deleted dataset is only flagged as deleted and can be restored; its deletion and its restoration are audit trailed with their rationale (tested in {% requirement "LOGICAL_DELETION", "/technical-specifications/" %}). The same applies to forms.</p>
 	</section>
 	<section id="dataset-restoration">
 		<h3>Restoration</h3>
@@ -503,11 +631,9 @@
 		<h3>Deletion</h3>
 		A form can be deleted through a form removal <a href="#rules">action</a>. Upon deletion:
 		<ol>
-			<li>The form’s <em>deleted</em> value is set to <em>true</em>.</li>
-			<li>The mandatory workflows of the form and its fields are reset.</li>
-			<li>The non-mandatory workflows of the form and its fields are deleted.</li>
-			<li>Datasets of type <em>multiple</em> that are not directly attached to a scope or an event are deleted.</li>
-			<li>Fields that are not on scope are reset.</li>
+			<li>The form’s <em>removed</em> flag is set to <em>true</em>.</li>
+			<li>Multiple datasets displayed in the form and attached directly to the containing scope or event are removed.</li>
+			<li>Non-plugin fields displayed outside multiple datasets and attached directly to the containing scope or event are reset, including their workflow statuses as described under <a href="#field-reset">field reset</a>.</li>
 		</ol>
 	</section>
 	<section id="form-restoration">
@@ -537,8 +663,8 @@
 		<p>The value that is actually returned to the user through the API is the <em>interpreted</em> value of the
 			field. The <em>interpreted</em> value calculation abides by the following pattern:</p>
 		<ol>
-			<li>If the user that requests the field’s value no longer has rights to the scope to which the field belongs, the value returned is the last value to which the user had rights before rights removal.</li>
-			<li>If the field value is <em>null</em>, the field model is not a <em>plugin</em> and the model has a formula defined on it, then the value is calculated using the provided <a href="#formula">formula</a>.</li>
+			<li>If the authorized relationship timeframe supplies a historical cutoff, the latest stored value at that cutoff is returned without applying a default formula. If the field did not yet exist at that time, the result is null. This does not grant access to users with no scope read rights.</li>
+			<li>If the field value is <em>null</em>, the field model is not a <em>plugin</em> and the model has a formula defined on it, then the value is calculated using the configured formula.</li>
 			<li>Otherwise, the actual field value is returned.</li>
 		</ol>
 		<p>It should be noted that the <em>interpreted</em> value is calculated on the fly and does not necessarily reflect the field value actually stored in the database.</p>
@@ -548,8 +674,7 @@
 		<p>Fields with the model of type <em>FILE</em> are a special case among the fields. In order to identify
 			possible file changes and to integrate it with the <em>string only</em> value of the field, the field value
 			in this case consists of the file name concatenated with the checksum of the actual file that has been
-			uploaded. More information on the file field processing can be found in section <a href="#file-upload"
-				data-reference-type="ref" data-reference="file-upload">16.3.1</a>.</p>
+			uploaded. See <a href="#file-upload">Updating file fields</a> for the upload and submission process.</p>
 	</section>
 	<section id="field-creation">
 		<h3>Creation</h3>
@@ -558,6 +683,135 @@
 	<section id="field-reset">
 		<h3>Reset</h3>
 		<p>A field can be reset. This means that its value is set to <em>null</em> and the value update <a href="#rules">rules</a> are executed. When a field is reset, all the mandatory <a href="#workflow-status">workflow statuses</a> associated with it are reset to their initial state and all the non-mandatory workflow statuses are deleted.</p>
+	</section>
+</section>
+<section id="field-processing-and-validation">
+	<h2>Field processing and validation</h2>
+	<p>Field validation serves two purposes: refusing values that must not be stored, and recording data-quality issues that can be reviewed without preventing data entry. Dataset and form submissions combine value updates, blocking checks and validation workflows in one database transaction.</p>
+	<section id="field-processing">
+		<h3>Preparing submitted fields</h3>
+		<p>The backend checks dataset ownership and write rights, then prepares the submitted fields:</p>
+		<ul>
+			<li><strong>Read-only fields:</strong> submitted updates are ignored, including reset requests. Their values are not editable through this submission path.</li>
+			<li><strong>Fields marked for reset:</strong> the main frontend marks hidden fields with <code>reset</code>. The backend resets those fields and their workflows through the <a href="#field-reset">field reset</a> mechanism; they do not enter the ordinary value-update and validator passes.</li>
+			<li><strong>Other submitted fields:</strong> null input values become empty strings. The backend updates these fields and applies their validators, even if the submitted value is unchanged.</li>
+		</ul>
+		<p>The submission service uses the client’s reset flag; it does not independently evaluate form visibility criteria. Fields omitted from the request are not added to these validation passes. Plugin values are recalculated separately after blocking validation.</p>
+		<figure>
+			{% mermaid 'FieldPreparationDiagram.mmd', 'Preparing a submitted field' %}
+			<figcaption>Preparing a submitted field</figcaption>
+		</figure>
+	</section>
+	<section id="field-validation">
+		<h3>Validation types and submission order</h3>
+		<p>Basic type and format checks belong to the <a href="#field-model">field model</a> and always reject invalid input. Additional edit checks are configured as validators referenced by the field model. A validator’s workflow association determines how a failed check is handled:</p>
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">Check</th>
+					<th scope="col">Configuration</th>
+					<th scope="col">Effect of failure</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Type and format</td>
+					<td>Field model type, format and allowed values</td>
+					<td>Reject the submission.</td>
+				</tr>
+				<tr>
+					<td>Blocking validator</td>
+					<td>No <code>workflowId</code></td>
+					<td>Reject the submission; no validation workflow is created.</td>
+				</tr>
+				<tr>
+					<td>Workflow-based validator (non-blocking)</td>
+					<td>A <code>workflowId</code> and an <code>invalidStateId</code>, with an optional <code>validStateId</code></td>
+					<td>Keep the submitted value and manage a validation workflow status on the field.</td>
+				</tr>
+				<tr>
+					<td>Required check</td>
+					<td><code>required: true</code> on either kind of validator</td>
+					<td>A blank value fails the validator. Its workflow association determines whether this blocks saving or raises a workflow issue.</td>
+				</tr>
+			</tbody>
+		</table>
+		<p><strong>Required is a validation condition, not a third submission phase.</strong> For example, a missing birth date can either prevent saving or create a query, depending on whether its required validator has a workflow.</p>
+		<p>Values are checked and saved, and value-update rules run, before the blocking validator pass. This lets blocking constraints use the submitted values across fields. These saves are not yet committed: a blocking failure rolls back the submission’s database changes. If blocking validation passes, dataset plugin values are recalculated before non-blocking validation, so that those checks can use the refreshed values.</p>
+		<figure>
+			{% mermaid 'FieldSubmissionDiagram.mmd', 'Field submission and validation order' %}
+			<figcaption>Submission order within the database transaction</figcaption>
+		</figure>
+		<section id="blocking-validators">
+			<h4>Blocking validators</h4>
+			<p>A validator without a workflow is blocking. Use it for a condition that must be satisfied before the submission can be accepted, such as a study-specific date consistency rule.</p>
+			<p>For each submitted, non-reset field, evaluation stops at its first failing blocking validator. Errors are collected across fields. If any fail, the API returns HTTP 400 with the dataset ID, field model ID and error message for each reported field, and rolls back the <strong>whole submission</strong>, not just the failing fields (tested in {% requirement "BLOCKING_VALIDATOR" %}). The later plugin-recalculation and non-blocking-validation passes are not reached.</p>
+		</section>
+		<section id="required-field-validation">
+			<h4>Required checks and validator conditions</h4>
+			<p>A required validator fails when the stored field value is null, empty or whitespace. A non-blank value satisfies only the required check: any script or constraint on that same validator must still pass.</p>
+			<p>Each validator is evaluated in this order:</p>
+			<ol>
+				<li>If <code>required</code> is enabled and the value is blank, fail immediately.</li>
+				<li>If <code>script</code> is enabled, call the backend validator plugin and use its result. The configured constraint is not evaluated in this case.</li>
+				<li>Otherwise, evaluate the configured constraint, if any, against the scope, event, dataset and field context. A false result fails validation.</li>
+			</ol>
+			<p>Without a failing required check, a script or a constraint, the validator passes. A validator that is not required does not automatically skip blank values: its script or constraint determines whether they are acceptable.</p>
+			<figure>
+				{% mermaid 'ValidatorCheckDiagram.mmd', 'Evaluating one configured validator' %}
+				<figcaption>Evaluating one validator, whether blocking or workflow-based</figcaption>
+			</figure>
+		</section>
+		<section id="field-model-validation">
+			<h4>Workflow-based validation</h4>
+			<p>A validator linked to a workflow is non-blocking: a failed check records an issue without rejecting the value. For example, a plausible but unusual measurement can be saved while a query is raised for review. The workflow status records which validator created it and the validation message.</p>
+			<p>For each field, non-blocking validators run with required validators first, then by validator ID within each priority group. Evaluation stops at the first failure, so this pass does not create one issue for every failed check. This behavior is covered by {% requirement "FIELD_VALIDATION" %}.</p>
+			<p>The validator defines the workflow’s <em>invalid state</em> and, optionally, its <em>valid state</em>. These are configured state IDs, not fixed names such as <code>OPEN</code> and <code>CLOSED</code>. Automatic revalidation manages only statuses linked to a validator; manually created workflows are untouched.</p>
+			<ul>
+				<li><strong>All checks pass:</strong> existing validation statuses still in their own validator’s invalid state move to that validator’s valid state, if configured. Statuses in other states remain unchanged.</li>
+				<li><strong>A check fails:</strong> validation statuses from an old context that are still in their invalid state move to their own validator’s valid state, if configured. If no existing status matches the current failure context, a new status is created in the failed validator’s invalid state.</li>
+				<li><strong>The failure context is unchanged:</strong> the matching status is preserved, even if a reviewer has already moved it out of the invalid state. Revalidation alone does not reopen the same issue.</li>
+			</ul>
+			<figure>
+				{% mermaid 'ValidationWorkflowDiagram.mmd', 'Updating validation workflow statuses' %}
+				<figcaption>Workflow updates after non-blocking validation</figcaption>
+			</figure>
+			<p>A failure matches an existing status only when the workflow and validator IDs are the same, the field has not been updated since that status was created, and, for a failed constraint evaluation, its evaluated dependencies have not changed since that status was last updated. A change to any of these can cause a new issue to be created rather than reusing the previous one.</p>
+			<p>Without a configured valid state, an existing invalid status cannot be automatically moved to a resolved state, even when the value becomes valid or the context changes. Workflow history is retained rather than deleted by revalidation.</p>
+			<p>This validation routine is also used outside submissions, for example when restoring an event or dataset. It skips fields inside removed scopes, events or datasets, and rejects validation on locked data. It evaluates non-blocking validators only; it is not a substitute for the submission’s blocking checks.</p>
+		</section>
+	</section>
+	<section id="updating-values">
+		<h3>Updating values</h3>
+		<p>During the value-update stage shown above:</p>
+		<ol>
+			<li>The submitted value must match its field model’s type, format and allowed values. Invalid input, or input that would require sanitization into a different format, is reported as a blocking error. These errors are collected across fields before the submission is rejected.</li>
+			<li>
+				The submitted field value is compared to the same field value present in the database
+				<ol>
+					<li>If the value is the same, the field value is not updated.</li>
+					<li>If the value is different, then the field value is updated to the newly submitted value.</li>
+				</ol>
+			</li>
+			<li>All updated fields are saved and audit trailed in a single transaction in the database.</li>
+		</ol>
+		<section id="file-upload">
+			<h4>Updating file fields</h4>
+			<p>Fields of type <em>FILE</em> are a special case during the value update process. The actual file content is uploaded in a separate transaction before the field is uploaded. When the field is uploaded and after it is processed and linked with the file, the resulting value of the field is a concatenation of the file name and the checksum of the file content. The whole procedure is:</p>
+			<ol>
+				<li>The user uploads a file. Its contents are saved to the filesystem, its metadata is stored in the database, and a SHA-1 checksum is calculated.</li>
+				<li>A field value combining the file name and checksum is returned to the client.</li>
+				<li>The client submits the file field with that value.</li>
+				<li>The uploaded field value is compared to the field value present in the database. If the value is the same, the field value is not updated and the uploaded file is discarded. If the value is different, proceed.</li>
+				<li>The field value is updated and the new file is marked as submitted. The previous file is retained and linked to the field’s previous audit version.</li>
+			</ol>
+			<p>Because the field value contains both file name and file checksum, the system can detect the file name
+				change and file content change in the field value comparison. This way if a user uploads a different
+				file with the same name several times, the system will detect this fact.</p>
+			<p>Note that if the field value has been updated, but no file has been uploaded, the field update operation
+				will throw an error. Also, the files that have been uploaded, but never associated with a field will be
+				removed from the database and filesystem by the unsubmitted-file cleanup task.</p>
+		</section>
 	</section>
 </section>
 <section id="workflow-status">
@@ -576,19 +830,20 @@
 		<h3>Creation</h3>
 		<p>When a workflow status is created, it is initialized with a reference to an object, an ID of a <a href="#workflow">workflow</a> in the configuration and an initial status as defined in the workflow configuration. Workflow status can be created in several ways:</p>
 		<ol>
-			<li>When a <em>workflowable</em> object is created, and it has workflows associated with its creation in the configuration.</li>
+			<li>When a <em>workflowable</em> object is created, for each mandatory workflow associated with its model in the configuration.</li>
 			<li>Through a manual user operation.</li>
 			<li>Through the <a href="#field-validation">field validation</a> mechanism.</li>
 		</ol>
-		Whenever a workflow status is initialized, the workflow creation <a href="#rules">rules</a> are executed.
+		<p>A workflow can only be created on an object whose model lists this workflow, and the object must be neither locked nor removed. If the workflow is unique and a status already exists on the object, the existing status is returned instead of creating a new one. Whenever a workflow status is created, the global workflow status creation <a href="#rules">rules</a> are executed and, if it is created through a workflow action, the rules of this action are executed too.</p>
 	</section>
 	<section id="workflow-status-modification">
 		<h3>Status modification</h3>
-		<p>Whenever the status of an existing workflow status is modified, the status ID is changed and the change is <a href="#audit-trails">audit trailed</a>. Whenever a status is modified, the status modification <a href="#rules">rules</a> are executed. Workflow status can be modified through:</p>
+		<p>Whenever the status of an existing workflow status is modified, the status ID is changed and the change is <a href="#audit-trails">audit trailed</a>. The workflow <a href="#rules">rules</a> are executed only if the new state differs from the current one. Workflow status can be modified through:</p>
 		<ol>
-			<li>A manual user call using a <a href="#workflow_action">workflow action</a>.</li>
+			<li>A manual user call using a <a href="#workflow-status-modification">workflow action</a>.</li>
 			<li>The <a href="#field-validation">field validation</a> mechanism.</li>
 		</ol>
+		<p>A workflow action does not change the state by itself: executing an action runs the rules configured on the action, which typically include changing the workflow state. An action can require a rationale or an <a href="#workflow-status-signature">electronic signature</a>.</p>
 		<p>For a manual action, the action must be listed as available in the current workflow state, and the user's
 			profile must grant that action. The API rejects actions that are not enabled for the current state (tested
 			in {% requirement "WORKFLOW_SEQUENCE" %}) and denies users without the action right (tested in
@@ -598,49 +853,39 @@
 	<section id="workflow-status-signature">
 		<h3>Electronic signature</h3>
 		<p>A workflow action can require the current user to confirm it with their email and password. Robots cannot perform such an action. When the action changes the workflow status, the audit trail records the user and the time of the change (tested in {% requirement "ELECTRONIC_SIGNATURE" %}).</p>
+		<p>The main frontend displays the action’s localized signature statement before the user submits their email and password. The backend checks that these are the current user’s credentials. The statement itself is not stored in the audit trail: CRF archives read signature text from the current workflow configuration. Incorrect signature passwords do not increment the login failed-attempt counter. These limitations must be considered when validating the intended signature process.</p>
+	</section>
+	<section id="workflow-status-aggregate">
+		<h3>Aggregate workflow</h3>
+		<p>A workflow that references another workflow with <code>aggregateWorkflowId</code> is an aggregate workflow. It can be attached to scope and event models and summarizes the statuses of the referenced workflow on the fields, forms and events contained in the object. Statuses attached directly to the scope, statuses of removed events, datasets and forms, and statuses of fields without value are ignored.</p>
+		<p>An aggregate workflow status is never stored nor created automatically: its state is computed when it is read. Each state of an aggregate workflow references a state of the referenced workflow (<code>aggregateStateId</code>) with a matcher. States with the <em>ALL</em> matcher are checked first and are selected if all considered statuses are in the referenced state. Then states with the <em>ONE</em> matcher are selected if at least one considered status is in the referenced state. Otherwise, the <em>DEFAULT</em> state is selected.</p>
+		<p>The actions of the computed state can be executed like any workflow action: their rules are executed, but no state is stored for the aggregate workflow itself.</p>
 	</section>
 	<section id="workflow-status-deletion">
 		<h3>Deletion</h3>
-		A workflow status is deleted whenever an object to which it is attached to is reset or deleted.
+		When an object is reset, its mandatory workflow statuses are reset to their initial state and its non-mandatory workflow statuses are removed. Removing a scope, event or dataset does not erase its workflow history.
 	</section>
 </section>
-<section id="audit-trails">
-	<h2>Audit trails</h2>
-	<p>All the modifications performed on the objects in the system are audit trailed. Audit trails are used to track all object modifications (tested in {% requirement "AUDIT_TRAIL" %}) and can be used to reconstruct the object history (tested in {% requirement "AUDIT_TRAIL_HISTORY" %}).</p>
-	<p>The principle behind audit trailing in Rodano is similar to a version control system. Every time an object is saved the system fetches the same object already present in the database and checks if any of the properties of the object have been changed. If that is the case, the new version of the object is timestamped and saved in the audit trail table. If the object has not been modified, nothing is saved. The whole process is described in the diagram below.</p>
-	<p>Audit timestamps preserve millisecond precision (tested in {% requirement "AUDIT_TRAIL_TIME" %}). Removing or restoring a scope, event or dataset through the API requires a non-blank rationale, which is recorded in its audit trail (tested in {% requirement "AUDIT_TRAIL_REASON" %}). Accessing a scope's audit history requires the <code>VIEW_AUDIT_TRAIL</code> feature as well as read access to that scope (tested in {% requirement "AUDIT_TRAIL_ACCESS" %}).</p>
-	<p>Scope audit history is restricted by the actor's relationship timeframe (tested in {% requirement "AUDIT_TRAIL_TIMEFRAME" %}).</p>
-	<p>The versions API exposes audit history as read-only; attempts to update or delete a scope version through the API are rejected (tested in {% requirement "AUDIT_TRAIL_IMMUTABILITY" %}).</p>
-	<figure>
-		{% mermaid 'AuditTrailDiagram.mmd', 'Audit trail flow' %}
-		<figcaption>Audit trail flow</figcaption>
-	</figure>
-	<p>Note that if two users perform the same modification to one object at the same time, two identical audit trail
-		rows may be added to the database (reflecting the same last state of the entity). That is because the
-		modifications will be made in different SQL transactions.</p>
-	<section id="audit-action">
-		<h3>Audit action</h3>
-		<p>An audit action is a construct that allows grouping of multiple audit trails under a single action triggered by a user or a robot. For example, suppose some user updates a <a href="#field">field</a> in a <a href="#dataset">dataset</a> which in turn triggers a <a href="#rule">rule</a> that updates the value of another field. All the audit trails resulting from the user action (even changes that are executed by the system) will be associated with a single audit action. We can thus see which user interaction triggered specific changes in the database.</p>
-		<p>Note that the audit actions are created and recorded in the database even when no modification is made by the user on the database entities. This is a current limitation that will be addressed in a future version.</p>
-		<h3 id="content-and-creation">Content and creation</h3>
-		<p>An audit action is created whenever a data-modifying API action (identified by HTTP methods <em>PUT</em>, <em>POST</em> and <em>DELETE</em>) is performed by a user or whenever the system starts a pre-programmed action (i.e. a CRON task). An audit action contains the following properties:</p>
-		<ul>
-			<li>Date of the action.</li>
-			<li>PK of the user or the robot performing the action. Empty if it is the system that starts the action.</li>
-			<li>Context for the action, which is the endpoint of the API method activated by the user.</li>
-		</ul>
-	</section>
+<section id="lock">
+	<h2>Lock</h2>
+	<p>A lock placed on an object prevents all further modifications to that object. Attempts to modify a
+		locked object result in an error. Locks apply at two levels: event and scope. Lock on an event prevents all
+		modifications to the event itself, to its datasets and fields (tested in {% requirement "EVENT_LOCK" %}). Locking a scope locks the scope itself, its
+		events and all its descendant scopes and their events. A locked scope or event can be unlocked at any time by an
+		authorized user. When a scope is unlocked, all of its events and descendant scopes are unlocked (tested in {% requirement "SCOPE_LOCK" %}).</p>
+	<p>Note that when a scope is locked, all its descendant scopes are locked, but this doesn’t prevent the descendant
+		scopes from being unlocked individually at any time.</p>
 </section>
 <section id="users">
 	<h2>Users</h2>
-	<p>A user is identified by a unique email and a password. A single user can have multiple <a href="#roles">roles</a>. A user can only read and write data in the system in accordance to the <a href="#role_rights">rights</a> given to their roles (tested in {% requirement "ROLE_RIGHTS" %}). A single role can also have multiple <a href="#role_features">features</a> that enables them to perform certain specific actions as defined in the study configuration (i.e. see deleted resources, etc.).</p>
+	<p>A user is identified by a unique email and a password and can have multiple <a href="#roles">roles</a>. Users can read and write data only according to the rights granted by their roles (tested in {% requirement "ROLE_RIGHTS" %}). Each role’s profile also grants <a href="#feature">features</a> for specific actions, such as viewing removed data.</p>
 	<section id="user-creation">
 		<h3>Creation</h3>
 		A user can be created by other users who have the rights to do so. To create a user the following is necessary:
 		<ul>
 			<li>Name of the user.</li>
 			<li>Unique email.</li>
-			<li>Whether the user is externally manged or not.</li>
+			<li>Language ID.</li>
 			<li>At least one user <a href="#roles">role</a>.</li>
 		</ul>
 		<p>When a user is created, an email with a unique link is sent to the user’s email inviting them to enable the
@@ -648,6 +893,15 @@
 			displayed privacy policies, if any are attached to the role, and select a password for their account. As
 			soon as a valid password is chosen, the user’s account is activated and the user’s roles <a href="#role-status">status</a> change from <em>PENDING</em> to <em>ENABLED</em>. And thus the user
 			account creation is finalized.</p>
+	</section>
+	<section id="externally-managed-users">
+		<h3>Externally managed users</h3>
+		<p>A user can be flagged as <em>externally managed</em> when their credentials are managed by an external identity provider. Such a user is activated on creation, with their first role enabled, and no activation email is sent. They cannot change or recover their password in Rodano: a password recovery request sends an email explaining that the password must be managed externally. Their password never expires. Administrators can convert a user to a local user (<code>PUT /users/{userPk}/convert-to-local</code>) or to an externally managed user (<code>PUT /users/{userPk}/convert-to-external</code>).</p>
+		<p>Externally managed users log in through an SSO proxy deployed in front of the backend, which opens the session with <code>GET /sessions/delegated</code>. The backend implementation of this endpoint is only meant for tests: it returns HTTP 501 in a <em>PROD</em> environment or when <code>rodano.sso.autologin</code> is blank, and otherwise opens a session for the user whose email is set in this property.</p>
+	</section>
+	<section id="user-removal">
+		<h3>Removal and restoration</h3>
+		<p>A user with write rights on another user can remove them (<code>PUT /users/{userPk}/remove</code>). The user is deactivated, flagged as removed and all their sessions are closed. A removed user can be restored (<code>PUT /users/{userPk}/restore</code>) by a user who also has the <code>MANAGE_REMOVED_DATA</code> feature, which reactivates the account. Both operations are <a href="#audit-trails">audit trailed</a>.</p>
 	</section>
 	<section id="identification">
 		<h3>Identification</h3>
@@ -664,17 +918,20 @@
 		<h3>Sessions</h3>
 		<p>A successful login opens a session. A session expires after 15 minutes of inactivity, or 12 hours after the login even if it is still used (tested in {% requirement "SESSION_EXPIRATION" %}). These durations can be configured with the properties <code>rodano.schedule.session-cleaner.session.duration</code> (in minutes) and <code>rodano.session.absolute-duration</code>.</p>
 		<p>Removing a user or resetting their password closes all their sessions. Changing a password closes all the other sessions of the user, and keeps the session used to change the password (tested in {% requirement "SESSION_REVOCATION" %}).</p>
+		<p>An administrator can open a session on behalf of another user with <code>POST /sessions/delegated</code>. The target user must exist, not be removed and have at least one enabled role.</p>
 	</section>
 	<section id="email-verification">
 		<h3>Email verification</h3>
-		<p>Anytime a user changes their email it needs to be verified in order for the user to be able to access the system with the new email. Whenever a user changes his email, the following happens:</p>
+		<p>A user must confirm their password to change their own email. The new address must be verified before it replaces the current address. Until then, the current address remains usable for login:</p>
 		<ol>
 			<li>An email with a verification link is sent to the newly entered email address.</li>
-			<li>The user has 7 days to activate his new email by using the verification link.</li>
+			<li>The user has 7 days to activate their new email by using the verification link.</li>
 			<li>If the user uses the link, the new email becomes the user’s current email.</li>
 			<li>If the user does not use the link in the allotted time, the link expires and the user’s email does not change.</li>
 		</ol>
-		<p>When a user is created, the email is implicitly verified upon the first <a href="#role_activation">role activation</a>. The following diagrams describes all the flows of the email verification.</p>
+		<p>An administrator can change an email directly after confirming their own password, without verification of the new address. The previous address receives a notification.</p>
+		<p>Verification and activation emails can be resent through their user-only endpoints. Verification resends are allowed for the user themselves or another user with the required target-user write rights; activation resends require target-user write rights. A one-minute cooldown is checked per recipient and email type. This is not a global or cross-recipient rate limit.</p>
+		<p>When a user is created, the email is implicitly verified upon <a href="#user-creation">account activation</a>. The following diagrams describe account creation and the verification flow for self-service email changes.</p>
 		<figure>
 			{% mermaid 'UserCreationDiagram.mmd', 'User creation flow' %}
 			<figcaption>When a user is created</figcaption>
@@ -691,38 +948,38 @@
 			<p>Any logged-in user can modify their password anytime (as described in 11.10 (d) of 21 CFR Part 11 and
 				tested in {% requirement "USER_CAN_CHANGE_PASSWORD" %}). A user’s password can be modified in several ways:</p>
 			<ol>
-				<li>When a user activates his first role, the user needs to choose his password.</li>
-				<li>A logged-in user can modify his password anytime using his current password as confirmation.</li>
+				<li>When a user activates their first role, they need to choose their password.</li>
+				<li>A logged-in user can modify their password anytime using their current password as confirmation.</li>
 			</ol>
+		</section>
+		<section id="password-recovery">
+			<h4>Password recovery and reset</h4>
+			<p><code>POST /auth/password/recover</code> accepts an email address and returns the same HTTP 201 response when the address is unknown, without sending an email in that case. For an eligible local account, it generates a password reset code and sends a reset link. Requesting another reset replaces the previous code.</p>
+			<p><code>POST /auth/password/reset</code> accepts <code>resetCode</code> and <code>newPassword</code>. Reset codes have a 15-minute validity window. A successful reset applies the configured password rules and password-reuse checks, clears the reset code and failed-attempt counter, and revokes every existing session. Account recovery through a lockout recovery link is different: it clears the lockout without choosing a new password.</p>
 		</section>
 		<section id="length-and-required-characters">
 			<h4>Length and required characters</h4>
-			<p>Any user password is subject to password requirements (as described in 11.10 (d) of 21 CFR Part 11 and
-				tested in {% requirement "CHECK_PASSWORD_LENGTH" %} and {% requirement "REQUIRED_PASSWORD_CHARACTERS" %}). A user’s password must have a length of at least six
-				characters and must contain at least:</p>
+			<p>Passwords must meet the minimum length configured by <code>passwordLength</code> in the study configuration (default and minimum: four characters). When <code>passwordStrong</code> is enabled, passwords must also contain the characters listed below (as described in 11.10 (d) of 21 CFR Part 11 and tested in {% requirement "CHECK_PASSWORD_LENGTH" %} and {% requirement "REQUIRED_PASSWORD_CHARACTERS" %}):</p>
 			<ol>
 				<li>One uppercase character.</li>
 				<li>One number.</li>
-				<li>One of the following special characters: <strong>! \" # $ % &amp; ’ ( ) * + , - . /: ; &lt; = &gt; ? @ [ ] ^_ ‘</strong></li>
+				<li>One of the following special characters: <code>!&quot;#$%&amp;'()*+,-./:;&lt;=&gt;?@[\]^_`</code></li>
 			</ol>
 		</section>
 		<section id="limited-duration">
 			<h4>Limited duration</h4>
-			<p>If a password time limit is defined in the study configuration, a user’s password can have a limited
+			<p>If a password time limit is defined in the study configuration (<code>passwordValidityDuration</code>, in days), a user’s password can have a limited
 				duration. If a user’s password is expired, they will be asked to enter a new password on their next
 				login attempt (as described in 11.300 (b) of 21 CFR Part 11 and tested in {% requirement "PASSWORD_DURATION" %} and
 				{% requirement "MUST_CHANGE_PASSWORD" %}).</p>
 		</section>
 		<section id="limited-attempts">
 			<h4>Limited attempts</h4>
-			<p>If a limit for consecutive unsuccessful login attempts is defined in the study configuration, user will
-				be locked out of the system upon reaching that limit. The user will then be forced to contact a system
-				administrator in order to get a new password (as described in 11.10 (d) of 21 CFR Part 11 and tested in
-				{% requirement "LIMITED_PASSWORD_ATTEMPTS" %}).</p>
+			<p>After five consecutive incorrect password attempts, further login attempts are blocked. The next attempt initiates account recovery and sends a recovery email. The counter resets after one day from the last incorrect attempt, through account recovery or after a password reset (as described in 11.10 (d) of 21 CFR Part 11 and tested in {% requirement "LIMITED_PASSWORD_ATTEMPTS" %}). A user with write rights on a blocked user can also unblock them (<code>PUT /users/{userPk}/unblock</code>), which resets the counter and invalidates the recovery link.</p>
 		</section>
 		<section id="previous-passwords">
 			<h4>Previous passwords</h4>
-			<p>Every time a user’s password is changed, the hash of the new password is checked against all the hashes
+			<p>When <code>passwordUniqueness</code> is enabled in the study configuration, every time a user’s password is changed, the hash of the new password is checked against all the hashes
 				of the user’s previous passwords in order to verify if the new password has already been used. If a
 				positive match is found, the new password is rejected. If the password has never been used, the new
 				password becomes current and the hash of the previous password is added to the array of used passwords
@@ -742,7 +999,7 @@
 </section>
 <section id="roles">
 	<h2>Roles</h2>
-	<p>All users must have at least one active role. A role is necessarily associated with a scope. A role grants the user all rights defined by the role’s <a href="#profile">profile</a> and its scope. The following diagram shows the lifecycle of a role.</p>
+	<p>A role associates a user with a scope and grants the rights and features defined by its <a href="#profile">profile</a>. A user can have pending, enabled or disabled roles. The following diagram shows the lifecycle of a role.</p>
 	<figure>
 		{% mermaid 'RoleStatusDiagram.mmd', 'Role lifecycle' %}
 		<figcaption>Role lifecycle</figcaption>
@@ -764,13 +1021,14 @@
 			<li>A scope reference, to which the role will be attached.</li>
 			<li>A <a href="#profile">profile</a>, which defines the role’s features.</li>
 		</ol>
+		<p>The user creating the role must have an enabled role on the scope or one of its ancestors whose profile has the right to manage the profile of the new role, and must have write rights on the user receiving the role. A user who creates a role on themselves skips the <em>PENDING</em> status: the role is enabled directly.</p>
 	</section>
 	<section id="enabling-a-role">
 		<h3>Enabling a role</h3>
 		<p>If a user has pending roles associated with them, they can enable the role themselves directly, if no privacy
 			policies are attached to the role’s <a href="#profile">profile</a>. If privacy policies are present, the
-			user first needs to accept them in order to enabled the role. If the user rejects the privacy policies, the
-			role will become <em>DISABLED</em>. Furthermore any authorized user can enbale a pending role on another
+			user first needs to accept them to enable the role. If the user rejects the privacy policies, the
+			role becomes <em>DISABLED</em>. An authorized user can also enable a pending role on another
 			user, as long as no privacy policies are attached to the role’s <a href="#profile">profile</a>.</p>
 	</section>
 	<section id="disabling-a-role">
@@ -784,179 +1042,72 @@
 		Note that any disabled role can be re-enabled by an authorized user.
 	</section>
 </section>
-<section id="field-processing-and-validation">
-	<h2>Field processing and validation</h2>
-	<p>After the user submits new data to eCRF in form of datasets that contain newly modified fields, those fields are
-		filtered, validated and updated in the database.</p>
-	<section id="field-processing">
-		<h3>Field processing</h3>
-		<p>When the system receives the newly submitted fields, it needs to identify which fields need to be processed
-			and which can be reset or discarded. To do this, the following criteria are used:</p>
+<section id="robots">
+	<h2>Robots</h2>
+	<p>A robot is a non-human actor with a unique name and key, and one or more scope/profile roles. Its name and key are supplied on each HTTP Basic request; it does not open a user session. Robot creation creates and enables its initial role without the user invitation and privacy-policy acceptance flow. Robot permissions still depend on enabled roles and endpoint-specific rights checks.</p>
+	<p>Authorized actors can create, update, remove and restore robots through <code>/robots</code>. Robot names and keys are checked for uniqueness. User-only operations, such as changing an email or performing an electronic signature, are not available to robots even if a robot has an administrator profile.</p>
+	<p>A robot can write a message in the backend logs with <code>POST /logger</code>, providing the message and its level. The message is logged with a logger dedicated to the robot, named after the property <code>rodano.robot.logger.id</code> followed by the robot name. This endpoint is rejected for users.</p>
+</section>
+<section id="epro">
+	<h2>ePRO access</h2>
+	<p>ePRO uses a robot to represent a subject’s access rather than a user email/password account. The study must have ePRO enabled and an ePRO profile configured. The invitation API requires write access to the selected scope model on the target scope.</p>
+	<ul>
+		<li><code>PUT /epro/{scopePk}/invite</code> creates a robot named after the scope’s ID and assigns the configured ePRO profile on that scope. It returns invitation data containing the scope, server URL and key; the endpoint does not itself send an invitation email.</li>
+		<li>Inviting an already active robot reuses its key. Inviting a previously removed robot restores it and generates a new key.</li>
+		<li><code>PUT /epro/{scopePk}/revoke</code> removes the corresponding robot. Subject requests remain subject to the robot’s scope/profile rights.</li>
+		<li>The deprecated public <code>POST /epro/robot</code> endpoint resolves a key to robot and scope information for clients that need the robot name for Basic authentication.</li>
+	</ul>
+	<p>Current invitation keys contain eight hexadecimal characters and are reusable credentials, not expiring one-time activation links. The current controller does not rate-limit key lookup. Stronger credentials, rotation and rate limiting remain security work, not guarantees of this invitation mechanism.</p>
+</section>
+<section id="audit-trails">
+	<h2>Audit trails</h2>
+	<p>Audited entities include scopes, events, datasets, fields, forms, workflow statuses, users, robots and roles. Their audit versions retain recorded values and action context, including the actor and timestamp. Audit trails track modifications to these entities (tested in {% requirement "AUDIT_TRAIL" %}) and can reconstruct their history (tested in {% requirement "AUDIT_TRAIL_HISTORY" %}). This is distinct from application logs and transient records such as user sessions.</p>
+	<p>The principle behind audit trailing in Rodano is similar to a version control system. Every time an existing object is saved, the system compares it with the record loaded from the database during the current <a href="#transactions-and-unit-of-work">unit of work</a>. If the object has not been modified, nothing is saved. Otherwise, the object is saved and, if it is audit trailable, the new version of the object is timestamped and saved in the audit trail table. A new object is always saved and audit trailed. The whole process is described in the diagram below.</p>
+	<p>Audit timestamps preserve millisecond precision (tested in {% requirement "AUDIT_TRAIL_TIME" %}). Removing or restoring a scope, event or dataset through the API requires a non-blank rationale, which is recorded in its audit trail (tested in {% requirement "AUDIT_TRAIL_REASON" %}). Accessing a scope's audit history requires the <code>VIEW_AUDIT_TRAIL</code> feature as well as read access to that scope (tested in {% requirement "AUDIT_TRAIL_ACCESS" %}).</p>
+	<p>Scope audit history is restricted by the actor's relationship timeframe (tested in {% requirement "AUDIT_TRAIL_TIMEFRAME" %}).</p>
+	<p>The versions API exposes audit history as read-only; attempts to update or delete a scope version through the API are rejected (tested in {% requirement "AUDIT_TRAIL_IMMUTABILITY" %}).</p>
+	<figure>
+		{% mermaid 'AuditTrailDiagram.mmd', 'Audit trail flow' %}
+		<figcaption>Audit trail flow</figcaption>
+	</figure>
+	<p>Note that if two users perform the same modification to one object at the same time, two identical audit trail
+		rows may be added to the database (reflecting the same last state of the entity). That is because the
+		modifications will be made in different SQL transactions.</p>
+	<section id="audit-action">
+		<h3>Audit action</h3>
+		<p>An audit action is a construct that allows grouping of multiple audit trails under a single action triggered by a user or a robot. For example, suppose some user updates a <a href="#field">field</a> in a <a href="#dataset">dataset</a> which in turn triggers a <a href="#rule">rule</a> that updates the value of another field. All the audit trails resulting from the user action (even changes that are executed by the system) will be associated with a single audit action. We can thus see which user interaction triggered specific changes in the database.</p>
+		<h4 id="content-and-creation">Content and creation</h4>
+		<p>Only data-modifying API requests (identified by HTTP methods <em>PUT</em>, <em>POST</em> and <em>DELETE</em>) are audited. For these requests, an audit action is created lazily, the first time the request requires a database context within its transaction, and the same audit action is reused for the rest of the transaction. Background tasks, database initialization and migrations create their own audit action. An audit action contains the following properties:</p>
 		<ul>
-			<li>Is the field <strong>visible</strong> on the page? Some fields are displayed only if some other field holds a particular value or certain conditions are met. If the field is not visible, it is reset.</li>
-			<li>Is the field is <strong>dynamic</strong>? If the field is dynamic then its value will be set by the system and not by the user, however, its value might need to be processed for validation, or to trigger a rule.</li>
-			<li>Is the field <strong>read-only</strong>? Some fields are not editable by users and might be computed by other fields. However, such fields need to be processed, so the validation can occur and rules can be triggered.</li>
-			<li>Does the field have an <strong>edit check</strong>? If an edit check is attached to a field, the system must validate the field if some conditions are met.</li>
+			<li>Date of the action.</li>
+			<li>PK of the user or the robot performing the action. Empty if it is the system that starts the action, including for unauthenticated requests such as a login.</li>
+			<li>Context for the action. For an API request, it is the HTTP method followed by the request URL (e.g. <code>PUT : https://example.org/api/scopes/1</code>).</li>
 		</ul>
-		<p>The field filtering flow is described in the following diagram.</p>
-		<figure>
-			<img src="/images/technical-specifications/field_filtering.png" alt="Field filtering flowchart"/>
-			<figcaption>Field filtering flowchart</figcaption>
-		</figure>
-	</section>
-	<section id="field-validation">
-		<h3>Validation</h3>
-		<p>After the fields are submitted and filtered, the field validation phase starts. The field validation applies
-			to all fields whose models have validators attached to them. The field validation can be broken down into
-			three phases:</p>
-		<ol>
-			<li><strong>Phase I</strong>: Blocking validators are applied.</li>
-			<li><strong>Phase II</strong>: Required field validators are applied.</li>
-			<li><strong>Phase III</strong>: All other validators are applied.</li>
-		</ol>
-		<p>The whole field validation procedure is described in detail in the following diagram.</p>
-		<figure>
-			<img src="/images/technical-specifications/field_validation.jpg" alt="Field validation flowchart"/>
-			<figcaption>Field validation flowchart</figcaption>
-		</figure>
-		<section id="blocking-validators">
-			<h4>Blocking validators</h4>
-			<p>Some fields have blocking validators attached to them. <strong>If at least one</strong> the blocking validator’s criteria are not met, the system aborts the <strong>whole</strong> field update process and sends the failed blocking validators’ descriptions to the user (tested in {% requirement "BLOCKING_VALIDATOR" %}). The following diagram describes the process.</p>
-			<figure>
-				<img src="/images/technical-specifications/blocking_validators.png" alt="Blocking validator flow"/>
-				<figcaption>Blocking validator flow</figcaption>
-			</figure>
-		</section>
-		<section id="required-field-validation">
-			<h4><em>Required field</em> validation</h4>
-			<p>Some field models can be marked as “required“ in the study configuration. The fields that are associated with those models are validated in the required field phase of the field validation. For each field that has a required validator, the following occurs:</p>
-			<ol>
-				<li>
-					If the field is <strong>valid</strong> (i.e. not empty), the validation proceeds on to the next
-					field and:
-					<ol>
-						<li>If the field has workflow attached to it, then the workflow is set to an <strong>invalid</strong> state.</li>
-					</ol>
-				</li>
-				<li>
-					If the is <strong>not valid</strong> (i.e. empty), the validation proceeds on to the next field and:
-					<ol>
-						<li>If the field has no workflow attached to it, then <strong>initialize the workflow</strong> specified in the configuration and set it to the <strong>invalid</strong> state.</li>
-						<li>If the field already has a workflow attached to it, then leave the workflow <strong>as-is</strong>.</li>
-					</ol>
-				</li>
-			</ol>
-			<p>This validation phase is described in the following diagram.</p>
-			<figure>
-				<img src="/images/technical-specifications/required_validators.png" alt="Required validator flow"/>
-				<figcaption>Required validator flow</figcaption>
-			</figure>
-		</section>
-		<section id="field-model-validation">
-			<h4>Field validation</h4>
-			<p>Any field model can have one or more validators attached to it in the study configuration. The fields associated with those models are validated in this phase of the field validation.</p>
-			<p>For each validator attached to the field:</p>
-			<ol>
-				<li>
-					If the value of the field is <strong>valid</strong>:
-					<ol>
-						<li>If it is in a valid state, then leave the workflow as-is.</li>
-						<li>If it is in an invalid state, then set the workflow to the valid state.</li>
-					</ol>
-				</li>
-				<li>
-					If the value of the field is not <strong>valid</strong>:
-					<ol>
-						<li>If the field value or its dependencies have changed, set the workflow to valid state and initialize a new required workflow in an invalid state.</li>
-						<li>Otherwise, if the required workflow that is already present should be set to an invalid state.</li>
-					</ol>
-				</li>
-			</ol>
-			<p>The whole process is described in the following diagram.</p>
-			<figure>
-				<img src="/images/technical-specifications/custom_validators.png" alt="Field model validator flow"/>
-				<figcaption>Field model validator flow</figcaption>
-			</figure>
-		</section>
-	</section>
-	<section id="updating-values">
-		<h3>Updating values</h3>
-		<p>The value update process works as follows:</p>
-		<ol>
-			<li>The submitted field value must match the type and the format of its field model (for example, a date must exist and be within the range allowed by the field model). Otherwise, the value is rejected and the field is not modified (tested in {% requirement "FIELD_VALIDATION" %}).</li>
-			<li>
-				The submitted field value is compared to the same field value present in the database
-				<ol>
-					<li>If the value is the same, the field value is not updated.</li>
-					<li>If the value is different, then the field value is updated to the newly submitted value.</li>
-				</ol>
-			</li>
-			<li>All updated fields are saved and audit trailed in a single transaction in the database.</li>
-		</ol>
-		<section id="file-upload">
-			<h4>Updating file fields</h4>
-			<p>Fields of type <em>FILE</em> are a special case during the value update process. The actual file content is uploaded in a separate transaction before the field is uploaded. When the field is uploaded and after it is processed and linked with the file, the resulting value of the field is a concatenation of the file name and the checksum of the file content. The whole procedure is:</p>
-			<ol>
-				<li>The file is uploaded by a user. A SHA-1 checksum is generated from its contents and a new field name is generated by concatenating the file name and the checksum.</li>
-				<li>The new field name is sent to the user.</li>
-				<li>The file field is uploaded with the newly updated value of the field.</li>
-				<li>The uploaded field value is compared to the field value present in the database. If the value is the same, the field value is not updated and the uploaded file is discarded. If the value is different, proceed.</li>
-				<li>The value of the field is updated, the new file is saved and the old file associated with field is audit trailed.</li>
-			</ol>
-			<p>Because the field value contains both file name and file checksum, the system can detect the file name
-				change and file content change in the field value comparison. This way if a user uploads a different
-				file with the same name several times, the system will detect this fact.</p>
-			<p>Note that if the field value has been updated, but no file has been uploaded, the field update operation
-				will throw an error. Also, the files that have been uploaded, but never associated with a field will be
-				deleted from the database after a certain time.</p>
-		</section>
-	</section>
-</section>
-<section id="lock">
-	<h2>Lock</h2>
-	<p>A lock placed on an object prevents all further modifications to that object. All attempt at modification of a
-		locked object results in error. Lock is employed on two levels: event and scope. Lock on an event prevents all
-		modifications to the event itself, to its datasets and fields (tested in {% requirement "EVENT_LOCK" %}). Locking a scope locks the scope itself, its
-		events and all its descendant scopes and their events. A locked scope or event can be unlocked at any time by an
-		authorized user. When a scope is unlocked, all of its events and descendant scopes are unlocked (tested in {% requirement "SCOPE_LOCK" %}).</p>
-	<p>Note that when a scope is locked, all its descendant scopes are locked, but this doesn’t prevent the descendant
-		scopes from being unlocked individually at any time.</p>
-</section>
-<section id="emails">
-	<h2>Emails</h2>
-	<p>The system can send notifications in form of emails. Notifications can be sent automatically by the system to
-		notify users of important events (such as a new role invitation) or through the rules defined in the study
-		configuration.</p>
-	<section id="dispatch-queue">
-		<h3>Dispatch queue</h3>
-		<p>The system implements a dispatch queue for emails. When an email is created, it is added to the dispatch
-			queue. The dispatch queue sends batches of emails periodically (batch size and the dispatch period is
-			adjustable in the configuration) and sends the emails in FIFO order. If an email is cancelled before it
-			could be sent, it is removed from the dispatch queue.</p>
-	</section>
-	<section id="lifecycle">
-		<h3>Lifecycle</h3>
-		<p>These are the possible states of an email:</p>
-		<ol>
-			<li><strong>Pending</strong>: The email has been created and added to the email queue.</li>
-			<li><strong>Sent</strong>: The email has been sent.</li>
-			<li><strong>Simulated</strong>: This status is used for email testing and does not actually send out the email.</li>
-			<li><strong>Cancelled</strong>: email dispatch has been manually cancelled.</li>
-			<li><strong>Failed</strong>: email dispatch has failed.</li>
-		</ol>
-		<p>When an email is created, it is added to the email dispatch queue. The following diagram shows the lifecycle of an email.</p>
-		<figure>
-			{% mermaid 'EmailStatusDiagram.mmd', 'Email lifecycle' %}
-			<figcaption>Email lifecycle</figcaption>
-		</figure>
+		<p>Note that an audit action can be recorded even if no entity is modified, for example when the submitted values are identical to the stored values. In this case, the audit action is not linked to any audit trail.</p>
 	</section>
 </section>
 <section id="reports">
 	<h2>Reports</h2>
+	<section id="clinical-data-extracts">
+		<h3>Clinical data extracts</h3>
+		<p><code>GET /extracts</code> exports selected dataset models. One model produces a CSV file; several produce a ZIP containing individual CSV files. Each requested model must be exportable and readable by the actor. With <code>scopePk</code>, export rights are checked on that scope; without it, the export starts from the actor’s root scopes granting the <code>EXPORT</code> feature.</p>
+		<p>Each row represents one dataset. Columns identify the containing scope, its default parent where applicable, the event for event datasets, and the dataset, followed by exportable field columns. Column labels follow the field-model export configuration. The optional <code>withModificationDates</code> parameter adds per-field modification timestamps in UTC.</p>
+		<p>Extracts contain current stored field values, not the full audit history or necessarily the on-the-fly interpreted values. Removed datasets, scopes and events are excluded; event datasets also require an actual event date. Scope selection includes the requested roots and their currently related descendants. Results are ordered by scope code, event date and dataset key and streamed rather than loaded entirely into memory.</p>
+		<p><code>GET /extracts/specifications</code> exports the selected dataset structures as CSV or ZIP using the same single/multiple-model distinction. It requires the <code>EXPORT</code> feature and read access to exportable models. See the <a href="#audit-trail-export">workflow audit trail export</a> and <a href="#crf-archive">CRF archive</a> for the separate historical-record outputs.</p>
+		<p><code>GET /documentation/data-structure</code> exports the structure of all exportable dataset models as a single CSV file, with one row per exportable field: dataset model ID and label, pages, field model ID, label, description, type, maximum length, format and possible values. It requires the <code>DOCUMENTATION</code> feature on the root scope. Its filename contains the study version number and date, so that the file can be matched with the configuration it describes.</p>
+	</section>
+	<section id="scope-reports">
+		<h3>Transfer and event reports</h3>
+		<p>These CSV reports are generated for a scope model, on the scope given in <code>scopePk</code> or on all the root scopes of the actor. They require the <code>EXPORT</code> feature on the scope.</p>
+		<ul>
+			<li><strong>Transfers</strong> (<code>GET /reports/transfers</code>): lists the scopes that have been <a href="#user-rights-on-scopes">transferred</a>, that is the enabled scopes with more than one relation to a scope of the default parent model. Each relation is a row with the scope, the parent, and the relation start and stop dates.</li>
+			<li><strong>Events</strong> (<code>GET /reports/events</code>): lists the events that have an expected date, with the default parent of the scope, the scope, the event, its expected date, date and end date, and whether it is removed. Events whose dataset models all contain scope documentation are skipped.</li>
+		</ul>
+	</section>
 	<section id="workflow-summaries">
 		<h3>Workflow summaries</h3>
 		<p>A workflow summary is a tabular report that aggregates the data of one workflow by scope and state. It shows the number (absolute and percentage of the total) of workflows that are in each state of the workflow, for all scopes of the study.</p>
-		<h3 id="export">Export</h3>
+		<h4 id="export">Export</h4>
 		<p>It is possible to export the workflows statuses that have been used to build the report. The export is a CSV file that lists all workflow statuses. It contains the following columns:</p>
 		<table>
 			<thead>
@@ -968,7 +1119,7 @@
 			</thead>
 			<tbody>
 				<tr>
-					<td>Ancestor scope model ID</td>
+					<td>Ancestor scope ID</td>
 					<td>scope.pk</td>
 					<td>Scope unique identifier (repeatable for each ancestor)</td>
 				</tr>
@@ -995,7 +1146,7 @@
 				<tr>
 					<td>Form ID</td>
 					<td>form.pk</td>
-					<td>Field unique identifier (only if the workflow is linked to a field)</td>
+					<td>Form unique identifier (only if the workflow is linked to a form)</td>
 				</tr>
 				<tr>
 					<td>Form</td>
@@ -1025,7 +1176,7 @@
 				<tr>
 					<td>Field value</td>
 					<td>field.value</td>
-					<td>Value of the field at the time the workflow status changed (only if the workflow is linked to a field)</td>
+					<td>Current field value, including in the audit trail export; not the value at the time of the workflow change (only if the workflow is linked to a field)</td>
 				</tr>
 				<tr>
 					<td>Workflow ID</td>
@@ -1064,8 +1215,8 @@
 				</tr>
 				<tr>
 					<td>Removed</td>
-					<td>workflow_status.deleted || entity.deleted</td>
-					<td>Specify if the workflow or the linked entity or one of the parent entity containing the workflow is deleted</td>
+					<td>workflow_status.removed || entity.removed</td>
+					<td>Whether the workflow status, its linked entity or an ancestor entity is removed</td>
 				</tr>
 			</tbody>
 		</table>
@@ -1073,7 +1224,7 @@
 			the scope model tree consists of Study, Country, Center and Patient, the columns will be: Study ID, Study,
 			Country ID, Country, Center ID, Center, Patient ID, Patient.</p>
 		<p>Deleted workflow statuses and workflow statuses attached to deleted entities are included only for users
-			having the feature <strong>MANAGE_DELETED_DATA</strong>.</p>
+			having the feature <strong>MANAGE_REMOVED_DATA</strong>.</p>
 	</section>
 	<section id="audit-trail-export">
 		<h3>Audit trail export</h3>
@@ -1123,6 +1274,38 @@
 <section id="crf-archive">
 	<h2>CRF archive</h2>
 	<p>When generated with audit trails, the CRF archive PDF includes field values and the field and workflow audit history (tested in {% requirement "CRF_ARCHIVE" %}).</p>
+	<p><code>GET /documentation/crf-archive/{scopePk}</code> streams a single-scope PDF, with the <code>auditTrails</code> parameter controlling inclusion of history. It requires the <code>DOCUMENTATION</code> feature and read rights on the scope model through roles applicable to the scope.</p>
+	<p>For multiple scopes, <code>POST /documentation/crf-archive/request</code> checks rights on the requested scopes, starts background generation and returns HTTP 202 with a generation ID. A second request while that actor already has a generation in progress is rejected with HTTP 429. The actor can query <code>/documentation/crf-archive/status</code> and download the latest ZIP from <code>/documentation/crf-archive/download</code>; these two endpoints require the documentation feature at the root scope.</p>
+	<p>Blank and annotated blank CRFs are separate PDF outputs from <code>/documentation/crf-blank/{scopeModelId}</code>. They describe configured forms rather than a subject’s completed record. Archives are generated using the currently loaded study configuration, including its signature statements; they are not independent snapshots of past configurations.</p>
+</section>
+<section id="emails">
+	<h2>Emails</h2>
+	<p>The system can send email notifications. Notifications can be sent automatically by the system to
+		notify users of important events (such as a new role invitation) or through the rules defined in the study
+		configuration.</p>
+	<section id="dispatch-queue">
+		<h3>Dispatch queue</h3>
+		<p>The system implements a dispatch queue for emails. When an email is created, it is added to the dispatch
+			queue. The dispatch queue sends batches of pending emails periodically. The batch size and the dispatch period are set with the properties <code>rodano.schedule.mail-sender.max-batch-size</code> (default: 100) and <code>rodano.schedule.mail-sender.cron</code> (default: every minute). Pending emails are sent in their creation order.</p>
+		<p>Users with the <code>MANAGE_MAILS</code> feature can cancel a pending email, which changes its status to <em>Cancelled</em>; emails in other statuses cannot be cancelled. They can also mark any email to be sent again, which sets its status back to <em>Pending</em>.</p>
+	</section>
+	<section id="lifecycle">
+		<h3>Lifecycle</h3>
+		<p>These are the possible states of an email:</p>
+		<ol>
+			<li><strong>Pending</strong>: The email has been created and added to the email queue.</li>
+			<li><strong>Sent</strong>: The email has been sent.</li>
+			<li><strong>Simulated</strong>: This status is used for email testing and does not actually send out the email.</li>
+			<li><strong>Cancelled</strong>: email dispatch has been cancelled by a user, or the email has been discarded because it has no recipient.</li>
+			<li><strong>Failed</strong>: email dispatch has failed.</li>
+		</ol>
+		<p>The scheduled sender sends pending emails through SMTP only in the <code>PROD</code> environment. In other environments it simulates delivery and records the simulated status instead. A simulated email is not evidence that an SMTP delivery occurred.</p>
+		<p>When an email is created, it is added to the email dispatch queue. The following diagram shows the lifecycle of an email.</p>
+		<figure>
+			{% mermaid 'EmailStatusDiagram.mmd', 'Email lifecycle' %}
+			<figcaption>Email lifecycle</figcaption>
+		</figure>
+	</section>
 </section>
 <section id="resource">
 	<h2>Resource</h2>
@@ -1135,7 +1318,7 @@
 		</section>
 		<section id="public-resource">
 			<h4>Public resource</h4>
-			<p>A resource that is marked as public can be accessed by anyone possessing the link to the resource, even by users who are not logged-in to the platform. The attachments of the public resources can also be downloaded by absolutely anyone possessing the link to the resource attachment. A resource can be marked as public during its creation or it can be made public during its lifetime. Note that the resource that is marked as public is automatically attached to the <a href="#root-scope"><em>root scope</em></a> of the study.</p>
+			<p>A resource that is marked as public can be accessed by anyone possessing the link to the resource, even by users who are not logged-in to the platform. The attachments of the public resources can also be downloaded by absolutely anyone possessing the link to the resource attachment. A resource can be marked as public during its creation or it can be made public during its lifetime. A public resource must be attached to the <a href="#root-scope">root scope</a> of the study; the backend rejects any other scope.</p>
 		</section>
 		<section id="resource-category">
 			<h4>Resource category</h4>
@@ -1168,7 +1351,7 @@
 			<ul>
 				<li>Uploaded file’s filename is stored in the database.</li>
 				<li>File itself is written to the filesystem with the resource’s UUID as its filename.</li>
-				<li>If the resource’s category is not <em>news</em>, a resource publication email notification is sent to subscribed users.</li>
+				<li>If the resource’s category is not <code>NEWS</code> and the file is uploaded by a user, a resource publication email notification is sent to the users having the <code>NOTIFY_RESOURCE_PUBLISHED</code> feature on the resource’s scope or one of its ancestors.</li>
 			</ul>
 			<p>Since the resource’s UUID is used as the filename when it is stored in the filesystem, a resource can have only one attachment file.</p>
 		</section>
@@ -1177,6 +1360,11 @@
 			<p>A file associated with a resource can be downloaded by any user who has the <em>read</em> right on the resource’s scope, unless the resource is public, in which case absolutely anyone can download the said file.</p>
 		</section>
 	</section>
+</section>
+<section id="cms-layout">
+	<h2>CMS layout</h2>
+	<p>The content of a page reached through a configured <a href="#menu">menu</a> can be described by a CMS layout attached to this menu. A layout contains sections, and a section contains <a href="#widget">widgets</a> or actions. Each widget has a type, a width and the parameters required by its type (for example the chart to display).</p>
+	<p>Sections and widgets can define a required feature and a required right (<em>READ</em> or <em>WRITE</em> on a scope model, event model, form model, dataset model or profile). The backend only returns the sections and widgets that the current user is allowed to see according to their enabled roles. A CMS action is a link displayed in a section: it targets a frontend page, with optional context, parameters and section.</p>
 </section>
 <section id="widget">
 	<h2>Widget</h2>
@@ -1188,7 +1376,24 @@
 			<li><strong>General information</strong> - displays general information relevant to the study. This widget uses custom study code in order to extract the relevant data.</li>
 			<li><strong>Resources</strong> - displays the resources available to the user. Uses the configured resource category to filter the displayed resources.</li>
 			<li><strong>Chart</strong> - displays the pre-configured chart based on the study data.</li>
-			<li><strong>Workflow</strong> - displays the workflow-related information.</li>
+			<li><strong>Workflow</strong> - displays the workflow statuses of the configured workflow.</li>
+			<li><strong>Workflows summary</strong> - displays the configured <a href="#workflow-summaries">workflow summary</a>.</li>
+			<li><strong>Lock summary</strong> - displays, for the scopes of the configured scope model, whether they are locked and how many of their events are locked or unlocked. The scope and event lock summaries can be exported in CSV.</li>
+			<li><strong>Scope overdue</strong> - displays a paginated list of overdue scopes with their number of days overdue, exportable in CSV. The data is computed by an overdue provider identified by the widget ID; providers are <a href="#backend-plugins">backend plugins</a>, no provider is included in the product.</li>
 		</ul>
 	</section>
+</section>
+<section id="chart">
+	<h2>Chart</h2>
+	<p>A chart is configured in the study and displayed by a chart <a href="#widget">widget</a> (<code>GET /widget/chart/{chartId}</code>). The available chart types are:</p>
+	<ul>
+		<li><strong>ENROLLMENT</strong> and <strong>ENROLLMENT_BY_SCOPE</strong>: number of enrolled leaf scopes over time, or by scope of a given scope model. The expected enrollment can be displayed, and a workflow and states can be used to define which scopes are enrolled.</li>
+		<li><strong>STATISTICS</strong>: distribution of the values of a field model, grouped in the configured ranges, optionally with statistics.</li>
+		<li><strong>WORKFLOW_STATUS</strong>: number of workflow statuses of a workflow per state, optionally restricted to included states or excluding some states.</li>
+	</ul>
+	<p>By default, a chart only uses the data of the scopes the user can access. When <code>overrideUserRights</code> is enabled, the chart uses the data of the whole study regardless of the user's rights; this must only be used for data that every user who can see the chart is allowed to see in aggregated form.</p>
+</section>
+<section id="timeline-graph">
+	<h2>Timeline graph</h2>
+	<p>A timeline graph is configured for a scope model and displays the data of one scope over time (<code>GET /scopes/{scopePk}/timelines</code>). The study period of the graph can be bounded by the dates of a start event model and a stop event model. A graph is made of sections, each displaying field values or events as a line, dots, periods, actions, dates or bars. The user must have the <em>READ</em> right on the scope's model.</p>
 </section>
