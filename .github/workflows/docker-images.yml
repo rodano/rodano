@@ -14,6 +14,7 @@ env:
 
 jobs:
   publish-backend-image:
+    name: Publish backend and plugins compiler images
     runs-on: ubuntu-latest
     steps:
       - name: Check out the project
@@ -59,6 +60,7 @@ jobs:
           labels: ${{steps.plugins-compiler-meta.outputs.labels}}
 
   publish-manager-image:
+    name: Publish manager image
     runs-on: ubuntu-latest
     steps:
       - name: Check out the project
@@ -89,6 +91,7 @@ jobs:
           labels: ${{steps.manager-meta.outputs.labels}}
 
   publish-frontend-image:
+    name: Publish frontend image
     runs-on: ubuntu-latest
     steps:
       - name: Check out the project
@@ -119,6 +122,7 @@ jobs:
           labels: ${{steps.frontend-meta.outputs.labels}}
 
   publish-dm-reporter-image:
+    name: Publish dm-reporter image
     runs-on: ubuntu-latest
     steps:
       - name: Check out the project
