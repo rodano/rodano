@@ -257,7 +257,7 @@ export const Router = {
 		document.getElementById('help').style.display = 'block';
 		//push state if necessary
 		if(location.hash !== '' && location.hash !== '#') {
-			history.pushState({}, 'KVConfig', '#');
+			history.pushState({}, 'Configurator', '#');
 		}
 	},
 	SelectNode: function(wished_node, tab) {
@@ -367,7 +367,7 @@ export const Router = {
 		const hash = Hash.Encode(state);
 		//push state if necessary
 		if(location.hash !== hash) {
-			history.pushState(state, `KVConfig ${wished_node.id}`, hash);
+			history.pushState(state, `Configurator ${wished_node.id}`, hash);
 		}
 	},
 	SelectTrigger: function(trigger_id) {
@@ -397,7 +397,7 @@ export const Router = {
 		const hash = Hash.Encode(state);
 		//push state if necessary
 		if(location.hash !== hash) {
-			history.pushState(state, `KVConfig ${trigger_id}`, hash);
+			history.pushState(state, `Configurator ${trigger_id}`, hash);
 		}
 	},
 	SelectEntity: async function(node, entity) {
@@ -438,7 +438,7 @@ export const Router = {
 		const hash = Hash.Encode(state);
 		//push state if necessary
 		if(location.hash !== hash) {
-			history.pushState(state, 'KVConfig', hash);
+			history.pushState(state, 'Configurator', hash);
 		}
 	},
 	SelectMatrix: function(entity) {
@@ -466,7 +466,7 @@ export const Router = {
 		const hash = Hash.Encode(state);
 		//push state if necessary
 		if(location.hash !== hash) {
-			history.pushState(state, `KVConfig - ${entity.label} matrix`, hash);
+			history.pushState(state, `Configurator - ${entity.label} matrix`, hash);
 		}
 	},
 	SelectReport: function(report, parameters) {
@@ -483,7 +483,7 @@ export const Router = {
 		const hash = Hash.Encode(state);
 		//push state if necessary
 		if(location.hash !== hash) {
-			history.pushState(state, 'KVConfig', hash);
+			history.pushState(state, 'Configurator', hash);
 		}
 	},
 	SelectTool: function(tool) {

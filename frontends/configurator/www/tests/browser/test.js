@@ -169,7 +169,7 @@ export const Test = {
 				const date = new Date().toISOString();
 
 				//generate enhanced report
-				const report_enhanced = reporter('KVConfig', suites);
+				const report_enhanced = reporter('Configurator', suites);
 				const content_enhanced = new XMLSerializer().serializeToString(report_enhanced);
 				const blob_enhanced = new Blob([content_enhanced], {type: 'text/xml'});
 				const blob_url_enhanced = window.URL.createObjectURL(blob_enhanced);
@@ -181,7 +181,7 @@ export const Test = {
 				report_enhanced_download.style.display = 'inline';
 
 				//generate normal report
-				const report = reporter('KVConfig', suites);
+				const report = reporter('Configurator', suites);
 				const content = new XMLSerializer().serializeToString(report);
 				const blob = new Blob([content], {type: 'text/xml'});
 				const blob_url = window.URL.createObjectURL(blob);

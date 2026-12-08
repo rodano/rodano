@@ -1,6 +1,6 @@
 {
-	"name": "KvConfig",
-	"short_name": "KVC",
+	"name": "Configurator",
+	"short_name": "Configurator",
 	"theme_color": "#df8d00",
 	"background_color": "#090909",
 	"start_url": "index.html",

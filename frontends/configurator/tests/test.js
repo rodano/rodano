@@ -95,7 +95,7 @@ else {
 
 //execute suites
 suites.reduce(run_and_reduce_suite, Promise.resolve()).then(function() {
-	const report = reporter('KVConfig tests', suites);
+	const report = reporter('Configurator tests', suites);
 	fs.writeFileSync(RESULT_FILENAME, report.end({prettyPrint: true}));
 	//set error return code if test has failures
 	if(suites.some(s => s.getFailsNumber() > 0)) {
