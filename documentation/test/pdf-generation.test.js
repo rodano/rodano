@@ -18,10 +18,10 @@ test('PDF generation', async t => {
 		symlink(path.join(source, 'node_modules'), path.join(documentation, 'node_modules'), 'junction'),
 		copyFile(path.join(source, '.eleventy.js'), path.join(documentation, '.eleventy.js')),
 		copyFile(path.join(source, 'package.json'), path.join(documentation, 'package.json')),
-		copyFile(path.join(source, 'DomainClassDiagram.mmd'), path.join(documentation, 'DomainClassDiagram.mmd')),
-		copyFile(path.join(source, 'ConfigurationClassDiagram.mmd'), path.join(documentation, 'ConfigurationClassDiagram.mmd')),
+		...(await readdir(source)).filter(file => file.endsWith('.mmd')).map(file => copyFile(path.join(source, file), path.join(documentation, file))),
 		copyFile(path.join(source, '..', 'backend', 'pom.xml'), path.join(backend, 'pom.xml'))
 	]);
+
 
 	function generate() {
 		return spawnSync(process.execPath, [path.join(source, 'scripts', 'generate-pdf.js')], {
@@ -36,7 +36,7 @@ test('PDF generation', async t => {
 		assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
 		const output = path.join(documentation, '_pdf');
 		const files = await readdir(output);
-		await Promise.all(['domain-class-diagram', 'configuration-class-diagram', 'validation-report', 'vision'].map(async page => {
+		await Promise.all(['domain-class-diagram', 'configuration-class-diagram', 'technical-specifications', 'validation-report', 'vision'].map(async page => {
 			const file = files.find(name => name.startsWith(`${page}-v`) && name.endsWith('.pdf'));
 			assert.ok(file, `Missing PDF for ${page}`);
 			const content = await readFile(path.join(output, file));

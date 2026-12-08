@@ -612,7 +612,7 @@
 	<p>Scope audit history is restricted by the actor's relationship timeframe (tested in {% requirement "AUDIT_TRAIL_TIMEFRAME" %}).</p>
 	<p>The versions API exposes audit history as read-only; attempts to update or delete a scope version through the API are rejected (tested in {% requirement "AUDIT_TRAIL_IMMUTABILITY" %}).</p>
 	<figure>
-		<img src="/images/technical-specifications/AuditTrailDiagram.png" alt="Audit trail flow"/></p>
+		{% mermaid 'AuditTrailDiagram.mmd', 'Audit trail flow' %}
 		<figcaption>Audit trail flow</figcaption>
 	</figure>
 	<p>Note that if two users perform the same modification to one object at the same time, two identical audit trail
@@ -676,11 +676,11 @@
 		</ol>
 		<p>When a user is created, the email is implicitly verified upon the first <a href="#role_activation">role activation</a>. The following diagrams describes all the flows of the email verification.</p>
 		<figure>
-			<img src="/images/technical-specifications/UserCreationDiagram.png" alt="User creation flow"/>
+			{% mermaid 'UserCreationDiagram.mmd', 'User creation flow' %}
 			<figcaption>When a user is created</figcaption>
 		</figure>
 		<figure>
-			<img src="/images/technical-specifications/EmailVerificationDiagram.png" alt="Email verification flow"/>
+			{% mermaid 'EmailVerificationDiagram.mmd', 'Email verification flow' %}
 			<figcaption>When a user e-mail is changed</figcaption>
 		</figure>
 	</section>
@@ -744,7 +744,7 @@
 	<h2>Roles</h2>
 	<p>All users must have at least one active role. A role is necessarily associated with a scope. A role grants the user all rights defined by the role’s <a href="#profile">profile</a> and its scope. The following diagram shows the lifecycle of a role.</p>
 	<figure>
-		<img src="/images/technical-specifications/RoleStatusDiagram.png" alt="Role lifecycle"/>
+		{% mermaid 'RoleStatusDiagram.mmd', 'Role lifecycle' %}
 		<figcaption>Role lifecycle</figcaption>
 	</figure>
 	<section id="role-status">
@@ -946,7 +946,7 @@
 		</ol>
 		<p>When an email is created, it is added to the email dispatch queue. The following diagram shows the lifecycle of an email.</p>
 		<figure>
-			<img src="/images/technical-specifications/EmailStatusDiagram.png" alt="Email lifecycle"/>
+			{% mermaid 'EmailStatusDiagram.mmd', 'Email lifecycle' %}
 			<figcaption>Email lifecycle</figcaption>
 		</figure>
 	</section>

@@ -1,0 +1,10 @@
+flowchart TD
+	subgraph unverified["During these steps the user cannot log into the system"]
+		created["A user is created in an unverified state"] --> invited["User is invited to a role"]
+		invited --> enabled["User enables the role"]
+		created --> assigned["User role is assigned and enabled"]
+	end
+	enabled --> verified["When the user's first role is enabled, their status is set to verified"]
+	assigned --> verified
+	verified --> login["The user can now log in"]
+	style unverified fill:none,stroke-dasharray:5 5

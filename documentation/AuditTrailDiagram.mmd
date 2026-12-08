@@ -1,0 +1,11 @@
+flowchart TD
+	requested("An object is saved to the database") --> auditable{"Is the object audit trailable?"}
+	auditable -->|Yes| newObject{"Is the object new?"}
+	auditable -->|No| saveObject("Save the object in the database")
+	newObject -->|No| fetch("Fetch the same object in the database")
+	newObject -->|Yes| createAudit("Create an audit trail")
+	fetch --> changed{"Has any property changed?"}
+	changed -->|No| nothing("Nothing is saved")
+	changed -->|Yes| createAudit
+	createAudit --> saveAudit("Save the audit trail to the database")
+	saveAudit --> saveObject

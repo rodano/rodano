@@ -1,0 +1,9 @@
+stateDiagram-v2
+	direction TB
+	[*] --> PENDING
+	PENDING --> SENT: Production mode
+	PENDING --> SIMULATED: Debug mode
+	SENT --> CANCELED: If cancelled by user before dispatch
+	SENT --> FAILED: If dispatch fails
+	CANCELED --> PENDING: If marked for resend
+	FAILED --> PENDING: If marked for resend

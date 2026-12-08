@@ -1,0 +1,12 @@
+flowchart TD
+	pending("PENDING") --> self{"Is the user performing the operation on themselves?"}
+	self -->|Yes| ownPolicies{"Are there privacy policies on the role's profile?"}
+	self -->|No| otherPolicies{"Are there privacy policies on the role's profile?"}
+	ownPolicies -->|No| enabled("ENABLED")
+	ownPolicies -->|Yes| accept{"Does the user accept the privacy policies?"}
+	accept -->|Yes| enabled
+	accept -->|No| disabled("DISABLED")
+	otherPolicies -->|No| enabled
+	otherPolicies -->|Yes| pending
+	enabled -->|Disable| disabled
+	disabled -->|Enable| self
