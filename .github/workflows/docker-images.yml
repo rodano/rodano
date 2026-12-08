@@ -5,14 +5,9 @@ permissions:
   packages: write
   id-token: write
 
+# called by the Test workflow once all tests have passed, so images are never published for a failing version
 on:
-  push:
-    branches:
-      - dev
-      - main
-    tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
-      - 'v[0-9]+.[0-9]+.[0-9]+-rc[0-9]+'
+  workflow_call:
 
 env:
   REGISTRY: ghcr.io
