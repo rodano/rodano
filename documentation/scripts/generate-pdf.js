@@ -6,8 +6,6 @@ import puppeteer from 'puppeteer';
 
 const SITE_FOLDER = path.resolve('_site');
 const PDF_FOLDER = path.resolve('_pdf');
-//pages without content worth archiving
-const EXCLUDED_PAGES = ['index.html'];
 
 const CONTENT_TYPES = {
 	'.css': 'text/css',
@@ -52,6 +50,7 @@ function serveSite() {
 	});
 }
 
+//each page is a folder containing an index.html file; the home page, at the root, has no content worth archiving
 async function listPages(folder = SITE_FOLDER) {
 	const entries = await readdir(folder, {withFileTypes: true});
 	const pages = await Promise.all(entries.map(entry => {
@@ -59,16 +58,16 @@ async function listPages(folder = SITE_FOLDER) {
 		if(entry.isDirectory()) {
 			return listPages(entryPath);
 		}
-		return entry.name.endsWith('.html') ? [path.relative(SITE_FOLDER, entryPath)] : [];
+		return entry.name === 'index.html' && folder !== SITE_FOLDER ? [path.relative(SITE_FOLDER, folder).split(path.sep).join('/')] : [];
 	}));
-	return pages.flat().filter(page => !EXCLUDED_PAGES.includes(page));
+	return pages.flat();
 }
 
 async function printPage(browser, origin, page) {
 	const tab = await browser.newPage();
 	try {
 		//wait for the network to be idle to let fonts and images load
-		const response = await tab.goto(`${origin}/${page.split(path.sep).join('/')}`, {waitUntil: 'networkidle0'});
+		const response = await tab.goto(`${origin}/${page}/`, {waitUntil: 'networkidle0'});
 		if(!response.ok()) {
 			throw new Error(`Unable to load page ${page}: HTTP ${response.status()}`);
 		}
@@ -99,7 +98,7 @@ async function printPage(browser, origin, page) {
 		if(diagramErrors.length > 0) {
 			throw new Error(`Page ${page}: ${diagramErrors.join(', ')}`);
 		}
-		const pdf = path.join(PDF_FOLDER, `${page.replace(/\.html$/, '').split(path.sep).join('-')}-${version}.pdf`);
+		const pdf = path.join(PDF_FOLDER, `${page.split('/').join('-')}-${version}.pdf`);
 		console.log(`Exporting ${pdf}...`);
 		await tab.pdf({
 			path: pdf,

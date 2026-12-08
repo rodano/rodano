@@ -11,12 +11,16 @@ npm run pdf         # generate one PDF per page in _pdf
 npm test            # test PDF generation and diagram error handling
 ```
 
+## Pages and links
+
+Each page is published in its own folder (e.g. `/vision/`), using a `permalink` ending with `/` in its JSON file. Link to other pages and resources with root-relative paths (e.g. `/technical-specifications/`, `/images/...`), never with `.html` paths.
+
 ## Requirements
 
 Regulated features are identified by a requirement name in UPPER_SNAKE_CASE (e.g. `USER_LOGIN_TRAIL`). Tests cite the same names, so it is possible to trace a requirement from the specifications to its tests and to the test reports. In the pages, write requirements with the `requirement` shortcode, never with `<em>` or `<code>`:
 
 - `{% requirement "USER_LOGIN_TRAIL" %}` defines the requirement where it is specified, with an anchor so other pages can link to it;
-- `{% requirement "USER_LOGIN_TRAIL", "/technical-specifications.html" %}` references a requirement defined in another page.
+- `{% requirement "USER_LOGIN_TRAIL", "/technical-specifications/" %}` references a requirement defined in another page.
 
 The test PDF reports identify skipped tests separately. A requirement with both passing and skipped tests is marked incomplete; one with only skipped tests is marked skipped. Requirements with failing tests are marked failed.
 The report and test-class headers show their XML timestamps before the duration when available; the report falls back to the earliest test-class timestamp if it has no timestamp of its own.

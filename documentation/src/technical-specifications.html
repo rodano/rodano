@@ -612,7 +612,7 @@
 	<p>Scope audit history is restricted by the actor's relationship timeframe (tested in {% requirement "AUDIT_TRAIL_TIMEFRAME" %}).</p>
 	<p>The versions API exposes audit history as read-only; attempts to update or delete a scope version through the API are rejected (tested in {% requirement "AUDIT_TRAIL_IMMUTABILITY" %}).</p>
 	<figure>
-		<img src="images/technical-specifications/AuditTrailDiagram.png" alt="Audit trail flow"/></p>
+		<img src="/images/technical-specifications/AuditTrailDiagram.png" alt="Audit trail flow"/></p>
 		<figcaption>Audit trail flow</figcaption>
 	</figure>
 	<p>Note that if two users perform the same modification to one object at the same time, two identical audit trail
@@ -676,11 +676,11 @@
 		</ol>
 		<p>When a user is created, the email is implicitly verified upon the first <a href="#role_activation">role activation</a>. The following diagrams describes all the flows of the email verification.</p>
 		<figure>
-			<img src="images/technical-specifications/UserCreationDiagram.png" alt="User creation flow"/>
+			<img src="/images/technical-specifications/UserCreationDiagram.png" alt="User creation flow"/>
 			<figcaption>When a user is created</figcaption>
 		</figure>
 		<figure>
-			<img src="images/technical-specifications/EmailVerificationDiagram.png" alt="Email verification flow"/>
+			<img src="/images/technical-specifications/EmailVerificationDiagram.png" alt="Email verification flow"/>
 			<figcaption>When a user e-mail is changed</figcaption>
 		</figure>
 	</section>
@@ -744,7 +744,7 @@
 	<h2>Roles</h2>
 	<p>All users must have at least one active role. A role is necessarily associated with a scope. A role grants the user all rights defined by the role’s <a href="#profile">profile</a> and its scope. The following diagram shows the lifecycle of a role.</p>
 	<figure>
-		<img src="images/technical-specifications/RoleStatusDiagram.png" alt="Role lifecycle"/>
+		<img src="/images/technical-specifications/RoleStatusDiagram.png" alt="Role lifecycle"/>
 		<figcaption>Role lifecycle</figcaption>
 	</figure>
 	<section id="role-status">
@@ -800,7 +800,7 @@
 		</ul>
 		<p>The field filtering flow is described in the following diagram.</p>
 		<figure>
-			<img src="images/technical-specifications/field_filtering.png" alt="Field filtering flowchart"/>
+			<img src="/images/technical-specifications/field_filtering.png" alt="Field filtering flowchart"/>
 			<figcaption>Field filtering flowchart</figcaption>
 		</figure>
 	</section>
@@ -816,14 +816,14 @@
 		</ol>
 		<p>The whole field validation procedure is described in detail in the following diagram.</p>
 		<figure>
-			<img src="images/technical-specifications/field_validation.jpg" alt="Field validation flowchart"/>
+			<img src="/images/technical-specifications/field_validation.jpg" alt="Field validation flowchart"/>
 			<figcaption>Field validation flowchart</figcaption>
 		</figure>
 		<section id="blocking-validators">
 			<h4>Blocking validators</h4>
 			<p>Some fields have blocking validators attached to them. <strong>If at least one</strong> the blocking validator’s criteria are not met, the system aborts the <strong>whole</strong> field update process and sends the failed blocking validators’ descriptions to the user (tested in {% requirement "BLOCKING_VALIDATOR" %}). The following diagram describes the process.</p>
 			<figure>
-				<img src="images/technical-specifications/blocking_validators.png" alt="Blocking validator flow"/>
+				<img src="/images/technical-specifications/blocking_validators.png" alt="Blocking validator flow"/>
 				<figcaption>Blocking validator flow</figcaption>
 			</figure>
 		</section>
@@ -848,7 +848,7 @@
 			</ol>
 			<p>This validation phase is described in the following diagram.</p>
 			<figure>
-				<img src="images/technical-specifications/required_validators.png" alt="Required validator flow"/>
+				<img src="/images/technical-specifications/required_validators.png" alt="Required validator flow"/>
 				<figcaption>Required validator flow</figcaption>
 			</figure>
 		</section>
@@ -874,7 +874,7 @@
 			</ol>
 			<p>The whole process is described in the following diagram.</p>
 			<figure>
-				<img src="images/technical-specifications/custom_validators.png" alt="Field model validator flow"/>
+				<img src="/images/technical-specifications/custom_validators.png" alt="Field model validator flow"/>
 				<figcaption>Field model validator flow</figcaption>
 			</figure>
 		</section>
@@ -946,7 +946,7 @@
 		</ol>
 		<p>When an email is created, it is added to the email dispatch queue. The following diagram shows the lifecycle of an email.</p>
 		<figure>
-			<img src="images/technical-specifications/EmailStatusDiagram.png" alt="Email lifecycle"/>
+			<img src="/images/technical-specifications/EmailStatusDiagram.png" alt="Email lifecycle"/>
 			<figcaption>Email lifecycle</figcaption>
 		</figure>
 	</section>

@@ -48,7 +48,7 @@ test('PDF generation', async t => {
 		await writeFile(path.join(documentation, 'DomainClassDiagram.mmd'), 'classDiagram\n??? invalid syntax\n');
 		const result = generate();
 		assert.notEqual(result.status, 0);
-		assert.match(result.stderr, /Page domain-class-diagram\.html: Unable to render diagram: Error: Parse error/);
+		assert.match(result.stderr, /Page domain-class-diagram: Unable to render diagram: Error: Parse error/);
 		const files = await readdir(path.join(documentation, '_pdf'));
 		assert.ok(!files.some(name => name.startsWith('domain-class-diagram-')));
 	});

@@ -90,14 +90,14 @@
 <section id="system-description">
 	<h2>System description</h2>
 	<p>{{ rodano }} is a web-based electronic data capture (EDC) system used to collect, review and export the data of the subjects enrolled in clinical trials, including electronic case report forms (eCRF) and electronic patient-reported outcomes (ePRO).</p>
-	<p>Its functionalities, components and architecture are described in the <a href="system-description.html">System description</a> document of the same version, attached to the release as <code>system-description-v{{ version }}.pdf</code>.</p>
+	<p>Its functionalities, components and architecture are described in the <a href="/system-description/">System description</a> document of the same version, attached to the release as <code>system-description-v{{ version }}.pdf</code>.</p>
 </section>
 <section id="development-process">
 	<h2>Development and release process</h2>
 	<p>The development of {{ rodano }} follows these practices, which are enforced by the continuous integration of the source code repository:</p>
 	<ul>
 		<li>all changes to the source code, the configuration and the documentation are versioned in Git, with their author and date;</li>
-		<li>the coding conventions described in the <a href="design-conventions.html">Design conventions</a> document are checked by linters (Checkstyle for the backend, ESLint for the frontends and the documentation);</li>
+		<li>the coding conventions described in the <a href="/design-conventions/">Design conventions</a> document are checked by linters (Checkstyle for the backend, ESLint for the frontends and the documentation);</li>
 		<li>all automated test suites are executed for each change pushed to the repository;</li>
 		<li>versions are released following a Git-flow process, optionally preceded by release candidates, and identified by a Git tag;</li>
 		<li>a release is created only when all linters and test suites pass on the tagged version;</li>
@@ -147,7 +147,7 @@
 </section>
 <section id="regulatory-requirements">
 	<h2>Regulatory requirements</h2>
-	<p>The following table maps the main requirements of 21 CFR Part 11 and EU GMP Annex 11 to the functionalities of {{ rodano }}, and to the evidence of version {{ version }}. Requirements are specified in the <a href="technical-specifications.html">Technical specifications</a> document, and the "Requirements" table of the backend test report lists the tests that verify each of them, with their status. Sections also refer to the Technical specifications document.</p>
+	<p>The following table maps the main requirements of 21 CFR Part 11 and EU GMP Annex 11 to the functionalities of {{ rodano }}, and to the evidence of version {{ version }}. Requirements are specified in the <a href="/technical-specifications/">Technical specifications</a> document, and the "Requirements" table of the backend test report lists the tests that verify each of them, with their status. Sections also refer to the Technical specifications document.</p>
 	<table>
 		<thead>
 			<tr>
@@ -160,42 +160,42 @@
 			<tr>
 				<td>Validation of the system<br/>Part 11 §11.10(a), Annex 11 §4</td>
 				<td>Automated test suites, executed for each change and each release.</td>
-				<td>{% requirement "REPRESENTATIVE_STUDY", "/technical-specifications.html" %}. Test reports of the release. The regulated user must validate the intended-use configuration.</td>
+				<td>{% requirement "REPRESENTATIVE_STUDY", "/technical-specifications/" %}. Test reports of the release. The regulated user must validate the intended-use configuration.</td>
 			</tr>
 			<tr>
 				<td>Accurate and complete copies of records<br/>Part 11 §11.10(b), Annex 11 §8</td>
 				<td>Data exports, audit trail exports, and PDF archives of the case report forms including their audit trails.</td>
-				<td>{% requirement "DATA_EXPORT", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_EXPORT", "/technical-specifications.html" %}, {% requirement "CRF_ARCHIVE", "/technical-specifications.html" %}. Tests verify the audit trail CSV export and that CRF archive PDFs include field values and field and workflow audit history.</td>
+				<td>{% requirement "DATA_EXPORT", "/technical-specifications/" %}, {% requirement "AUDIT_TRAIL_EXPORT", "/technical-specifications/" %}, {% requirement "CRF_ARCHIVE", "/technical-specifications/" %}. Tests verify the audit trail CSV export and that CRF archive PDFs include field values and field and workflow audit history.</td>
 			</tr>
 			<tr>
 				<td>Protection of records<br/>Part 11 §11.10(c), Annex 11 §7</td>
 				<td>Clinical data deletions are logical and can be reverted. Automated tests verify that a removed scope remains stored, is hidden from a user without the MANAGE_REMOVED_DATA feature, and becomes visible after restoration. Removing or restoring a scope, event or dataset requires a non-blank rationale. Tests also verify that locking a scope propagates to descendants and events, and that locked scopes and events prevent field changes.</td>
-				<td>{% requirement "LOGICAL_DELETION", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_REASON", "/technical-specifications.html" %}, {% requirement "SCOPE_LOCK", "/technical-specifications.html" %}, {% requirement "EVENT_LOCK", "/technical-specifications.html" %}. Backups and retention are under the responsibility of the regulated user.</td>
+				<td>{% requirement "LOGICAL_DELETION", "/technical-specifications/" %}, {% requirement "AUDIT_TRAIL_REASON", "/technical-specifications/" %}, {% requirement "SCOPE_LOCK", "/technical-specifications/" %}, {% requirement "EVENT_LOCK", "/technical-specifications/" %}. Backups and retention are under the responsibility of the regulated user.</td>
 			</tr>
 			<tr>
 				<td>Limited system access<br/>Part 11 §11.10(d), Annex 11 §12</td>
 				<td>Each user is identified by a unique email and a password. Successful and failed logins are recorded. Sessions expire after a period of inactivity and after a maximum duration. Removing a user or resetting their password revokes all their sessions. Changing a password revokes the other sessions of the user, and keeps the session used to change it.</td>
-				<td>{% requirement "USER_ID", "/technical-specifications.html" %}, {% requirement "USER_LOGIN_TRAIL", "/technical-specifications.html" %}, {% requirement "REMOVED_USER_LOGIN", "/technical-specifications.html" %}, {% requirement "SESSION_EXPIRATION", "/technical-specifications.html" %}, {% requirement "SESSION_REVOCATION", "/technical-specifications.html" %}. Sections "Identification", "Authentication" and "Sessions".</td>
+				<td>{% requirement "USER_ID", "/technical-specifications/" %}, {% requirement "USER_LOGIN_TRAIL", "/technical-specifications/" %}, {% requirement "REMOVED_USER_LOGIN", "/technical-specifications/" %}, {% requirement "SESSION_EXPIRATION", "/technical-specifications/" %}, {% requirement "SESSION_REVOCATION", "/technical-specifications/" %}. Sections "Identification", "Authentication" and "Sessions".</td>
 			</tr>
 			<tr>
 				<td>Audit trail<br/>Part 11 §11.10(e), Annex 11 §9, ICH E6(R3)</td>
 				<td>The application records entity modifications with the actor, time, values and action context, and exposes audit history through read-only version endpoints.</td>
-				<td>{% requirement "AUDIT_TRAIL", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_HISTORY", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_TIME", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_TIMEFRAME", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_REASON", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_ACCESS", "/technical-specifications.html" %}, {% requirement "AUDIT_TRAIL_IMMUTABILITY", "/technical-specifications.html" %}. Tests verify that the scope and field versions endpoints return previous values after updates, scope history is restricted by the actor's relationship timeframe, and PUT/DELETE requests against a scope versions endpoint are rejected without changing its history. History access and immutability are not yet tested for every entity type. Sections "Audit trails" and "Audit action".</td>
+				<td>{% requirement "AUDIT_TRAIL", "/technical-specifications/" %}, {% requirement "AUDIT_TRAIL_HISTORY", "/technical-specifications/" %}, {% requirement "AUDIT_TRAIL_TIME", "/technical-specifications/" %}, {% requirement "AUDIT_TRAIL_TIMEFRAME", "/technical-specifications/" %}, {% requirement "AUDIT_TRAIL_REASON", "/technical-specifications/" %}, {% requirement "AUDIT_TRAIL_ACCESS", "/technical-specifications/" %}, {% requirement "AUDIT_TRAIL_IMMUTABILITY", "/technical-specifications/" %}. Tests verify that the scope and field versions endpoints return previous values after updates, scope history is restricted by the actor's relationship timeframe, and PUT/DELETE requests against a scope versions endpoint are rejected without changing its history. History access and immutability are not yet tested for every entity type. Sections "Audit trails" and "Audit action".</td>
 			</tr>
 			<tr>
 				<td>Operational checks<br/>Part 11 §11.10(f)</td>
 				<td>Manual workflow actions are accepted only in states that allow them, and only profiles granted the action may perform it. Tests verify that the API rejects a repeated signature action after signing and denies the signature action to a data-manager profile without that right.</td>
-				<td>{% requirement "WORKFLOW_SEQUENCE", "/technical-specifications.html" %}, {% requirement "WORKFLOW_PROFILE_RIGHTS", "/technical-specifications.html" %}.</td>
+				<td>{% requirement "WORKFLOW_SEQUENCE", "/technical-specifications/" %}, {% requirement "WORKFLOW_PROFILE_RIGHTS", "/technical-specifications/" %}.</td>
 			</tr>
 			<tr>
 				<td>Authority checks<br/>Part 11 §11.10(g), Annex 11 §12</td>
 				<td>Users get rights through roles, each made of a profile and a scope. A center investigator can read patients in their role's scope but not outside it. A read-only profile can view patient data but cannot modify it. An ePRO robot can read its assigned patient scope but not another patient's scope; the backend checks rights for each request.</td>
-				<td>{% requirement "ROLE_RIGHTS", "/technical-specifications.html" %}, {% requirement "PRIVATE_RESOURCE_ACCESS", "/technical-specifications.html" %}, {% requirement "SCOPE_ACCESS", "/technical-specifications.html" %}, {% requirement "READ_ONLY_PROFILE", "/technical-specifications.html" %}, {% requirement "EPRO_SUBJECT_ACCESS", "/technical-specifications.html" %}. Sections "Roles" and "User rights on scopes".</td>
+				<td>{% requirement "ROLE_RIGHTS", "/technical-specifications/" %}, {% requirement "PRIVATE_RESOURCE_ACCESS", "/technical-specifications/" %}, {% requirement "SCOPE_ACCESS", "/technical-specifications/" %}, {% requirement "READ_ONLY_PROFILE", "/technical-specifications/" %}, {% requirement "EPRO_SUBJECT_ACCESS", "/technical-specifications/" %}. Sections "Roles" and "User rights on scopes".</td>
 			</tr>
 			<tr>
 				<td>Checks of data entry<br/>Annex 11 §5 and §6</td>
 				<td>Field values are checked against their field model. Tests cover string length, integer and decimal formats, date and time values, and select options. Required values raise queries through workflows, while blocking validators prevent invalid values from being saved.</td>
-				<td>{% requirement "FIELD_VALIDATION", "/technical-specifications.html" %}, {% requirement "BLOCKING_VALIDATOR", "/technical-specifications.html" %}. Section "Field processing and validation".</td>
+				<td>{% requirement "FIELD_VALIDATION", "/technical-specifications/" %}, {% requirement "BLOCKING_VALIDATOR", "/technical-specifications/" %}. Section "Field processing and validation".</td>
 			</tr>
 			<tr>
 				<td>Documentation control<br/>Part 11 §11.10(k), Annex 11 §4</td>
@@ -205,12 +205,12 @@
 			<tr>
 				<td>Electronic signatures<br/>Part 11 §11.50 to §11.200, Annex 11 §14</td>
 				<td>A workflow action can be configured to require a signature: the user must enter their email and password again, and confirm a configurable statement. The action is recorded in the audit trail with the user and the date and time.</td>
-				<td>{% requirement "ELECTRONIC_SIGNATURE", "/technical-specifications.html" %}. The signed statement is not stored in the audit trail; CRF archives use the current configuration. Incorrect signature passwords do not count toward the login attempt limit. The regulated user must assess these limitations and verify the signature dialog.</td>
+				<td>{% requirement "ELECTRONIC_SIGNATURE", "/technical-specifications/" %}. The signed statement is not stored in the audit trail; CRF archives use the current configuration. Incorrect signature passwords do not count toward the login attempt limit. The regulated user must assess these limitations and verify the signature dialog.</td>
 			</tr>
 			<tr>
 				<td>Password controls<br/>Part 11 §11.300, Annex 11 §12</td>
 				<td>Passwords must satisfy length and character requirements, can expire, cannot be reused, and are stored as bcrypt hashes. Users are locked out after a configurable number of failed login attempts.</td>
-				<td>{% requirement "USER_CAN_CHANGE_PASSWORD", "/technical-specifications.html" %}, {% requirement "CHECK_PASSWORD_LENGTH", "/technical-specifications.html" %}, {% requirement "REQUIRED_PASSWORD_CHARACTERS", "/technical-specifications.html" %}, {% requirement "COMPARE_TO_PREVIOUS_PASSWORDS", "/technical-specifications.html" %}, {% requirement "PASSWORD_DURATION", "/technical-specifications.html" %}, {% requirement "MUST_CHANGE_PASSWORD", "/technical-specifications.html" %}, {% requirement "LIMITED_PASSWORD_ATTEMPTS", "/technical-specifications.html" %}, {% requirement "PASSWORD_HASHING", "/technical-specifications.html" %}. Section "Password management".</td>
+				<td>{% requirement "USER_CAN_CHANGE_PASSWORD", "/technical-specifications/" %}, {% requirement "CHECK_PASSWORD_LENGTH", "/technical-specifications/" %}, {% requirement "REQUIRED_PASSWORD_CHARACTERS", "/technical-specifications/" %}, {% requirement "COMPARE_TO_PREVIOUS_PASSWORDS", "/technical-specifications/" %}, {% requirement "PASSWORD_DURATION", "/technical-specifications/" %}, {% requirement "MUST_CHANGE_PASSWORD", "/technical-specifications/" %}, {% requirement "LIMITED_PASSWORD_ATTEMPTS", "/technical-specifications/" %}, {% requirement "PASSWORD_HASHING", "/technical-specifications/" %}. Section "Password management".</td>
 			</tr>
 			<tr>
 				<td>Training, procedures, change control, periodic review, incident management, business continuity<br/>Part 11 §11.10(i) and §11.10(j), Annex 11 §2, §10, §11, §13 and §16</td>
