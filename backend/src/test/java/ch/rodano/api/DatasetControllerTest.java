@@ -53,6 +53,37 @@ public class DatasetControllerTest extends ControllerTest {
 	}
 
 	@Test
+	@DisplayName("A dataset that is not multiple cannot be removed")
+	public void notMultipleDatasetCannotBeRemoved() {
+		authenticate(adminOnStudyEmail);
+
+		final var patient = scopeDAOService.getScopeByCode("FR-01-01");
+		final var dataset = client.get()
+			.uri("/scopes/{scopePk}/datasets?datasetModelIds=PATIENT_DOCUMENTATION", patient.getPk())
+			.exchange()
+			.expectStatus().isOk()
+			.expectBody(DATASETS_TYPE)
+			.returnResult()
+			.getResponseBody()
+			.getFirst();
+
+		client.put()
+			.uri("/scopes/{scopePk}/datasets/{datasetPk}/remove?rationale={rationale}", patient.getPk(), dataset.getPk(), "Remove not multiple dataset")
+			.exchange()
+			.expectStatus().isForbidden();
+
+		final var datasetAfter = client.get()
+			.uri("/scopes/{scopePk}/datasets?datasetModelIds=PATIENT_DOCUMENTATION", patient.getPk())
+			.exchange()
+			.expectStatus().isOk()
+			.expectBody(DATASETS_TYPE)
+			.returnResult()
+			.getResponseBody()
+			.getFirst();
+		assertFalse(datasetAfter.isRemoved());
+	}
+
+	@Test
 	@DisplayName("A read-only profile cannot modify patient data")
 	@Tag("READ_ONLY_PROFILE")
 	public void readOnlyProfileCannotUpdatePatientDataset() {

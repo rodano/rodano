@@ -36,6 +36,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import ch.rodano.api.controller.AbstractSecuredController;
 import ch.rodano.api.controller.form.exception.DatasetSubmissionException;
+import ch.rodano.api.exception.http.ForbiddenArgumentException;
 import ch.rodano.api.form.BlockingErrorsDTO;
 import ch.rodano.api.request.context.RequestContextService;
 import ch.rodano.api.utils.URLConsistencyUtils;
@@ -332,7 +333,10 @@ public class DatasetController extends AbstractSecuredController {
 		final var acl = rightsService.getACL(currentActor(), scope);
 		acl.checkRight(dataset.getDatasetModel(), Rights.WRITE);
 
-		// Remove dataset
+		if(!dataset.getDatasetModel().isMultiple()) {
+			throw new ForbiddenArgumentException(String.format("Dataset %d cannot be removed because it's not a multiple dataset", dataset.getPk()));
+		}
+
 		datasetService.delete(scope, event, dataset, currentContext(), rationale);
 
 		return datasetDTOService.createDTO(scope, event, dataset, acl);
@@ -360,10 +364,11 @@ public class DatasetController extends AbstractSecuredController {
 		//check rights
 		final var acl = rightsService.getACL(currentActor(), scope);
 		acl.checkRight(dataset.getDatasetModel(), Rights.WRITE);
-
-		//check rights
 		acl.checkRight(FeatureStatic.MANAGE_REMOVED_DATA);
-		acl.checkRight(dataset.getDatasetModel(), Rights.WRITE);
+
+		if(!dataset.getDatasetModel().isMultiple()) {
+			throw new ForbiddenArgumentException(String.format("Dataset %d cannot be restored because it's not a multiple dataset", dataset.getPk()));
+		}
 
 		datasetService.restore(scope, event, dataset, currentContext(), rationale);
 
