@@ -17,9 +17,13 @@ import ch.rodano.api.actor.RobotDTO;
 import ch.rodano.api.actor.UserCreationDTO;
 import ch.rodano.api.actor.UserDTO;
 import ch.rodano.api.role.RoleCreationDTO;
+import ch.rodano.configuration.model.rights.Rights;
 import ch.rodano.core.model.mail.MailTemplate;
 import ch.rodano.core.model.user.User;
+import ch.rodano.core.services.bll.role.RoleService;
 import ch.rodano.core.services.bll.user.UserService;
+import ch.rodano.core.services.dao.scope.ScopeDAOService;
+import ch.rodano.core.utils.RightsService;
 import ch.rodano.test.ControllerTest;
 import ch.rodano.test.SpringTestConfiguration;
 
@@ -34,6 +38,15 @@ public class UserControllerTest extends ControllerTest {
 
 	@Autowired
 	private UserService userService;
+
+	@Autowired
+	private RoleService roleService;
+
+	@Autowired
+	private RightsService rightsService;
+
+	@Autowired
+	private ScopeDAOService scopeDAOService;
 
 	@Autowired
 	private DSLContext create;
@@ -195,6 +208,31 @@ public class UserControllerTest extends ControllerTest {
 				.body(new ChangeEmailDTO(email, TEST_USER_PASSWORD))
 				.exchange().expectStatus().isBadRequest();
 		}
+	}
+
+	@Test
+	@DisplayName("A user cannot create a role on a user they don't have the right to manage")
+	public void userCannotCreateRoleOnUnmanageableUser() {
+		final var dataManager = userService.getUserByEmail(dataManagerOnStudyEmail);
+		final var admin = userService.getUserByEmail(adminOnStudyEmail);
+		final var rootScope = scopeDAOService.getScopeByPk(1L);
+		final var investigatorProfile = studyService.getStudy().getProfile("INVESTIGATOR");
+
+		//the data manager can give the investigator profile but cannot manage the administrator
+		final var dataManagerRoles = roleService.getActiveRoles(dataManager, rootScope);
+		assertTrue(rightsService.getRole(dataManagerRoles, investigatorProfile, Rights.WRITE).isPresent());
+		assertFalse(rightsService.hasRight(dataManager, roleService.getActiveRoles(dataManager), admin, Rights.WRITE));
+
+		authenticate(dataManagerOnStudyEmail);
+		final var role = new RoleCreationDTO();
+		role.setScopePk(rootScope.getPk());
+		role.setProfileId(investigatorProfile.getId());
+		client.post().uri("/users/{userPk}/roles", admin.getPk())
+			.body(role)
+			.exchange().expectStatus().isUnauthorized();
+
+		unitOfWorkService.clear();
+		assertTrue(roleService.getRoles(admin).stream().noneMatch(r -> r.getProfileId().equals(investigatorProfile.getId())));
 	}
 
 	@Test

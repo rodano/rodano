@@ -193,6 +193,7 @@ public class RoleController extends AbstractSecuredController {
 		final var currentRoles = currentActiveRoles(scope);
 
 		rightsService.checkRight(currentActor, currentRoles, profile, Rights.WRITE);
+		rightsService.checkRight(currentActor, currentActiveRoles(), user, Rights.WRITE);
 
 		final var newRole = roleService.createRole(
 			user,
