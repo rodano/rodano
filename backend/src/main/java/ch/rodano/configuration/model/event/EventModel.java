@@ -391,11 +391,6 @@ public class EventModel implements Serializable, SuperDisplayable, WorkflowableM
 		return getStudy().getNodesFromIds(Entity.FORM_MODEL, formModelIds);
 	}
 
-	@JsonIgnore
-	public boolean hasFamilyDatasetModels() {
-		return getDatasetModels().stream().anyMatch(DatasetModel::isInFamily);
-	}
-
 	//workflows
 	@Override
 	public final List<String> getWorkflowIds() {

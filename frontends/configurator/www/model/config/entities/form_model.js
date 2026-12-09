@@ -76,13 +76,6 @@ export class FormModel extends DisplayableNode {
 				if(!dataset_models.includes(doc)) {
 					dataset_models.push(doc);
 				}
-				//add master dataset model
-				if(doc.family && !doc.master) {
-					const master_dataset_model = doc.getMasterDatasetModel();
-					if(!dataset_models.includes(master_dataset_model)) {
-						dataset_models.push(master_dataset_model);
-					}
-				}
 			}
 		}
 		return dataset_models;

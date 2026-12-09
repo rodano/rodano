@@ -116,8 +116,6 @@ public final class ExportableUtils {
 
 		final var children = new HashMap<String, String>();
 		children.put("description", datasetModel.getLocalizedDescription(languages));
-		children.put("family", StringUtils.defaultString(datasetModel.getFamily()));
-		children.put("master", Objects.toString(datasetModel.getMaster(), ""));
 		DocumentHelper.appendSimpleChildren(element, children);
 
 		//field models

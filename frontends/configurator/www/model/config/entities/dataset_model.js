@@ -22,8 +22,6 @@ export class DatasetModel extends DisplayableNode {
 			description: {type: 'object'},
 			multiple: {type: 'boolean'},
 			meaningfulFieldModelIds: {type: 'array'},
-			family: {type: 'string'},
-			master: {type: 'boolean'},
 			exportable: {type: 'boolean'},
 			exportOrder: {type: 'number'},
 			deleteRules: {type: 'array', subtype: Entities.Rule.name},
@@ -49,8 +47,6 @@ export class DatasetModel extends DisplayableNode {
 		this.description = {};
 		this.multiple = false;
 		this.meaningfulFieldModelIds = [];
-		this.family = undefined;
-		this.master = false;
 		this.exportable = true;
 		this.exportOrder = undefined;
 		this.deleteRules = [];
@@ -73,18 +69,6 @@ export class DatasetModel extends DisplayableNode {
 	}
 	getMeaningfulFieldModels() {
 		return this.meaningfulFieldModelIds.map(id => this.getFieldModel(id));
-	}
-	getMasterDatasetModel() {
-		if(this.family && !this.master) {
-			const master_dataset_model = this.study.datasetModels.find(d => d.family === this.family && d.master);
-			if(master_dataset_model) {
-				return master_dataset_model;
-			}
-			else {
-				throw new Error(`No master for dataset model ${this.id}`);
-			}
-		}
-		throw new Error(`Dataset model ${this.id} is not in a family or is the master of its family`);
 	}
 	generateLayout(form_model) {
 		const layout = new Layout();

@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
-import org.apache.commons.lang3.StringUtils;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -53,9 +52,6 @@ public class DatasetModel implements Serializable, SuperDisplayable, Node, Right
 
 	private List<String> meaningfulFieldModelIds;
 
-	private String family;
-	private boolean master;
-
 	private boolean exportable;
 	private int exportOrder;
 
@@ -78,8 +74,6 @@ public class DatasetModel implements Serializable, SuperDisplayable, Node, Right
 		shortname = datasetModel.getShortname();
 		longname = datasetModel.getLongname();
 		description = datasetModel.getDescription();
-		family = datasetModel.getFamily();
-		master = datasetModel.getMaster();
 		exportable = datasetModel.isExportable();
 		exportOrder = datasetModel.getExportOrder();
 		deleteRules = datasetModel.getDeleteRules();
@@ -129,22 +123,6 @@ public class DatasetModel implements Serializable, SuperDisplayable, Node, Right
 
 	public void setMeaningfulFieldModelIds(final List<String> meaningfulFieldModelIds) {
 		this.meaningfulFieldModelIds = meaningfulFieldModelIds;
-	}
-
-	public final String getFamily() {
-		return family;
-	}
-
-	public final void setFamily(final String family) {
-		this.family = family;
-	}
-
-	public final boolean getMaster() {
-		return master;
-	}
-
-	public final void setMaster(final boolean master) {
-		this.master = master;
 	}
 
 	public final boolean isExportable() {
@@ -243,36 +221,6 @@ public class DatasetModel implements Serializable, SuperDisplayable, Node, Right
 	@JsonIgnore
 	public final List<FieldModel> getFieldModelsExportables() {
 		return fieldModels.stream().filter(FieldModel::isExportable).sorted().toList();
-	}
-
-	@JsonIgnore
-	public boolean isInFamily() {
-		return StringUtils.isNotBlank(family);
-	}
-
-	@JsonIgnore
-	public boolean isInSameFamily(final DatasetModel datasetModel) {
-		return isInFamily() && datasetModel.isInFamily() && getFamily().equals(datasetModel.getFamily());
-	}
-
-	@JsonIgnore
-	public DatasetModel getMasterDatasetModel() {
-		if(isInFamily() && !getMaster()) {
-			return study.getDatasetModels()
-				.stream()
-				.filter(d -> isInSameFamily(d) && d.getMaster())
-				.findFirst()
-				.orElseThrow();
-		}
-		return this;
-	}
-
-	@JsonIgnore
-	public List<DatasetModel> getSlaveDatasetModels() {
-		if(!isInFamily() || !getMaster()) {
-			return Collections.emptyList();
-		}
-		return study.getDatasetModels().stream().filter(d -> isInSameFamily(d) && !d.getMaster()).toList();
 	}
 
 	@Override

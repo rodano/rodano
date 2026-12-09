@@ -1,6 +1,6 @@
 import '../../basic-tools/extension.js';
 
-const CURRENT_VERSION = 128;
+const CURRENT_VERSION = 129;
 
 class ApplicationOutdatedError extends Error {
 	constructor(version) {
@@ -282,6 +282,15 @@ const Migrations = {
 		description: 'Remove study URL, now configured for each deployment of the application',
 		migration: function(config) {
 			delete config.url;
+		}
+	},
+	migrate_128: {
+		description: 'Remove family and master from dataset models, they were not used',
+		migration: function(config) {
+			config.datasetModels.forEach(dataset_model => {
+				delete dataset_model.family;
+				delete dataset_model.master;
+			});
 		}
 	},
 };
