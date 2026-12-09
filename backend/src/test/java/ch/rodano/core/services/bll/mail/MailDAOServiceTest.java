@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ch.rodano.core.model.mail.Mail;
 import ch.rodano.core.model.mail.MailAttachment;
 import ch.rodano.core.model.mail.MailOrigin;
+import ch.rodano.core.model.mail.MailStatus;
 import ch.rodano.core.services.dao.mail.MailAttachmentDAOService;
 import ch.rodano.core.services.dao.mail.MailDAOService;
 import ch.rodano.test.DatabaseTest;
@@ -37,14 +38,7 @@ public class MailDAOServiceTest extends DatabaseTest {
 	@BeforeAll
 	public void prepare() throws IOException {
 		// Same mail stub is used across test methods, so we only build it once
-		mailStub = new Mail();
-		mailStub.setSender("spok@enterprise.com");
-		mailStub.setRecipients(Collections.singleton("marf@enterprise.com"));
-		mailStub.setSubject("About Interferometron");
-		mailStub.setTextBody("Live long and prosper (tonight).");
-		mailStub.setHtmlBody("<p>Live long and prosper (tonight).</p>");
-		mailStub.setOrigin(MailOrigin.SYSTEM);
-		mailStub.setIntent("WishLuck");
+		mailStub = buildMail();
 
 		mailAtt = new MailAttachment();
 		mailAtt.setFilename("attachment.txt");
@@ -70,5 +64,35 @@ public class MailDAOServiceTest extends DatabaseTest {
 			() -> assertEquals(mailStub.getSubject(), mail.getSubject()),
 			() -> assertEquals(attachments.size(), attFromDB.size())
 		);
+	}
+
+	@Test
+	@DisplayName("Mails are retrieved by status in creation order")
+	public void mailsByStatusAreRetrievedInCreationOrder() {
+		final var createdPks = new ArrayList<Long>();
+		for(var i = 0; i < 3; i++) {
+			final var mail = buildMail();
+			mailDAOService.saveMail(mail, context, TEST_RATIONALE);
+			createdPks.add(mail.getPk());
+		}
+
+		final var pendingPks = mailDAOService.getMailsByStatus(MailStatus.PENDING, Integer.MAX_VALUE).stream()
+			.map(Mail::getPk)
+			.filter(createdPks::contains)
+			.toList();
+
+		assertEquals(createdPks, pendingPks);
+	}
+
+	private static Mail buildMail() {
+		final var mail = new Mail();
+		mail.setSender("spok@enterprise.com");
+		mail.setRecipients(Collections.singleton("marf@enterprise.com"));
+		mail.setSubject("About Interferometron");
+		mail.setTextBody("Live long and prosper (tonight).");
+		mail.setHtmlBody("<p>Live long and prosper (tonight).</p>");
+		mail.setOrigin(MailOrigin.SYSTEM);
+		mail.setIntent("WishLuck");
+		return mail;
 	}
 }

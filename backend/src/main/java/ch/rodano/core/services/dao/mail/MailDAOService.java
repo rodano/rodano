@@ -17,7 +17,7 @@ public interface MailDAOService {
 	List<Mail> getMailsByPks(Collection<Long> pks);
 
 	/**
-	 * Get mails by their status
+	 * Get mails by their status, oldest first
 	 *
 	 * @param status The status
 	 * @param limit  The limit of mails to retrieve

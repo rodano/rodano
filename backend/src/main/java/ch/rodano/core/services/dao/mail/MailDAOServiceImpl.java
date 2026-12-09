@@ -78,7 +78,7 @@ public class MailDAOServiceImpl extends AbstractDAOService<Mail, MailRecord> imp
 	}
 
 	/**
-	 * Get mails by their status
+	 * Get mails by their status, oldest first
 	 *
 	 * @param status The status
 	 * @param limit  The limit of mail to retrieve
@@ -86,7 +86,7 @@ public class MailDAOServiceImpl extends AbstractDAOService<Mail, MailRecord> imp
 	 */
 	@Override
 	public List<Mail> getMailsByStatus(final MailStatus status, final Integer limit) {
-		final var query = create.selectFrom(MAIL).where(MAIL.STATUS.eq(status)).limit(limit);
+		final var query = create.selectFrom(MAIL).where(MAIL.STATUS.eq(status)).orderBy(MAIL.PK).limit(limit);
 		return find(query);
 	}
 
