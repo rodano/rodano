@@ -3,8 +3,9 @@ import {FormHelpers} from '../form_helpers.js';
 
 function manage_field_models(event) {
 	const dataset_model_id = event ? this.value : selected_report.datasetModelId;
-	const dataset_model = selected_report.study.getDatasetModel(dataset_model_id);
-	FormHelpers.FillPalette(document.getElementById('report_field_model_ids'), dataset_model.fieldModels);
+	//a new report has no dataset model yet
+	const field_models = dataset_model_id ? selected_report.study.getDatasetModel(dataset_model_id).fieldModels : [];
+	FormHelpers.FillPalette(document.getElementById('report_field_model_ids'), field_models);
 }
 
 let selected_report;
