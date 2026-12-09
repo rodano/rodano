@@ -13,6 +13,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.rodano.configuration.model.cron.Cron;
 import ch.rodano.core.model.rules.data.DataState;
 import ch.rodano.core.scheduler.task.ScheduledTask;
 import ch.rodano.core.services.bll.scope.ScopeService;
@@ -64,22 +65,28 @@ public class CronRunnerServiceImpl implements CronRunnerService, ScheduledTask, 
 
 		// Manage periodic cron
 		for(final var cron : studyService.getStudy().getCrons()) {
-			if(cron.getInterval() != null && cron.getIntervalUnit() != null) {
-				final var cronId = cron.getId();
-				final var lastRun = cronLastRun.get(cronId);
-				if(lastRun == null || lastRun.plusSeconds((int) (cron.getInterval() * cron.getIntervalUnit().getDuration().toMillis() / 1000)).isAfter(now)) {
-					logger.info(String.format("Executing cron %s", cronId));
+			final var cronId = cron.getId();
+			if(isDue(cron, cronLastRun.get(cronId), now)) {
+				logger.info(String.format("Executing cron %s", cronId));
 
-					cronLastRun.put(cronId, now);
+				cronLastRun.put(cronId, now);
 
-					// Cron Service
-					for(final var scope : scopeService.getAllIncludingRemoved()) {
-						if(!scope.isRemoved()) {
-							ruleService.execute(new DataState(scope), cron.getRules(), null);
-						}
+				for(final var scope : scopeService.getAllIncludingRemoved()) {
+					if(!scope.isRemoved()) {
+						ruleService.execute(new DataState(scope), cron.getRules(), null);
 					}
 				}
 			}
 		}
+	}
+
+	/**
+	 * A periodic cron is due if it has never been run or if its interval has elapsed since its last run
+	 */
+	static boolean isDue(final Cron cron, final ZonedDateTime lastRun, final ZonedDateTime now) {
+		if(cron.getInterval() == null || cron.getIntervalUnit() == null) {
+			return false;
+		}
+		return lastRun == null || !lastRun.plus(cron.getInterval(), cron.getIntervalUnit()).isAfter(now);
 	}
 }
