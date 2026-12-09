@@ -159,32 +159,6 @@ export default async function test(bundle, assert, driver) {
 			assert.equal(study.getScopeModel('PATIENT').parentIds[0], 'CENTER', 'Scope model "PATIENT" has "CENTER" as a parent');
 		});
 
-		//add event group UNSCHEDULED
-		/*await feature.it('adds a event group', async () => {
-			await driver.click('#tree img[title="Add event group"]');
-			await driver.wait();
-			await driver.type('#event_group_id', 'UNSCHEDULED');
-			await driver.type(await driver.getShadow('#event_group_shortname', 'input'), 'Unscheduled');
-			await driver.type('#event_group_scope_model_id', 'PATIENT');
-			await driver.submit('#edit_event_group_general');
-
-			assert.equal(study.eventGroups.length, 1, 'Event group is added');
-			assert.equal(study.eventGroups.last().id, 'UNSCHEDULED', 'Event group is added with good id');
-			assert.equal(study.eventGroups.last().shortname['en'], 'Unscheduled', 'Event group is added with good shortname');
-			assert.equal(study.getScopeModel('PATIENT').getEventGroups()[0].id, 'UNSCHEDULED', 'Scope model "PATIENT" has a new event group called "SCHEDULING"');
-
-			//add event group SCHEDULING
-			await driver.click('#tree img[title="Add event group"]');
-			await driver.wait();
-			await driver.type('#event_group_id', 'SCHEDULING');
-			await driver.type(await driver.getShadow('#event_group_shortname', 'input'), 'Scheduling');
-			await driver.submit('#edit_event_group_general');
-
-			assert.equal(study.eventGroups.length, 2, 'Event group is added');
-			assert.equal(study.eventGroups.last().id, 'SCHEDULING', 'Event group is added with good id');
-			assert.equal(study.eventGroups.last().shortname['en'], 'Scheduling', 'Event group is added with good shortname');
-		});*/
-
 		await feature.it('adds an event model', ['ADD_EVENT_MODEL'], async () => {
 			//add event model UNEXPECTED
 			await driver.click('#tree ul.scope_model > li:has(a[href="#node=Study:TEST|ScopeModel:PATIENT"]) img[title="Add event model"]');
@@ -395,6 +369,77 @@ export default async function test(bundle, assert, driver) {
 			assert.equal(study.workflowWidgets.length, 1, 'Workflow widget is added');
 			assert.equal(study.workflowWidgets.last().id, 'WORKFLOW_WIDGET_1', 'Workflow widget is added with good id');
 			assert.equal(study.workflowWidgets.last().label['en'], 'Workflow widget 1', 'Workflow widget is added with good label');
+		});
+
+		//add chart
+		await feature.it('adds a chart', ['ADD_CHART'], async () => {
+			await driver.click('#tree img[title="Add chart"]');
+			await driver.wait();
+			await driver.type('#chart_id', 'CHART_1');
+			await driver.type(await driver.getShadow('#chart_shortname', 'input'), 'Chart 1');
+			await driver.submit('#edit_chart_form');
+
+			assert.equal(study.charts.length, 1, 'Chart is added');
+			assert.equal(study.charts.last().id, 'CHART_1', 'Chart is added with good id');
+		});
+
+		//add timeline
+		await feature.it('adds a timeline', ['ADD_TIMELINE_GRAPH'], async () => {
+			await driver.click('#tree img[title="Add timeline"]');
+			await driver.wait();
+			await driver.type('#timeline_graph_id', 'TIMELINE_1');
+			await driver.type(await driver.getShadow('#timeline_graph_shortname', 'input'), 'Timeline 1');
+			await driver.submit('#edit_timeline_graph_form');
+
+			assert.equal(study.timelineGraphs.length, 1, 'Timeline is added');
+			assert.equal(study.timelineGraphs.last().id, 'TIMELINE_1', 'Timeline is added with good id');
+		});
+
+		//add report
+		await feature.it('adds a report', ['ADD_REPORT'], async () => {
+			await driver.click('#tree img[title="Add report"]');
+			await driver.wait();
+			await driver.type('#report_id', 'REPORT_1');
+			await driver.type(await driver.getShadow('#report_shortname', 'input'), 'Report 1');
+			await driver.submit('#edit_report_form');
+
+			assert.equal(study.reports.length, 1, 'Report is added');
+			assert.equal(study.reports.last().id, 'REPORT_1', 'Report is added with good id');
+		});
+
+		//add workflow summary
+		await feature.it('adds a workflow summary', ['ADD_WORKFLOW_SUMMARY'], async () => {
+			await driver.click('#tree img[title="Add workflow summary"]');
+			await driver.wait();
+			await driver.type('#workflow_summary_id', 'WORKFLOW_SUMMARY_1');
+			await driver.submit('#edit_workflow_summary_form');
+
+			assert.equal(study.workflowSummaries.length, 1, 'Workflow summary is added');
+			assert.equal(study.workflowSummaries.last().id, 'WORKFLOW_SUMMARY_1', 'Workflow summary is added with good id');
+		});
+
+		//add cron
+		await feature.it('adds a cron', ['ADD_CRON'], async () => {
+			await driver.click('#tree img[title="Add cron"]');
+			await driver.wait();
+			await driver.type('#cron_id', 'CRON_1');
+			await driver.submit('#edit_cron_form');
+
+			assert.equal(study.crons.length, 1, 'Cron is added');
+			assert.equal(study.crons.last().id, 'CRON_1', 'Cron is added with good id');
+		});
+
+		//add event group
+		await feature.it('adds an event group', ['ADD_EVENT_GROUP'], async () => {
+			await driver.click('#tree ul.scope_model > li:has(a[href="#node=Study:TEST|ScopeModel:PATIENT"]) img[title="Add event group"]');
+			await driver.wait();
+			await driver.type('#event_group_id', 'EVENT_GROUP_1');
+			await driver.type(await driver.getShadow('#event_group_shortname', 'input'), 'Event group 1');
+			await driver.submit('#edit_event_group_form');
+
+			const scope_model = study.getScopeModel('PATIENT');
+			assert.equal(scope_model.eventGroups.length, 1, 'Event group is added');
+			assert.equal(scope_model.eventGroups.last().id, 'EVENT_GROUP_1', 'Event group is added with good id');
 		});
 
 		//add privacy policy
@@ -833,18 +878,6 @@ export default async function test(bundle, assert, driver) {
 			assert.equal(event_model.scopeModel.id, 'SUBJECT', 'Event model is linked on updated scope model');
 		});
 
-		//edit event group SCHEDULING
-		/*await feature.it('edits event group', async () => {
-			await driver.click('#tree ul.event_group > li a[href="#node=Study:TEST|EventGroup:SCHEDULING"]');
-			await driver.wait();
-			await driver.type('#event_group_id', 'PLANNING');
-			await driver.type(await driver.getShadow('#event_group_shortname', 'input'), 'Planning');
-			await driver.submit('#edit_event_group_general');
-
-			assert.equal(study.eventGroups[1].id, 'PLANNING', 'Event group id is modified');
-			assert.equal(study.eventGroups[1].shortname['en'], 'Planning', 'Event group shortname is modified');
-		});*/
-
 		//edit event model UNEXPECTED
 		await driver.click('a[href="#node=Study:TEST|ScopeModel:SUBJECT|EventModel:UNEXPECTED"]');
 		await driver.wait();
@@ -987,6 +1020,66 @@ export default async function test(bundle, assert, driver) {
 		await feature.it('edits workflow widget', ['EDIT_WORKFLOW_WIDGET'], async () => {
 			assert.equal(study.workflowWidgets.last().id, 'WORKFLOW_WIDGET_MODIFIED', 'Workflow widget is modified');
 			assert.equal(study.workflowWidgets.last().label['en'], 'Workflow widget modified', 'Workflow widget label is modified');
+		});
+
+		//edit chart
+		await driver.click('#tree ul.chart > li a[href="#node=Study:TEST|Chart:CHART_1"]');
+		await driver.wait();
+		await driver.type('#chart_id', 'CHART_MODIFIED');
+		await driver.submit('#edit_chart_form');
+
+		await feature.it('edits chart', ['EDIT_CHART'], async () => {
+			assert.equal(study.charts.last().id, 'CHART_MODIFIED', 'Chart is modified');
+		});
+
+		//edit timeline
+		await driver.click('#tree ul.timeline_graph > li a[href="#node=Study:TEST|TimelineGraph:TIMELINE_1"]');
+		await driver.wait();
+		await driver.type('#timeline_graph_id', 'TIMELINE_MODIFIED');
+		await driver.submit('#edit_timeline_graph_form');
+
+		await feature.it('edits timeline', ['EDIT_TIMELINE_GRAPH'], async () => {
+			assert.equal(study.timelineGraphs.last().id, 'TIMELINE_MODIFIED', 'Timeline is modified');
+		});
+
+		//edit report
+		await driver.click('#tree ul.report > li a[href="#node=Study:TEST|Report:REPORT_1"]');
+		await driver.wait();
+		await driver.type('#report_id', 'REPORT_MODIFIED');
+		await driver.submit('#edit_report_form');
+
+		await feature.it('edits report', ['EDIT_REPORT'], async () => {
+			assert.equal(study.reports.last().id, 'REPORT_MODIFIED', 'Report is modified');
+		});
+
+		//edit workflow summary
+		await driver.click('#tree ul.workflow_summary > li a[href="#node=Study:TEST|WorkflowSummary:WORKFLOW_SUMMARY_1"]');
+		await driver.wait();
+		await driver.type('#workflow_summary_id', 'WORKFLOW_SUMMARY_MODIFIED');
+		await driver.submit('#edit_workflow_summary_form');
+
+		await feature.it('edits workflow summary', ['EDIT_WORKFLOW_SUMMARY'], async () => {
+			assert.equal(study.workflowSummaries.last().id, 'WORKFLOW_SUMMARY_MODIFIED', 'Workflow summary is modified');
+		});
+
+		//edit cron
+		await driver.click('#tree ul.cron > li a[href="#node=Study:TEST|Cron:CRON_1"]');
+		await driver.wait();
+		await driver.type('#cron_id', 'CRON_MODIFIED');
+		await driver.submit('#edit_cron_form');
+
+		await feature.it('edits cron', ['EDIT_CRON'], async () => {
+			assert.equal(study.crons.last().id, 'CRON_MODIFIED', 'Cron is modified');
+		});
+
+		//edit event group
+		await driver.click('#tree ul.event_group > li a[href="#node=Study:TEST|ScopeModel:SUBJECT|EventGroup:EVENT_GROUP_1"]');
+		await driver.wait();
+		await driver.type('#event_group_id', 'EVENT_GROUP_MODIFIED');
+		await driver.submit('#edit_event_group_form');
+
+		await feature.it('edits event group', ['EDIT_EVENT_GROUP'], async () => {
+			assert.equal(study.getScopeModel('SUBJECT').eventGroups.last().id, 'EVENT_GROUP_MODIFIED', 'Event group is modified');
 		});
 
 		//edit resource category
@@ -1168,14 +1261,14 @@ export default async function test(bundle, assert, driver) {
 		});
 
 		//delete event group
-		/*await driver.contextMenu('#tree ul.event_group > li a[href="#node=Study:TEST|EventGroup:PLANNING"]');
+		await driver.contextMenu('#tree ul.event_group > li a[href="#node=Study:TEST|ScopeModel:SUBJECT|EventGroup:EVENT_GROUP_MODIFIED"]');
 		await driver.wait();
 		await driver.click('#node_menu_delete');
 		await driver.click('#validate_buttons > li:last-child > button');
 
-		await feature.it('deletes event group', async () => {
-			assert.equal(study.eventGroups.length, 1, 'Event group is deleted');
-		});*/
+		await feature.it('deletes event group', ['DELETE_EVENT_GROUP'], async () => {
+			assert.equal(study.getScopeModel('SUBJECT').eventGroups.length, 0, 'Event group is deleted');
+		});
 
 		//delete scope model SUBJECT
 		await driver.contextMenu('#tree ul.scope_model > li a[href="#node=Study:TEST|ScopeModel:SUBJECT"]');
@@ -1234,6 +1327,56 @@ export default async function test(bundle, assert, driver) {
 
 		await feature.it('deletes workflow widget', ['DELETE_WORKFLOW_WIDGET'], async () => {
 			assert.equal(study.workflowWidgets.length, 0, 'Workflow widget is deleted');
+		});
+
+		//delete chart
+		await driver.contextMenu('#tree ul.chart > li a[href="#node=Study:TEST|Chart:CHART_MODIFIED"]');
+		await driver.wait();
+		await driver.click('#node_menu_delete');
+		await driver.click('#validate_buttons > li:last-child > button');
+
+		await feature.it('deletes chart', ['DELETE_CHART'], async () => {
+			assert.equal(study.charts.length, 0, 'Chart is deleted');
+		});
+
+		//delete timeline
+		await driver.contextMenu('#tree ul.timeline_graph > li a[href="#node=Study:TEST|TimelineGraph:TIMELINE_MODIFIED"]');
+		await driver.wait();
+		await driver.click('#node_menu_delete');
+		await driver.click('#validate_buttons > li:last-child > button');
+
+		await feature.it('deletes timeline', ['DELETE_TIMELINE_GRAPH'], async () => {
+			assert.equal(study.timelineGraphs.length, 0, 'Timeline is deleted');
+		});
+
+		//delete report
+		await driver.contextMenu('#tree ul.report > li a[href="#node=Study:TEST|Report:REPORT_MODIFIED"]');
+		await driver.wait();
+		await driver.click('#node_menu_delete');
+		await driver.click('#validate_buttons > li:last-child > button');
+
+		await feature.it('deletes report', ['DELETE_REPORT'], async () => {
+			assert.equal(study.reports.length, 0, 'Report is deleted');
+		});
+
+		//delete workflow summary
+		await driver.contextMenu('#tree ul.workflow_summary > li a[href="#node=Study:TEST|WorkflowSummary:WORKFLOW_SUMMARY_MODIFIED"]');
+		await driver.wait();
+		await driver.click('#node_menu_delete');
+		await driver.click('#validate_buttons > li:last-child > button');
+
+		await feature.it('deletes workflow summary', ['DELETE_WORKFLOW_SUMMARY'], async () => {
+			assert.equal(study.workflowSummaries.length, 0, 'Workflow summary is deleted');
+		});
+
+		//delete cron
+		await driver.contextMenu('#tree ul.cron > li a[href="#node=Study:TEST|Cron:CRON_MODIFIED"]');
+		await driver.wait();
+		await driver.click('#node_menu_delete');
+		await driver.click('#validate_buttons > li:last-child > button');
+
+		await feature.it('deletes cron', ['DELETE_CRON'], async () => {
+			assert.equal(study.crons.length, 0, 'Cron is deleted');
 		});
 
 		//delete privacy policy

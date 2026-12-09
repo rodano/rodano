@@ -321,6 +321,48 @@
 			</ul>
 		</section>
 	</section>
+	<section id="event-group">
+		<h3>Event group</h3>
+		<section id="add-an-event-group">
+			<h4>Add an event group</h4>
+			<p>It should be possible to add an event group.</p>
+			<h5>Process</h5>
+			<p>The user moves the mouse over the "Event group" entity of a scope model in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates event group settings.</p>
+			<h5>Pre-conditions</h5>
+			<ul>
+				<li>Id of the new event group must not already exist in the scope model.</li>
+			</ul>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>A new event group is added in the configuration ({% requirement "ADD_EVENT_GROUP" %}).</li>
+			</ul>
+		</section>
+		<section id="edit-an-event-group">
+			<h4>Edit an event group</h4>
+			<p>It should be possible to edit an event group.</p>
+			<h5>Process</h5>
+			<p>The user selects an event group in the nodes tree. The application shows an edition panel and the user updates event group settings.</p>
+			<h5>Pre-conditions</h5>
+			<ul>
+				<li>The new event group id must not already exist in the scope model.</li>
+			</ul>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>Event group settings have been updated ({% requirement "EDIT_EVENT_GROUP" %}).</li>
+			</ul>
+		</section>
+		<section id="delete-an-event-group">
+			<h4>Delete an event group</h4>
+			<p>It should be possible to delete an event group.</p>
+			<h5>Process</h5>
+			<p>The user moves the mouse over the event group on the node tree and click on the deletion icon (red cross).</p>
+			<h5>Pre-conditions</h5>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>The event group has been deleted ({% requirement "DELETE_EVENT_GROUP" %}).</li>
+			</ul>
+		</section>
+	</section>
 	<section id="dataset-model">
 		<h3>Dataset model</h3>
 		<section id="add-a-dataset-model">
@@ -690,6 +732,216 @@
 			<h5>Post-conditions</h5>
 			<ul>
 				<li>The workflow widget has been deleted ({% requirement "DELETE_WORKFLOW_WIDGET" %}).</li>
+			</ul>
+		</section>
+	</section>
+	<section id="chart">
+		<h3>Chart</h3>
+		<section id="add-a-chart">
+			<h4>Add a chart</h4>
+			<p>It should be possible to add a chart.</p>
+			<h5>Process</h5>
+			<p>The user moves the mouse over the "Chart" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates chart settings.</p>
+			<h5>Pre-conditions</h5>
+			<ul>
+				<li>Id of the new chart must not already exist in the configuration.</li>
+			</ul>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>A new chart is added in the configuration ({% requirement "ADD_CHART" %}).</li>
+			</ul>
+		</section>
+		<section id="edit-a-chart">
+			<h4>Edit a chart</h4>
+			<p>It should be possible to edit a chart.</p>
+			<h5>Process</h5>
+			<p>The user selects a chart in the nodes tree. The application shows an edition panel and the user updates chart settings.</p>
+			<h5>Pre-conditions</h5>
+			<ul>
+				<li>The new chart id must not already exist in the configuration.</li>
+			</ul>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>Chart settings have been updated ({% requirement "EDIT_CHART" %}).</li>
+			</ul>
+		</section>
+		<section id="delete-a-chart">
+			<h4>Delete a chart</h4>
+			<p>It should be possible to delete a chart.</p>
+			<h5>Process</h5>
+			<p>The user moves the mouse over the chart on the node tree and click on the deletion icon (red cross).</p>
+			<h5>Pre-conditions</h5>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>The chart has been deleted ({% requirement "DELETE_CHART" %}).</li>
+			</ul>
+		</section>
+	</section>
+	<section id="timeline-graph">
+		<h3>Timeline graph</h3>
+		<section id="add-a-timeline-graph">
+			<h4>Add a timeline graph</h4>
+			<p>It should be possible to add a timeline graph.</p>
+			<h5>Process</h5>
+			<p>The user moves the mouse over the "Timeline" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates timeline graph settings.</p>
+			<h5>Pre-conditions</h5>
+			<ul>
+				<li>Id of the new timeline graph must not already exist in the configuration.</li>
+			</ul>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>A new timeline graph is added in the configuration ({% requirement "ADD_TIMELINE_GRAPH" %}).</li>
+			</ul>
+		</section>
+		<section id="edit-a-timeline-graph">
+			<h4>Edit a timeline graph</h4>
+			<p>It should be possible to edit a timeline graph.</p>
+			<h5>Process</h5>
+			<p>The user selects a timeline graph in the nodes tree. The application shows an edition panel and the user updates timeline graph settings.</p>
+			<h5>Pre-conditions</h5>
+			<ul>
+				<li>The new timeline graph id must not already exist in the configuration.</li>
+			</ul>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>Timeline graph settings have been updated ({% requirement "EDIT_TIMELINE_GRAPH" %}).</li>
+			</ul>
+		</section>
+		<section id="delete-a-timeline-graph">
+			<h4>Delete a timeline graph</h4>
+			<p>It should be possible to delete a timeline graph.</p>
+			<h5>Process</h5>
+			<p>The user moves the mouse over the timeline graph on the node tree and click on the deletion icon (red cross).</p>
+			<h5>Pre-conditions</h5>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>The timeline graph has been deleted ({% requirement "DELETE_TIMELINE_GRAPH" %}).</li>
+			</ul>
+		</section>
+	</section>
+	<section id="report">
+		<h3>Report</h3>
+		<section id="add-a-report">
+			<h4>Add a report</h4>
+			<p>It should be possible to add a report.</p>
+			<h5>Process</h5>
+			<p>The user moves the mouse over the "Report" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates report settings.</p>
+			<h5>Pre-conditions</h5>
+			<ul>
+				<li>Id of the new report must not already exist in the configuration.</li>
+			</ul>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>A new report is added in the configuration ({% requirement "ADD_REPORT" %}).</li>
+			</ul>
+		</section>
+		<section id="edit-a-report">
+			<h4>Edit a report</h4>
+			<p>It should be possible to edit a report.</p>
+			<h5>Process</h5>
+			<p>The user selects a report in the nodes tree. The application shows an edition panel and the user updates report settings.</p>
+			<h5>Pre-conditions</h5>
+			<ul>
+				<li>The new report id must not already exist in the configuration.</li>
+			</ul>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>Report settings have been updated ({% requirement "EDIT_REPORT" %}).</li>
+			</ul>
+		</section>
+		<section id="delete-a-report">
+			<h4>Delete a report</h4>
+			<p>It should be possible to delete a report.</p>
+			<h5>Process</h5>
+			<p>The user moves the mouse over the report on the node tree and click on the deletion icon (red cross).</p>
+			<h5>Pre-conditions</h5>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>The report has been deleted ({% requirement "DELETE_REPORT" %}).</li>
+			</ul>
+		</section>
+	</section>
+	<section id="workflow-summary">
+		<h3>Workflow summary</h3>
+		<section id="add-a-workflow-summary">
+			<h4>Add a workflow summary</h4>
+			<p>It should be possible to add a workflow summary.</p>
+			<h5>Process</h5>
+			<p>The user moves the mouse over the "Workflow summary" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates workflow summary settings.</p>
+			<h5>Pre-conditions</h5>
+			<ul>
+				<li>Id of the new workflow summary must not already exist in the configuration.</li>
+			</ul>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>A new workflow summary is added in the configuration ({% requirement "ADD_WORKFLOW_SUMMARY" %}).</li>
+			</ul>
+		</section>
+		<section id="edit-a-workflow-summary">
+			<h4>Edit a workflow summary</h4>
+			<p>It should be possible to edit a workflow summary.</p>
+			<h5>Process</h5>
+			<p>The user selects a workflow summary in the nodes tree. The application shows an edition panel and the user updates workflow summary settings.</p>
+			<h5>Pre-conditions</h5>
+			<ul>
+				<li>The new workflow summary id must not already exist in the configuration.</li>
+			</ul>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>Workflow summary settings have been updated ({% requirement "EDIT_WORKFLOW_SUMMARY" %}).</li>
+			</ul>
+		</section>
+		<section id="delete-a-workflow-summary">
+			<h4>Delete a workflow summary</h4>
+			<p>It should be possible to delete a workflow summary.</p>
+			<h5>Process</h5>
+			<p>The user moves the mouse over the workflow summary on the node tree and click on the deletion icon (red cross).</p>
+			<h5>Pre-conditions</h5>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>The workflow summary has been deleted ({% requirement "DELETE_WORKFLOW_SUMMARY" %}).</li>
+			</ul>
+		</section>
+	</section>
+	<section id="cron">
+		<h3>Cron</h3>
+		<section id="add-a-cron">
+			<h4>Add a cron</h4>
+			<p>It should be possible to add a cron.</p>
+			<h5>Process</h5>
+			<p>The user moves the mouse over the "Cron" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates cron settings.</p>
+			<h5>Pre-conditions</h5>
+			<ul>
+				<li>Id of the new cron must not already exist in the configuration.</li>
+			</ul>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>A new cron is added in the configuration ({% requirement "ADD_CRON" %}).</li>
+			</ul>
+		</section>
+		<section id="edit-a-cron">
+			<h4>Edit a cron</h4>
+			<p>It should be possible to edit a cron.</p>
+			<h5>Process</h5>
+			<p>The user selects a cron in the nodes tree. The application shows an edition panel and the user updates cron settings.</p>
+			<h5>Pre-conditions</h5>
+			<ul>
+				<li>The new cron id must not already exist in the configuration.</li>
+			</ul>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>Cron settings have been updated ({% requirement "EDIT_CRON" %}).</li>
+			</ul>
+		</section>
+		<section id="delete-a-cron">
+			<h4>Delete a cron</h4>
+			<p>It should be possible to delete a cron.</p>
+			<h5>Process</h5>
+			<p>The user moves the mouse over the cron on the node tree and click on the deletion icon (red cross).</p>
+			<h5>Pre-conditions</h5>
+			<h5>Post-conditions</h5>
+			<ul>
+				<li>The cron has been deleted ({% requirement "DELETE_CRON" %}).</li>
 			</ul>
 		</section>
 	</section>
