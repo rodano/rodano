@@ -9,7 +9,7 @@ Whenever you are instructed to adjust your output, update this file accordingly 
 
 ## Backend (`backend/`)
 - Purpose: HTTP REST API, business logic, data model
-- Technology: Java 25, Spring Boot 4.0.1, Maven
+- Technology: Java 25, Spring Boot 4.1.0, Maven
 - Database: MariaDB 13.0 with jOOQ for type-safe SQL
 - Entry point: Spring Boot application with multiple profiles
 
@@ -34,6 +34,11 @@ Key JVM properties (pass with `-Dspring-boot.run.jvmArguments="-D..."`):
 - `rodano.database.name` — database name (default: `rodano`)
 - `spring.datasource.username/password/url` — DB credentials
 - `rodano.environment` — `PROD`, `VAL`, or `DEV`
+
+### Authorization conventions
+- Prefer plain Java permission checks using the existing rights service inside API methods rather than adding authorization annotations.
+- Exception: to restrict an endpoint to users (forbidding robots), use the `@IsUser` annotation (same pattern as `@IsAdmin`).
+- Public endpoints (login, password recovery) must not reveal whether an email belongs to an account. Accepted exception: the login explicitly reports removed and not activated accounts, so these users understand why they can't log in.
 
 ### Code conventions (enforced by Checkstyle)
 - No wildcard imports (`import foo.*` is forbidden)
@@ -61,8 +66,9 @@ mvn test
 ## Frontends (`frontends/`)
 
 ### Main frontend (`frontends/main/`)
+- For the email-change service API, keep the password as the last parameter: `changeEmail(userPk, email, password)`.
 - Purpose: Primary interface for medical staff
-- Technology: TypeScript, Angular 21, Angular Material
+- Technology: TypeScript, Angular 22, Angular Material
 - The TypeScript API model is auto-generated from the backend's OpenAPI spec. Regenerate it with `npm run generate-model` after changing backend DTOs.
 
 ### Configurator (`frontends/configurator/`)
@@ -92,7 +98,18 @@ npm run test
 ## Deployment (`ansible/`)
 - Technology: Ansible
 - Purpose: Automated deployment to remote servers via SSH
-- Entry point: `ansible/debian-setup.yml`; inventory in `ansible/hosts.yml`
+- Entry point: `ansible/site.yml` (run with `ansible-playbook site.yml`); inventory in `ansible/hosts.yml`
+
+# Commit conventions
+- Group commits per topic: backend, frontend and tests of the same feature belong in one commit; do not split a feature into many small commits
+- Keep independent fixes discovered along the way (e.g. a pre-existing bug) in their own commit
+- The first line of a commit message ends with a period `.` when the message has more content; a single-line message may omit it
+- Describe a list of tasks with a `Tasks done:` line followed by one item per line, starting with `-`, with no space after the dash and no uppercase letter:
+	```
+	Tasks done:
+	-task 1 done
+	-task 2 done
+	```
 
 # Formatting conventions
 - Use tabs for indentation across all languages (Java, TypeScript, Python, HTML, etc.)
