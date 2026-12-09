@@ -991,15 +991,17 @@ export default async function test(bundle, assert, driver) {
 			//save configuration
 			await driver.click('#menubar > li > ul > li:nth-child(4) > button');
 			await driver.type('#config_save input[name="description"]', 'First save');
+			const save_started = Date.now();
 			await driver.submit('#config_save > form');
-			//save configuration takes some time
-			await driver.wait(500);
-			const date = new Date();
-			//save operation should take less than a second, but can take less time than the waiting time
+			await driver.waitFor('#config_save:not([open])');
+			const save_completed = Date.now();
 			await driver.click('#menubar > li > ul > li:nth-child(5) > button');
-			await driver.wait();
-			const last_save = Date.parseToFullDisplay(await driver.eval('#config_load_list > li:last-child > time', e => e.textContent));
-			assert.ok(Date.getDifferenceInSeconds(date, last_save) < 1, 'Backups contains date of last save');
+			const backup_time = await driver.waitFor('#config_load_list > li:last-child > time');
+			const backup = backup_time.parentElement;
+			const backup_date = Number(backup.dataset.id);
+			const backup_selector = `#config_load_list > li[data-id="${backup_date}"]`;
+			assert.ok(backup_date >= save_started && backup_date <= save_completed, 'Backups contains date of last save');
+			assert.ok(backup.textContent.includes('TEST - First save'), 'Backup contains the saved study and description');
 			await driver.click('#config_load_close');
 
 			//do some modifications
@@ -1039,10 +1041,11 @@ export default async function test(bundle, assert, driver) {
 			//go to a validator
 			//await driver.click(await driver.get('#tree ul.validator > li:nth-child(12) a[href="#node=Study:TEST|Validator:REQUIRED"]'));
 
-			//reload configuration
+			//reload the same backup even if an automatic backup has been created since the save
 			await driver.click('#menubar > li > ul > li:nth-child(5) > button');
-			await driver.wait(500);
-			await driver.click('#config_load_list > li:last-child');
+			await driver.waitFor(backup_selector);
+			await driver.click(backup_selector);
+			await driver.waitFor('#config_load:not([open])');
 			await driver.wait();
 			await driver.click('#tree_collapse_all');
 			//check model has not been altered
@@ -1087,8 +1090,7 @@ export default async function test(bundle, assert, driver) {
 			//reset history
 			await driver.click('#menubar > li > ul > li:nth-child(5) > button');
 			await driver.click('#config_load_reset');
-			//let time for backups to be deleted
-			await driver.wait(1000);
+			await driver.waitFor('#config_load_reset:not([disabled])');
 			assert.equal(await driver.eval('#config_load_list', e => e.childNodes.length), 0 ,'All backups have been deleted after a reset');
 			await driver.click('#config_load_close');
 		});

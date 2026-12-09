@@ -70,6 +70,24 @@ export class Driver {
 			}
 		});
 	}
+	/**
+	 * @param {string} selector - Selector of the element to wait for
+	 * @param {number} [timeout] - Maximum wait in milliseconds
+	 * @returns {Promise<Element>} - The matching element
+	 */
+	async waitFor(selector, timeout = 5000) {
+		const deadline = this.window.performance.now() + timeout;
+		while(true) {
+			const element = this.document.querySelector(selector);
+			if(element) {
+				return element;
+			}
+			if(this.window.performance.now() >= deadline) {
+				this.throwError(`Timed out waiting for selector ${selector}`);
+			}
+			await this.wait(25);
+		}
+	}
 	//get an element in the page
 	//element must be visible except if hidden is set to true in options
 	async get(selector, options) {

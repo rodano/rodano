@@ -4,6 +4,7 @@
 	"bundles" : [
 		{"test" : "tools/custom_extension.test.js"},
 		{"test" : "tools/partial_date.test.js"},
-		{"dom" : true, "test" : "tools/custom_dom_extension.test.js"}
+		{"dom" : true, "test" : "tools/custom_dom_extension.test.js"},
+		{"dom" : true, "test" : "basic-tools/driver.test.js"}
 	]
 }
