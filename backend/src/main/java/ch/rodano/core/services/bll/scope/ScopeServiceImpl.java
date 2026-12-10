@@ -300,11 +300,11 @@ public class ScopeServiceImpl implements ScopeService {
 
 		//lock descendants scopes
 		final var rationale = "Lock ancestor scope " + scope.getShortname();
-		final var descendants = scopeRelationService.getAllEnabledDescendants(scope).stream()
-			.filter(s -> !s.getLocked())
-			.toList();
+		final var descendants = scopeRelationService.getAllEnabledDescendants(scope);
 		for(final var descendant : descendants) {
-			lockScope(descendant, context, rationale);
+			if(!descendant.getLocked()) {
+				lockScope(descendant, context, rationale);
+			}
 			eventService.getAll(descendant).stream()
 				.filter(e -> !e.getLocked())
 				.forEach(e -> eventService.lock(descendant, e, context, rationale));
@@ -321,11 +321,11 @@ public class ScopeServiceImpl implements ScopeService {
 
 		//unlock descendants scopes
 		final var rationale = "Unlock ancestor scope " + scope.getShortname();
-		final var descendants = scopeRelationService.getAllEnabledDescendants(scope).stream()
-			.filter(Scope::getLocked)
-			.toList();
+		final var descendants = scopeRelationService.getAllEnabledDescendants(scope);
 		for(final var descendant : descendants) {
-			unlockScope(descendant, context, rationale);
+			if(descendant.getLocked()) {
+				unlockScope(descendant, context, rationale);
+			}
 			eventService.getAll(descendant).stream()
 				.filter(Event::getLocked)
 				.forEach(e -> eventService.unlock(descendant, e, context, rationale));

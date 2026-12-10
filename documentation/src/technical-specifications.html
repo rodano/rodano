@@ -873,8 +873,7 @@
 		modifications to the event itself, to its datasets and fields (tested in {% requirement "EVENT_LOCK" %}). Locking a scope locks the scope itself, its
 		events and all its descendant scopes and their events. A locked scope or event can be unlocked at any time by an
 		authorized user. When a scope is unlocked, all of its events and descendant scopes are unlocked (tested in {% requirement "SCOPE_LOCK" %}).</p>
-	<p>Note that when a scope is locked, all its descendant scopes are locked, but this doesn’t prevent the descendant
-		scopes from being unlocked individually at any time.</p>
+	<p>Scope locking and unlocking propagate through the currently enabled descendant relations; they do not establish an inherited lock checked dynamically on every request. An authorized user can unlock a descendant scope or an event individually while its parent scope remains locked. A later lock or unlock of the parent applies that state to descendant scopes and their events again, even if a descendant scope already has that state. Unlocking a scope also unlocks events and descendants that were locked individually; the system does not track the origin of a lock.</p>
 </section>
 <section id="users">
 	<h2>Users</h2>
