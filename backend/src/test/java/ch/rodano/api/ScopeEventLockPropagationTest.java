@@ -11,6 +11,7 @@ import ch.rodano.test.SpringTestConfiguration;
 import ch.rodano.test.TestHelperService;
 import ch.rodano.test.TransactionalControllerTest;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -25,6 +26,20 @@ public class ScopeEventLockPropagationTest extends TransactionalControllerTest {
 	private EventDAOService eventDAOService;
 	@Autowired
 	private ScopeDAOService scopeDAOService;
+
+	@Test
+	public void descendantCanBeUnlockedAndEditedWhileAncestorRemainsLocked() {
+		final var center = testHelperService.createCenter(context);
+		final var patient = testHelperService.createPatient(center, context);
+		client.put().uri("/scopes/{scopePk}/lock", center.getPk()).exchange().expectStatus().isOk();
+		client.put().uri("/scopes/{scopePk}/unlock", patient.getPk()).exchange().expectStatus().isOk();
+		unitOfWorkService.clear();
+		assertEquals(true, scopeDAOService.getScopeByPk(center.getPk()).getLocked());
+		assertEquals(false, scopeDAOService.getScopeByPk(patient.getPk()).getLocked());
+		client.post().uri("/scopes/{scopePk}/datasets", patient.getPk())
+			.body(java.util.Map.of("id", "unlocked-dataset", "modelId", "DMT_GRID", "fields", java.util.List.of()))
+			.exchange().expectStatus().isCreated();
+	}
 
 	@Test
 	public void lockingParentLocksEventsOfAlreadyLockedDescendant() {
