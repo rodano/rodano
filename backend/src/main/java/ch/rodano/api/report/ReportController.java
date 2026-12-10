@@ -30,6 +30,7 @@ import ch.rodano.core.services.bll.role.RoleService;
 import ch.rodano.core.services.bll.study.StudyService;
 import ch.rodano.core.services.dao.scope.ScopeDAOService;
 import ch.rodano.core.utils.RightsService;
+import ch.rodano.core.utils.UtilsService;
 
 @Tag(name = "Report", description = "Get data reports")
 @RestController
@@ -39,6 +40,7 @@ import ch.rodano.core.utils.RightsService;
 public class ReportController extends AbstractSecuredController {
 	private final ReportService reportService;
 	private final ScopeDAOService scopeDAOService;
+	private final UtilsService utilsService;
 
 	public ReportController(
 		final RequestContextService requestContextService,
@@ -47,11 +49,13 @@ public class ReportController extends AbstractSecuredController {
 		final RoleService roleService,
 		final RightsService rightsService,
 		final ReportService reportService,
-		final ScopeDAOService scopeDAOService
+		final ScopeDAOService scopeDAOService,
+		final UtilsService utilsService
 	) {
 		super(requestContextService, studyService, actorService, roleService, rightsService);
 		this.reportService = reportService;
 		this.scopeDAOService = scopeDAOService;
+		this.utilsService = utilsService;
 	}
 
 	@Operation(summary = "Get the transfers report")
@@ -71,6 +75,7 @@ public class ReportController extends AbstractSecuredController {
 		final Collection<Scope> scopes = new ArrayList<>();
 		if(scopePk.isPresent()) {
 			final var scope = scopeDAOService.getScopeByPk(scopePk.get());
+			utilsService.checkNotNull(Scope.class, scope, scopePk.get());
 			currentRoles = currentActiveRoles(scope);
 			rightsService.checkRight(currentActor, currentRoles, FeatureStatic.EXPORT);
 			scopes.add(scope);
@@ -103,6 +108,7 @@ public class ReportController extends AbstractSecuredController {
 		final Collection<Scope> scopes = new ArrayList<>();
 		if(scopePk.isPresent()) {
 			final var scope = scopeDAOService.getScopeByPk(scopePk.get());
+			utilsService.checkNotNull(Scope.class, scope, scopePk.get());
 			currentRoles = currentActiveRoles(scope);
 			rightsService.checkRight(currentActor, currentRoles, FeatureStatic.EXPORT);
 			scopes.add(scope);
