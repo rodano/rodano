@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import ch.rodano.api.dataset.DatasetSubmissionDTO;
 import ch.rodano.api.dataset.DatasetUpdateDTO;
 import ch.rodano.api.dto.RationaleDTO;
 import ch.rodano.api.field.FieldUpdateDTO;
@@ -17,6 +18,7 @@ import ch.rodano.core.model.scope.Scope;
 import ch.rodano.core.services.bll.dataset.DatasetService;
 import ch.rodano.core.services.bll.event.EventService;
 import ch.rodano.core.services.bll.field.FieldService;
+import ch.rodano.core.services.bll.form.FormService;
 import ch.rodano.core.services.dao.event.EventDAOService;
 import ch.rodano.core.services.dao.field.FieldDAOService;
 import ch.rodano.core.services.dao.scope.ScopeDAOService;
@@ -51,6 +53,9 @@ public class ScopeLockControllerTest extends TransactionalControllerTest {
 
 	@Autowired
 	private ScopeDAOService scopeDAOService;
+
+	@Autowired
+	private FormService formService;
 
 	private Scope center;
 	private Scope patient;
@@ -185,6 +190,35 @@ public class ScopeLockControllerTest extends TransactionalControllerTest {
 			.exchange().expectStatus().isOk();
 		unitOfWorkService.clear();
 		assertEquals("Visit note", fieldDAOService.getFieldByPk(field.getPk()).getValue());
+	}
+
+	@Test
+	@DisplayName("A locked scope prevents form submissions until unlocked")
+	@Tag("SCOPE_LOCK")
+	public void lockedScopePreventsFormSubmissions() {
+		final var model = studyService.getStudy().getDatasetModel("VISIT_DOCUMENTATION");
+		final var dataset = datasetService.get(event, model);
+		final var field = fieldService.get(dataset, model.getFieldModel("COMMENT"));
+		final var originalValue = field.getValue();
+		final var form = formService.getAll(event).stream()
+			.filter(candidate -> candidate.getFormModel().getDatasetModels().contains(model)).findFirst().orElseThrow();
+		final var submission = new DatasetSubmissionDTO();
+		submission.setUpdatedDatasets(List.of(updateField(dataset, "COMMENT", "Form note")));
+		submission.setNewDatasets(List.of());
+		submission.setRemovedDatasets(java.util.Map.of());
+		submission.setRestoredDatasets(List.of());
+
+		client.put().uri("/scopes/{scopePk}/lock", patient.getPk()).exchange().expectStatus().isOk();
+		client.put().uri("/scopes/{scopePk}/events/{eventPk}/forms/{formPk}", patient.getPk(), event.getPk(), form.getPk())
+			.body(submission).exchange().expectStatus().isBadRequest();
+		unitOfWorkService.clear();
+		assertEquals(originalValue, fieldDAOService.getFieldByPk(field.getPk()).getValue());
+
+		client.put().uri("/scopes/{scopePk}/unlock", patient.getPk()).exchange().expectStatus().isOk();
+		client.put().uri("/scopes/{scopePk}/events/{eventPk}/forms/{formPk}", patient.getPk(), event.getPk(), form.getPk())
+			.body(submission).exchange().expectStatus().isOk();
+		unitOfWorkService.clear();
+		assertEquals("Form note", fieldDAOService.getFieldByPk(field.getPk()).getValue());
 	}
 
 	private DatasetUpdateDTO updateField(final Dataset dataset, final String modelId, final String value) {
