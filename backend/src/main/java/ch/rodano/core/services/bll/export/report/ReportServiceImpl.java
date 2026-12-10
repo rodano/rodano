@@ -151,7 +151,7 @@ public class ReportServiceImpl implements ReportService {
 				line[i++] = record.get(EVENT.PK).toString();
 				final var eventModelId = record.get(EVENT.EVENT_MODEL_ID);
 				final var eventModel = scopeModel.getEventModel(eventModelId);
-				//TODO this is a hack while some visits exist only to display scope information
+				// Scope documentation is not visit data: require at least one clinical dataset model.
 				if(eventModel.getDatasetModels().stream().allMatch(DatasetModel::isScopeDocumentation)) {
 					continue;
 				}

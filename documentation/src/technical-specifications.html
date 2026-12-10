@@ -1101,7 +1101,7 @@
 		<p>These CSV reports are generated for a scope model, on the scope given in <code>scopePk</code> or on all the root scopes of the actor. They require the <code>EXPORT</code> feature on the scope.</p>
 		<ul>
 			<li><strong>Transfers</strong> (<code>GET /reports/transfers</code>): lists the scopes that have been <a href="#user-rights-on-scopes">transferred</a>, that is the enabled scopes with more than one relation to a scope of the default parent model. Each relation is a row with the scope, the parent, and the relation start and stop dates.</li>
-			<li><strong>Events</strong> (<code>GET /reports/events</code>): lists the events that have an expected date, with the default parent of the scope, the scope, the event, its expected date, date and end date, and whether it is removed. Events whose dataset models all contain scope documentation are skipped.</li>
+			<li><strong>Events</strong> (<code>GET /reports/events</code>): lists the events that have an expected date, with the default parent of the scope, the scope, the event, its expected date, date and end date, and whether it is removed. An event must have at least one dataset model that is not scope documentation: documentation-only events and events with no dataset models are skipped, while events mixing scope documentation and clinical datasets are included. This keeps scope-information display events out of the visit report; the existing dataset-model configuration determines inclusion, without a separate report setting.</li>
 		</ul>
 	</section>
 	<section id="workflow-summaries">
