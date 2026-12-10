@@ -106,6 +106,9 @@ public class EventController extends AbstractSecuredController {
 		final var acl = rightsService.getACL(currentActor(), scope);
 		acl.checkRight(scope.getScopeModel(), Rights.READ);
 		acl.checkRight(event.getEventModel(), Rights.READ);
+		if(scope.isRemoved() || event.isRemoved()) {
+			acl.checkRight(FeatureStatic.MANAGE_REMOVED_DATA);
+		}
 
 		return eventDTOService.createDTO(scope, event, acl);
 	}

@@ -191,6 +191,9 @@ public class DatasetController extends AbstractSecuredController {
 		acl.checkRight(scope.getScopeModel(), Rights.READ);
 		event.ifPresent(e -> acl.checkRight(e.getEventModel(), Rights.READ));
 		acl.checkRight(dataset.getDatasetModel(), Rights.READ);
+		if(scope.isRemoved() || event.map(Event::isRemoved).orElse(false) || dataset.isRemoved()) {
+			acl.checkRight(FeatureStatic.MANAGE_REMOVED_DATA);
+		}
 
 		return datasetDTOService.createDTO(scope, event, dataset, acl);
 	}
