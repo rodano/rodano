@@ -1053,7 +1053,7 @@
 	<ul>
 		<li><code>PUT /epro/{scopePk}/invite</code> creates a robot named after the scope’s ID and assigns the configured ePRO profile on that scope. It returns invitation data containing the scope, server URL and key; the endpoint does not itself send an invitation email.</li>
 		<li>Inviting an already active robot reuses its key. Inviting a previously removed robot restores it and generates a new key.</li>
-		<li><code>PUT /epro/{scopePk}/revoke</code> removes the corresponding robot. Subject requests remain subject to the robot’s scope/profile rights.</li>
+		<li><code>PUT /epro/{scopePk}/revoke</code> removes the corresponding robot, so its credentials no longer authenticate. Reinviting the scope restores the robot with a new key; the old key remains invalid (tested in {% requirement "EPRO_SUBJECT_ACCESS", "/technical-specifications/" %}). While access is active, subject requests remain subject to the robot’s scope/profile rights.</li>
 		<li>The deprecated public <code>POST /epro/robot</code> endpoint resolves a key to robot and scope information for clients that need the robot name for Basic authentication.</li>
 	</ul>
 	<p>Current invitation keys contain eight hexadecimal characters and are reusable credentials, not expiring one-time activation links. The current controller does not rate-limit key lookup. Stronger credentials, rotation and rate limiting remain security work, not guarantees of this invitation mechanism.</p>

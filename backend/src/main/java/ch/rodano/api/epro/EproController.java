@@ -146,6 +146,7 @@ public class EproController extends AbstractSecuredController {
 		checkEproEnabled();
 
 		final var scope = scopeDAOService.getScopeByPk(scopePk);
+		utilsService.checkNotNull(Scope.class, scope, scopePk);
 
 		//check rights
 		final var acl = rightsService.getACL(currentActor(), scope);
