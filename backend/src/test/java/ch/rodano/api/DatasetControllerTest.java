@@ -15,6 +15,7 @@ import org.springframework.core.ParameterizedTypeReference;
 
 import ch.rodano.api.dataset.DatasetDTO;
 import ch.rodano.api.dataset.DatasetUpdateDTO;
+import ch.rodano.api.dto.RationaleDTO;
 import ch.rodano.api.field.FieldUpdateDTO;
 import ch.rodano.core.services.dao.scope.ScopeDAOService;
 import ch.rodano.test.ControllerTest;
@@ -68,7 +69,8 @@ public class DatasetControllerTest extends ControllerTest {
 			.getFirst();
 
 		client.put()
-			.uri("/scopes/{scopePk}/datasets/{datasetPk}/remove?rationale={rationale}", patient.getPk(), dataset.getPk(), "Remove not multiple dataset")
+			.uri("/scopes/{scopePk}/datasets/{datasetPk}/remove", patient.getPk(), dataset.getPk())
+			.body(new RationaleDTO("Remove not multiple dataset"))
 			.exchange()
 			.expectStatus().isForbidden();
 

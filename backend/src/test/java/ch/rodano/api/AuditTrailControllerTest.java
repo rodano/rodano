@@ -410,7 +410,8 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 		final var datasetPk = dataset.getPk();
 		final var createdHistoryCount = datasetDAOService.getAuditTrails(dataset, Optional.empty(), Optional.empty()).size();
 
-		client.put().uri("/scopes/{scopePk}/datasets/{datasetPk}/remove?rationale={rationale}", patient.getPk(), datasetPk, rationale)
+		client.put().uri("/scopes/{scopePk}/datasets/{datasetPk}/remove", patient.getPk(), datasetPk)
+			.body(new RationaleDTO(rationale))
 			.exchange().expectStatus().isBadRequest();
 		unitOfWorkService.clear();
 		assertAll(
@@ -421,7 +422,8 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 		datasetService.delete(patient, Optional.empty(), dataset, context, "Remove dataset for rationale validation");
 		unitOfWorkService.clear();
 		final var removedHistoryCount = datasetDAOService.getAuditTrails(dataset, Optional.empty(), Optional.empty()).size();
-		client.put().uri("/scopes/{scopePk}/datasets/{datasetPk}/restore?rationale={rationale}", patient.getPk(), datasetPk, rationale)
+		client.put().uri("/scopes/{scopePk}/datasets/{datasetPk}/restore", patient.getPk(), datasetPk)
+			.body(new RationaleDTO(rationale))
 			.exchange().expectStatus().isBadRequest();
 		unitOfWorkService.clear();
 		assertAll(

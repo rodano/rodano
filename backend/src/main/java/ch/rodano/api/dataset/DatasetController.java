@@ -36,6 +36,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import ch.rodano.api.controller.AbstractSecuredController;
 import ch.rodano.api.controller.form.exception.DatasetSubmissionException;
+import ch.rodano.api.dto.RationaleDTO;
 import ch.rodano.api.exception.http.ForbiddenArgumentException;
 import ch.rodano.api.form.BlockingErrorsDTO;
 import ch.rodano.api.request.context.RequestContextService;
@@ -318,7 +319,7 @@ public class DatasetController extends AbstractSecuredController {
 		@PathVariable("scopePk") final Long scopePk,
 		@PathVariable("eventPk") final Optional<Long> eventPk,
 		@PathVariable("datasetPk") final Long datasetPk,
-		@RequestParam("rationale") final String rationale
+		@Valid @RequestBody final RationaleDTO rationale
 	) {
 		final var scope = scopeDAOService.getScopeByPk(scopePk);
 		final var event = eventPk.map(eventDAOService::getEventByPk);
@@ -337,7 +338,7 @@ public class DatasetController extends AbstractSecuredController {
 			throw new ForbiddenArgumentException(String.format("Dataset %d cannot be removed because it's not a multiple dataset", dataset.getPk()));
 		}
 
-		datasetService.delete(scope, event, dataset, currentContext(), rationale);
+		datasetService.delete(scope, event, dataset, currentContext(), rationale.message());
 
 		return datasetDTOService.createDTO(scope, event, dataset, acl);
 	}
@@ -350,7 +351,7 @@ public class DatasetController extends AbstractSecuredController {
 		@PathVariable("scopePk") final Long scopePk,
 		@PathVariable("eventPk") final Optional<Long> eventPk,
 		@PathVariable("datasetPk") final Long datasetPk,
-		@RequestParam("rationale") final String rationale
+		@Valid @RequestBody final RationaleDTO rationale
 	) {
 		final var scope = scopeDAOService.getScopeByPk(scopePk);
 		final var event = eventPk.map(eventDAOService::getEventByPk);
@@ -370,7 +371,7 @@ public class DatasetController extends AbstractSecuredController {
 			throw new ForbiddenArgumentException(String.format("Dataset %d cannot be restored because it's not a multiple dataset", dataset.getPk()));
 		}
 
-		datasetService.restore(scope, event, dataset, currentContext(), rationale);
+		datasetService.restore(scope, event, dataset, currentContext(), rationale.message());
 
 		return datasetDTOService.createDTO(scope, event, dataset, acl);
 	}
