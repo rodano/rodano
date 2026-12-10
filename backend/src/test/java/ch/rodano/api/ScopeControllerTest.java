@@ -1,6 +1,7 @@
 package ch.rodano.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,6 +28,20 @@ public class ScopeControllerTest extends ControllerTest {
 	@BeforeEach
 	public void setup() {
 		frenchPatient1 = scopeDAOService.getScopeByCode("FR-01-01");
+	}
+
+	@Test
+	@DisplayName("Users cannot remove scopes outside their role scopes")
+	@Tag("SCOPE_ACCESS")
+	public void scopeRemovalIsRestrictedToRoleScopes() {
+		final var foreignPatient = scopeDAOService.getScopeByCode("AT-01-01");
+		authenticate(CENTER_INVESTIGATOR_EMAIL);
+
+		client.put().uri("/scopes/{scopePk}/remove", foreignPatient.getPk())
+			.body(new ch.rodano.api.dto.RationaleDTO("Unauthorized removal"))
+			.exchange().expectStatus().isUnauthorized();
+		unitOfWorkService.clear();
+		assertFalse(scopeDAOService.getScopeByPk(foreignPatient.getPk()).isRemoved());
 	}
 
 	@Test

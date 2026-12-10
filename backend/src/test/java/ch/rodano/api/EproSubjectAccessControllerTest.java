@@ -1,6 +1,7 @@
 package ch.rodano.api;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -20,6 +21,9 @@ import ch.rodano.test.TransactionalControllerTest;
 public class EproSubjectAccessControllerTest extends TransactionalControllerTest {
 	@Autowired
 	private TestHelperService testHelperService;
+
+	@Autowired
+	private ch.rodano.core.services.dao.scope.ScopeDAOService scopeDAOService;
 
 	@Test
 	@DisplayName("An ePRO subject can access only their assigned patient scope")
@@ -47,5 +51,11 @@ public class EproSubjectAccessControllerTest extends TransactionalControllerTest
 		client.get().uri("/scopes/{scopePk}", otherPatient.getPk())
 			.header(HttpHeaders.AUTHORIZATION, authorization)
 			.exchange().expectStatus().isUnauthorized();
+		client.put().uri("/scopes/{scopePk}/remove", otherPatient.getPk())
+			.header(HttpHeaders.AUTHORIZATION, authorization)
+			.body(new ch.rodano.api.dto.RationaleDTO("Cross-subject removal"))
+			.exchange().expectStatus().isUnauthorized();
+		unitOfWorkService.clear();
+		assertFalse(scopeDAOService.getScopeByPk(otherPatient.getPk()).isRemoved());
 	}
 }
