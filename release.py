@@ -56,7 +56,6 @@ def release_branch(version):
 # support hyphens, so dm-reporter uses .9000 for dev.
 DEV_POM_VERSION = 'DEV-SNAPSHOT'
 DEV_FRONTEND_VERSION = '0.0.0-dev'
-DEV_R_VERSION = '0.0.0.9000'
 
 
 class ReleaseError(Exception):
@@ -230,17 +229,19 @@ def bump_json_version(path, version, occurrences=1):
 
 def r_version(version):
 	"""Convert semantic version to R-compatible format.
-	
-	R packages don't support hyphens in versions:
-	- 1.0.0-SNAPSHOT → 1.0.0.9000
-	- 1.0.0-rc.N → 1.0.0.N
-	- 1.0.0 → 1.0.0
+
+	R package versions only allow numeric components 
+	(non-numeric pre-release tags like -SNAPSHOT or -rc are invalid):
+	- 1.0.0-SNAPSHOT -> 1.0.0.9000
+	- 1.0.0-rc.N     -> 1.0.0.(9000+N) (e.g., rc.1 -> 1.0.0.9001, rc.2 -> 1.0.0.9002)
+	- 1.0.0          -> 1.0.0
 	"""
 	if version.endswith('-SNAPSHOT'):
 		return version.replace('-SNAPSHOT', '.9000')
 	match = re.match(r'^(.+?)-rc\.(\d+)$', version)
 	if match:
-		return f'{match.group(1)}.{match.group(2)}'
+		rc_number = int(match.group(2))
+		return f'{match.group(1)}.{9000 + rc_number}'
 	return version
 
 
@@ -271,14 +272,14 @@ def bump_all_versions(version):
 	bump_description_version(DM_REPORTER_DESCRIPTION, version)
 
 
-def bump_dev_placeholder_versions():
+def bump_dev_placeholder_versions(version):
 	"""Reset dev to its fixed placeholder versions (POM and frontends differ)."""
 	bump_pom(DEV_POM_VERSION)
 	for frontend in FRONTENDS:
 		directory = ROOT / 'frontends' / frontend
 		bump_json_version(directory / 'package.json', DEV_FRONTEND_VERSION)
 		bump_json_version(directory / 'package-lock.json', DEV_FRONTEND_VERSION, occurrences=2)
-	bump_description_version(DM_REPORTER_DESCRIPTION, DEV_R_VERSION)
+	bump_description_version(DM_REPORTER_DESCRIPTION, f'{version}.9000')
 
 
 def changed_version_files():
@@ -454,7 +455,7 @@ def procedure_release(version, assume_yes):
 	git('merge', '--no-ff', '--no-commit', MAIN_BRANCH, mutating=True)
 	# The merge just brought in main's released (non-SNAPSHOT) version files;
 	# dev never carries a semantic version, so reset it to the placeholders before committing.
-	bump_dev_placeholder_versions()
+	bump_dev_placeholder_versions(version)
 	git('add', *changed_version_files(), mutating=True)
 	git('commit', '-m', f'Back-merge release {version} into {DEV_BRANCH}', mutating=True)
 	git('push', REMOTE, DEV_BRANCH, mutating=True)
