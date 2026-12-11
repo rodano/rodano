@@ -85,6 +85,13 @@ jobs:
         shell: bash
         run: mvn -B verify -Drodano.database.port=3307
 
+      - name: Store OpenAPI specification
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-openapi
+          path: backend/target/openapi.json
+          if-no-files-found: error
+
       # generate and transform test report
       - name: Merge all test reports
         uses: $/.github/actions/junit-report-merger

@@ -40,10 +40,17 @@ jobs:
           pattern: '*-test-report*'
           path: test-reports
 
+      - name: Download OpenAPI specification
+        uses: actions/download-artifact@v8
+        with:
+          name: backend-openapi
+          path: openapi
+
       # artifacts contain files with generic names that must be made unique to be attached to the release
-      - name: Rename test reports
+      - name: Prepare release assets
         run: |
           mkdir release-assets
+          cp openapi/openapi.json "release-assets/openapi-$GITHUB_REF_NAME.json"
           for module in backend frontend-main frontend-configurator; do
             report=$(find test-reports/$module-test-report* -name results.pdf)
             cp "$report" "release-assets/$module-test-report-$GITHUB_REF_NAME.pdf"

@@ -34,6 +34,18 @@ mvn spring-boot:run -Dspring-boot.run.jvmArguments="-Drodano.config=/path/to/con
 
 On startup, the API automatically migrates the database to the latest version (see [Database migrations](#database-migrations)). If a migration fails, the startup is aborted to avoid running on a partially migrated database.
 
+### OpenAPI specification
+
+The API exposes its OpenAPI specification as JSON at `/api-docs` and Swagger UI at `/api-docs.html`.
+
+To export the specification locally, run the following command against a dedicated test database (the test suite resets its content):
+
+```sh
+mvn test -Dtest=OpenAPIControllerTest
+```
+
+The test checks the specification and writes it to `target/openapi.json`. CI stores this file as the `backend-openapi` artifact and attaches it to GitHub releases as `openapi-<tag>.json`.
+
 ### Database
 
 This profile initializes a blank database with everything required to start the application:
