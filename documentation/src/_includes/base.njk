@@ -18,42 +18,49 @@
 		</header>
 		<div class="content">
 			<aside>
-				<nav>
-					<ol>
-						<!-- do no use a loop here to have full control over the order -->
+				<nav aria-label="Documentation">
+					<ul>
 						<li>
-							<a {% if page.url == "/vision/" %} aria-current="page" {% endif %} href="/vision/">Vision</a>
+							<span class="navigation-group-label">Overview</span>
+							<ul>
+								<li><a {% if page.url == "/vision/" %} aria-current="page" {% endif %} href="/vision/">Vision</a></li>
+								<li><a {% if page.url == "/system-description/" %} aria-current="page" {% endif %} href="/system-description/">System description</a></li>
+							</ul>
 						</li>
 						<li>
-							<a {% if page.url == "/system-description/" %} aria-current="page" {% endif %} href="/system-description/">System description</a>
+							<span class="navigation-group-label">Product specifications</span>
+							<ul>
+								<li><a {% if page.url == "/technical-specifications/" %} aria-current="page" {% endif %} href="/technical-specifications/">Technical specifications</a></li>
+								<li>
+									<span class="navigation-group-label navigation-subgroup-label">Configurator</span>
+									<ul>
+										<li><a {% if page.url == "/configurator/technical-specifications/" %} aria-current="page" {% endif %} href="/configurator/technical-specifications/">Technical specifications</a></li>
+										<li><a {% if page.url == "/configurator/node-templates-specifications/" %} aria-current="page" {% endif %} href="/configurator/node-templates-specifications/">Node templates specifications</a></li>
+									</ul>
+								</li>
+							</ul>
 						</li>
 						<li>
-							<a {% if page.url == "/design-conventions/" %} aria-current="page" {% endif %} href="/design-conventions/">Design conventions</a>
+							<span class="navigation-group-label">Requirements and evidence</span>
+							<ul>
+								<li><a {% if page.url == "/requirements/" %} aria-current="page" {% endif %} href="/requirements/">Requirement inventory</a></li>
+								<li><a {% if page.url == "/traceability-matrix/" %} aria-current="page" {% endif %} href="/traceability-matrix/">Traceability matrix</a></li>
+							</ul>
 						</li>
 						<li>
-							<span>Diagrams</span>
-							<ol>
+							<span class="navigation-group-label">Architecture</span>
+							<ul>
 								<li><a{% if page.url == "/configuration-class-diagram/" %} aria-current="page"{% endif %} href="/configuration-class-diagram/">Configuration diagram</a></li>
 								<li><a{% if page.url == "/domain-class-diagram/" %} aria-current="page"{% endif %} href="/domain-class-diagram/">Domain diagram</a></li>
-							</ol>
+							</ul>
 						</li>
 						<li>
-							<a {% if page.url == "/technical-specifications/" %} aria-current="page" {% endif %} href="/technical-specifications/">Technical specifications</a>
+							<span class="navigation-group-label">Development</span>
+							<ul>
+								<li><a {% if page.url == "/design-conventions/" %} aria-current="page" {% endif %} href="/design-conventions/">Design conventions</a></li>
+							</ul>
 						</li>
-						<li>
-							<a {% if page.url == "/requirements/" %} aria-current="page" {% endif %} href="/requirements/">Requirement inventory</a>
-						</li>
-						<li>
-							<a {% if page.url == "/traceability-matrix/" %} aria-current="page" {% endif %} href="/traceability-matrix/">Traceability matrix</a>
-						</li>
-						<li>
-							<span>Configurator</span>
-							<ol>
-								<li><a {% if page.url == "/configurator/technical-specifications/" %} aria-current="page" {% endif %} href="/configurator/technical-specifications/">Technical specifications</a></li>
-								<li><a {% if page.url == "/configurator/node-templates-specifications/" %} aria-current="page" {% endif %} href="/configurator/node-templates-specifications/">Node templates specifications</a></li>
-							</ol>
-						</li>
-					</ol>
+					</ul>
 				</nav>
 			</aside>
 			<main>

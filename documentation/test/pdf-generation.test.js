@@ -100,7 +100,9 @@ test('PDF generation', async t => {
 		assert.ok(inventory.requirements.find(requirement => requirement.name === 'USER_ID').regulations.some(reference => reference.id === 'us-electronic-records-access'));
 		const inventoryPage = await readFile(path.join(documentation, '_site', 'requirements', 'index.html'), 'utf8');
 		assert.match(inventoryPage, /<main>\s*<h1>Requirement inventory<\/h1>/);
-		assert.match(inventoryPage, /<aside>\s*<nav>/);
+		assert.match(inventoryPage, /<aside>\s*<nav aria-label="Documentation">\s*<ul>/);
+		assert.match(inventoryPage, /<span class="navigation-group-label">Overview<\/span>[\s\S]*<span class="navigation-group-label">Product specifications<\/span>[\s\S]*<span class="navigation-group-label">Requirements and evidence<\/span>[\s\S]*<span class="navigation-group-label">Architecture<\/span>[\s\S]*<span class="navigation-group-label">Development<\/span>/);
+		assert.match(inventoryPage, /<span class="navigation-group-label navigation-subgroup-label">Configurator<\/span>\s*<ul>/);
 		assert.match(inventoryPage, /<a\s+aria-current="page"\s+href="\/requirements\/">Requirement inventory<\/a>/);
 		assert.ok(/21 CFR Part 11 <a [^>]+>§11\.50<\/a>, <a [^>]+>§11\.200<\/a>/.test(inventoryPage), 'Expected both electronic signature clauses under one regulation label');
 		assert.match(inventoryPage, new RegExp(`<span data-requirement-count="">${inventory.requirements.length}</span>`));

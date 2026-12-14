@@ -72,15 +72,31 @@ aside {
 	background-color: var(--light-highlight-surface-color);
 	border-right: 1px solid var(--highlight-surface-color);
 	padding: var(--padding);
-	& ol {
+	& ul {
 		margin: 0;
 		padding: 0;
 		& li {
 			list-style: none;
-			& ol {
-				padding-left: 1rem;
+			& ul {
+				padding-inline-start: 1rem;
 			}
 		}
+	}
+	& > nav > ul > li + li {
+		margin-block-start: 0.75rem;
+	}
+	& .navigation-group-label {
+		display: block;
+		font-weight: bold;
+	}
+	& .navigation-subgroup-label {
+		font-weight: normal;
+	}
+	& [aria-current="page"] {
+		font-weight: bold;
+		text-decoration: underline;
+		text-decoration-thickness: 0.15em;
+		text-underline-offset: 0.15em;
 	}
 }
 main {
