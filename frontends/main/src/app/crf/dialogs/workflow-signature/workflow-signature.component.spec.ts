@@ -4,9 +4,8 @@ import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {WorkflowAction} from '@core/model/workflow-action';
 import {WorkflowSignatureComponent} from './workflow-signature.component';
 
-//Requirement identifiers in test names are retained in the release JUnit report.
 describe('WorkflowSignatureComponent', () => {
-	it('[ELECTRONIC_SIGNATURE] displays the configured statement before credentials and confirmation', async () => {
+	it('displays the configured statement before credentials and confirmation', {tags: ['ELECTRONIC_SIGNATURE']}, async () => {
 		const action: WorkflowAction = {
 			id: 'SIGN',
 			workflowId: 'REVIEW',

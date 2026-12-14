@@ -26,6 +26,8 @@ Run `npm build` to build the project. Run `npm run build:prod` for a production 
 
 Run `npm test` to execute the unit tests via [Vitest](https://vitest.dev/).
 
+A test that verifies a requirement of the specifications declares the requirement name as a tag: `it('…', {tags: ['ELECTRONIC_SIGNATURE']}, () => {…})`. Tags written in UPPER_SNAKE_CASE are requirements, other tags are categories. The JUnit report `test-output/results.xml` lists the requirements of each test, so the test report shows which tests verify each requirement.
+
 ## Generate API typescript model
 
 The typescript API model is generated automatically using the [openapi-generator](https://openapi-generator.tech) from the OpenAPI specifications provided by the backend server. To generate the model, the backend must run on your computer on the port 8080. Then, just execute `npm run generate-model` to generate the model.
