@@ -94,7 +94,6 @@ article {
 	padding: var(--padding);
 	box-sizing: border-box;
 	margin: auto;
-	text-align: justify;
 }
 footer {
 	background-color: var(--highlight-surface-color);
