@@ -1,0 +1,16 @@
+<h1 id="matrix-title">{{ title }}</h1>
+<p>This matrix links product requirements to automated tests. Each row shows only the components that report linked tests for that requirement.</p>
+<p>Execution status is <strong>passed</strong> when all linked tests pass, <strong>failed</strong> when any test fails, <strong>skipped</strong> when all linked tests are skipped, <strong>incomplete</strong> when passed and skipped tests are mixed, and <strong>no evidence</strong> when no tests are linked in any report. The adequacy of the linked tests is assessed separately for the regulated user's intended use.</p>
+<div class="matrix-scroll" tabindex="0" role="region" aria-labelledby="matrix-title">
+	<table class="traceability-matrix">
+		<thead>
+			<tr>
+				<th scope="col">Requirement</th>
+				<th scope="col">Execution status</th>
+				<th scope="col">Linked tests by component</th>
+				<th scope="col">Regulatory references</th>
+			</tr>
+		</thead>
+		<tbody data-traceability-matrix></tbody>
+	</table>
+</div>

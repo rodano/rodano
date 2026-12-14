@@ -18,7 +18,7 @@ jobs:
     name: Retrieve website
     runs-on: ubuntu-latest
     steps:
-      # the website was built by the Test workflow and attached to the release
+      # the website was built by the Test workflow with the test reports of the release and attached to the release
       - name: Download website from the release
         env:
           GH_TOKEN: ${{ github.token }}

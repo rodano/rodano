@@ -1,8 +1,9 @@
 import {EleventyHtmlBasePlugin} from '@11ty/eleventy';
 import {readFileSync} from 'fs';
-import {writeFile} from 'node:fs/promises';
+import {rm, writeFile} from 'node:fs/promises';
 import {join} from 'path';
 import {processPage, RequirementCollection} from './requirements.js';
+import {readTestReports, TEST_REPORTS, writeRequirementInventory, writeTraceabilityMatrix} from './traceability.js';
 
 const SOURCE_FOLDER = 'src';
 
@@ -44,7 +45,13 @@ export default function(config) {
 
 	//requirements and links can only be checked once all pages are rendered
 	const requirements = new RequirementCollection();
-	config.on('eleventy.before', () => requirements.clear());
+	let reports;
+	Object.values(TEST_REPORTS).forEach(file => config.addWatchTarget(file));
+	config.on('eleventy.before', async({dir}) => {
+		requirements.clear();
+		await rm(join(dir.output, 'traceability-matrix', 'index.html'), {force: true});
+		reports = await readTestReports(process.cwd());
+	});
 	config.htmlTransformer.addPosthtmlPlugin('html', context => tree => {
 		const page = processPage(tree, context.page.url);
 		page.outputPath = context.page.outputPath;
@@ -54,6 +61,8 @@ export default function(config) {
 		requirements.check();
 		requirements.fillRegulatoryLists();
 		await Promise.all(requirements.pages.filter(page => page.regulatoryLists.length > 0).map(page => writeFile(page.outputPath, page.tree.render(page.tree))));
+		await writeRequirementInventory(requirements, process.cwd());
+		await writeTraceabilityMatrix(requirements, reports);
 	});
 
 	return {

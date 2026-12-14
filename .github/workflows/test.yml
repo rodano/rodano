@@ -276,6 +276,7 @@ jobs:
 
   documentation:
     name: Build documentation
+    needs: [backend, frontend-main, frontend-configurator]
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -298,6 +299,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Download backend test report
+        uses: actions/download-artifact@v8
+        with:
+          name: backend-test-reports
+          path: backend
+
+      - name: Download main frontend test report
+        uses: actions/download-artifact@v8
+        with:
+          name: frontend-main-test-report
+          path: frontends/main/test-output
+
+      - name: Download Configurator test report
+        uses: actions/download-artifact@v8
+        with:
+          name: frontend-configurator-test-report
+          path: frontends/configurator/test-output
+
       - name: Lint
         run: npm run lint
 
@@ -305,7 +324,7 @@ jobs:
         run: npm test
 
       # the release attaches these files and the website deployment publishes them unchanged
-      - name: Build website and PDFs
+      - name: Build website, traceability matrix and PDFs
         run: npm run pdf
 
       - name: Store documentation

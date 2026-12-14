@@ -1,7 +1,7 @@
 {
 	"type": "module",
 	"scripts": {
-		"lint": "eslint .eleventy.js requirements.js src scripts test",
+		"lint": "eslint .eleventy.js requirements.js traceability.js src scripts test",
 		"build": "eleventy",
 		"watch": "eleventy --watch",
 		"start": "eleventy --serve",
@@ -17,7 +17,8 @@
 		"eslint": "^10.8.1",
 		"globals": "^17.11.0",
 		"mermaid": "12.4.1",
-		"puppeteer": "25.18.1"
+		"puppeteer": "25.18.1",
+		"saxes": "^6.0.0"
 	},
 	"allowScripts": {
 		"puppeteer@25.18.1": true

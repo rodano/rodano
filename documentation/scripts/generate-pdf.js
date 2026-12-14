@@ -79,7 +79,7 @@ async function printPage(browser, origin, page) {
 		}
 		const {title, version, brokenImages, diagramErrors, landscape} = await tab.evaluate(() => {
 			const diagram = document.querySelector('.diagram svg');
-			const landscape = !!diagram && diagram.viewBox.baseVal.width > diagram.viewBox.baseVal.height;
+			const landscape = !!document.querySelector('.traceability-matrix') || (!!diagram && diagram.viewBox.baseVal.width > diagram.viewBox.baseVal.height);
 			if(diagram) {
 				document.documentElement.dataset.diagramOrientation = landscape ? 'landscape' : 'portrait';
 			}
