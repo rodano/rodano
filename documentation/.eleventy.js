@@ -9,22 +9,6 @@ function formatDatePart(number) {
 	return number.toString().padStart(2, '0');
 }
 
-function escapeHtml(text) {
-	return text.replace(/[&<>"']/g, character => `&#${character.charCodeAt(0)};`);
-}
-
-function generateMermaidDiagram(filename, title) {
-	const content = readFileSync(join(process.cwd(), filename), 'utf-8');
-	return `<div class="diagram-viewer">
-		<p class="diagram-title">${escapeHtml(title)}</p>
-		<div class="diagram" role="region" aria-label="${escapeHtml(title)}" aria-busy="true" tabindex="0"><pre class="mermaid" data-render-status="pending">${escapeHtml(content)}</pre></div>
-		<div class="diagram-controls" role="group" aria-label="Diagram controls">
-			<button type="button" data-fullscreen disabled>Fullscreen</button>
-			<span data-fullscreen-error role="status" aria-live="polite"></span>
-		</div>
-	</div><script type="module" src="/js/diagrams.js"></script>`;
-}
-
 //read the application version from the backend pom.xml so it is always in sync with the build
 function readVersion() {
 	const content = readFileSync(join(process.cwd(), '..', 'backend', 'pom.xml'), 'utf-8').toString();
@@ -40,6 +24,7 @@ export default function(config) {
 	config.addPassthroughCopy(`${SOURCE_FOLDER}/fonts`);
 	config.addPassthroughCopy(`${SOURCE_FOLDER}/images`);
 	config.addPassthroughCopy(`${SOURCE_FOLDER}/js`);
+	config.addPassthroughCopy({'*.mmd': '.'});
 	config.addPassthroughCopy({
 		'node_modules/mermaid/dist/mermaid.esm.min.mjs': 'vendor/mermaid/mermaid.esm.min.mjs',
 		'node_modules/mermaid/dist/chunks/mermaid.esm.min/*.mjs': 'vendor/mermaid/chunks/mermaid.esm.min'
@@ -55,8 +40,6 @@ export default function(config) {
 	config.addFilter('isoDate', date => {
 		return `${date.getFullYear()}-${formatDatePart(date.getMonth() + 1)}-${formatDatePart(date.getDate())}`;
 	});
-
-	config.addShortcode('mermaid', generateMermaidDiagram);
 
 	//requirements and links can only be checked once all pages are rendered
 	const requirements = new RequirementCollection();

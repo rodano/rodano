@@ -72,7 +72,7 @@ async function printPage(browser, origin, page) {
 			throw new Error(`Unable to load page ${page}: HTTP ${response.status()}`);
 		}
 		try {
-			await tab.waitForFunction(() => Array.from(document.querySelectorAll('.mermaid')).every(diagram => ['ready', 'error'].includes(diagram.dataset.renderStatus)));
+			await tab.waitForFunction(() => Array.from(document.querySelectorAll('mermaid-diagram .mermaid')).every(diagram => ['ready', 'error'].includes(diagram.dataset.renderStatus)));
 		}
 		catch(error) {
 			throw new Error(`Diagram rendering did not finish on ${page}`, {cause: error});
@@ -87,7 +87,7 @@ async function printPage(browser, origin, page) {
 				title: document.querySelector('h1').textContent.trim(),
 				version: document.querySelector('header .version').textContent.trim(),
 				brokenImages: Array.from(document.images).filter(image => !image.complete || image.naturalWidth === 0).map(image => image.getAttribute('src')),
-				diagramErrors: Array.from(document.querySelectorAll('.mermaid[data-render-status="error"]'), element => element.textContent),
+				diagramErrors: Array.from(document.querySelectorAll('mermaid-diagram .mermaid[data-render-status="error"]'), element => element.textContent),
 				//print wide diagrams in landscape to make them as large as possible
 				landscape
 			};

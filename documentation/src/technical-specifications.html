@@ -698,7 +698,7 @@
 		</ul>
 		<p>The submission service uses the client’s reset flag; it does not independently evaluate form visibility criteria. Fields omitted from the request are not added to these validation passes. Plugin values are recalculated separately after blocking validation.</p>
 		<figure>
-			{% mermaid 'FieldPreparationDiagram.mmd', 'Preparing a submitted field' %}
+			<mermaid-diagram src="/FieldPreparationDiagram.mmd" label="Preparing a submitted field"></mermaid-diagram>
 			<figcaption>Preparing a submitted field</figcaption>
 		</figure>
 	</section>
@@ -739,7 +739,7 @@
 		<p><strong>Required is a validation condition, not a third submission phase.</strong> For example, a missing birth date can either prevent saving or create a query, depending on whether its required validator has a workflow.</p>
 		<p>Values are checked and saved, and value-update rules run, before the blocking validator pass. This lets blocking constraints use the submitted values across fields. These saves are not yet committed: a blocking failure rolls back the submission’s database changes. If blocking validation passes, dataset plugin values are recalculated before non-blocking validation, so that those checks can use the refreshed values.</p>
 		<figure>
-			{% mermaid 'FieldSubmissionDiagram.mmd', 'Field submission and validation order' %}
+			<mermaid-diagram src="/FieldSubmissionDiagram.mmd" label="Field submission and validation order"></mermaid-diagram>
 			<figcaption>Submission order within the database transaction</figcaption>
 		</figure>
 		<section id="blocking-validators">
@@ -758,7 +758,7 @@
 			</ol>
 			<p>Without a failing required check, a script or a constraint, the validator passes. A validator that is not required does not automatically skip blank values: its script or constraint determines whether they are acceptable.</p>
 			<figure>
-				{% mermaid 'ValidatorCheckDiagram.mmd', 'Evaluating one configured validator' %}
+				<mermaid-diagram src="/ValidatorCheckDiagram.mmd" label="Evaluating one configured validator"></mermaid-diagram>
 				<figcaption>Evaluating one validator, whether blocking or workflow-based</figcaption>
 			</figure>
 		</section>
@@ -773,7 +773,7 @@
 				<li><strong>The failure context is unchanged:</strong> the matching status is preserved, even if a reviewer has already moved it out of the invalid state. Revalidation alone does not reopen the same issue.</li>
 			</ul>
 			<figure>
-				{% mermaid 'ValidationWorkflowDiagram.mmd', 'Updating validation workflow statuses' %}
+				<mermaid-diagram src="/ValidationWorkflowDiagram.mmd" label="Updating validation workflow statuses"></mermaid-diagram>
 				<figcaption>Workflow updates after non-blocking validation</figcaption>
 			</figure>
 			<p>A failure matches an existing status only when the workflow and validator IDs are the same, the field has not been updated since that status was created, and, for a failed constraint evaluation, its evaluated dependencies have not changed since that status was last updated. A change to any of these can cause a new issue to be created rather than reusing the previous one.</p>
@@ -931,11 +931,11 @@
 		<p>Verification and activation emails can be resent through their user-only endpoints. Verification resends are allowed for the user themselves or another user with the required target-user write rights; activation resends require target-user write rights. A one-minute cooldown is checked per recipient and email type. This is not a global or cross-recipient rate limit.</p>
 		<p>When a user is created, the email is implicitly verified upon <a href="#user-creation">account activation</a>. The following diagrams describe account creation and the verification flow for self-service email changes.</p>
 		<figure>
-			{% mermaid 'UserCreationDiagram.mmd', 'User creation flow' %}
+			<mermaid-diagram src="/UserCreationDiagram.mmd" label="User creation flow"></mermaid-diagram>
 			<figcaption>When a user is created</figcaption>
 		</figure>
 		<figure>
-			{% mermaid 'EmailVerificationDiagram.mmd', 'Email verification flow' %}
+			<mermaid-diagram src="/EmailVerificationDiagram.mmd" label="Email verification flow"></mermaid-diagram>
 			<figcaption>When a user e-mail is changed</figcaption>
 		</figure>
 	</section>
@@ -991,7 +991,7 @@
 	<h2>Roles</h2>
 	<p>A role associates a user with a scope and grants the rights and features defined by its <a href="#profile">profile</a>. A user can have pending, enabled or disabled roles. The following diagram shows the lifecycle of a role.</p>
 	<figure>
-		{% mermaid 'RoleStatusDiagram.mmd', 'Role lifecycle' %}
+		<mermaid-diagram src="/RoleStatusDiagram.mmd" label="Role lifecycle"></mermaid-diagram>
 		<figcaption>Role lifecycle</figcaption>
 	</figure>
 	<section id="role-status">
@@ -1057,7 +1057,7 @@
 	<p data-requirement-id="AUDIT_TRAIL_TIMEFRAME">Scope audit history is restricted by the actor's relationship timeframe.</p>
 	<p data-requirement-id="AUDIT_TRAIL_IMMUTABILITY">The versions API exposes audit history as read-only; attempts to update or delete a scope version through the API are rejected.</p>
 	<figure>
-		{% mermaid 'AuditTrailDiagram.mmd', 'Audit trail flow' %}
+		<mermaid-diagram src="/AuditTrailDiagram.mmd" label="Audit trail flow"></mermaid-diagram>
 		<figcaption>Audit trail flow</figcaption>
 	</figure>
 	<p>Note that if two users perform the same modification to one object at the same time, two identical audit trail
@@ -1292,7 +1292,7 @@
 		<p>The scheduled sender sends pending emails through SMTP only in the <code>PROD</code> environment. In other environments it simulates delivery and records the simulated status instead. A simulated email is not evidence that an SMTP delivery occurred.</p>
 		<p>When an email is created, it is added to the email dispatch queue. The following diagram shows the lifecycle of an email.</p>
 		<figure>
-			{% mermaid 'EmailStatusDiagram.mmd', 'Email lifecycle' %}
+			<mermaid-diagram src="/EmailStatusDiagram.mmd" label="Email lifecycle"></mermaid-diagram>
 			<figcaption>Email lifecycle</figcaption>
 		</figure>
 	</section>

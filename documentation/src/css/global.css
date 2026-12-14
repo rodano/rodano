@@ -177,6 +177,9 @@ table {
 	}
 }
 
+mermaid-diagram {
+	display: block;
+}
 .diagram-viewer {
 	&:fullscreen {
 		box-sizing: border-box;
