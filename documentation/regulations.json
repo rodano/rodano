@@ -1,0 +1,144 @@
+{
+	"us-electronic-records": {
+		"name": "21 CFR Part 11",
+		"references": {
+			"us-electronic-records-validation": {
+				"clause": "§11.10(a)",
+				"title": "System validation",
+				"url": "https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(a)"
+			},
+			"us-electronic-records-copies": {
+				"clause": "§11.10(b)",
+				"title": "Accurate and complete copies",
+				"url": "https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(b)"
+			},
+			"us-electronic-records-protection": {
+				"clause": "§11.10(c)",
+				"title": "Protection and retrieval of records",
+				"url": "https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(c)"
+			},
+			"us-electronic-records-access": {
+				"clause": "§11.10(d)",
+				"title": "Access limited to authorized individuals",
+				"url": "https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(d)"
+			},
+			"us-electronic-records-audit-trail": {
+				"clause": "§11.10(e)",
+				"title": "Time-stamped audit trails",
+				"url": "https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(e)"
+			},
+			"us-electronic-records-operational-checks": {
+				"clause": "§11.10(f)",
+				"title": "Operational system checks",
+				"url": "https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(f)"
+			},
+			"us-electronic-records-authority-checks": {
+				"clause": "§11.10(g)",
+				"title": "Authority checks",
+				"url": "https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(g)"
+			},
+			"us-electronic-records-training": {
+				"clause": "§11.10(i)",
+				"title": "Personnel qualifications and training",
+				"url": "https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(i)"
+			},
+			"us-electronic-records-signature-policies": {
+				"clause": "§11.10(j)",
+				"title": "Electronic signature accountability policies",
+				"url": "https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(j)"
+			},
+			"us-electronic-records-documentation-control": {
+				"clause": "§11.10(k)",
+				"title": "System documentation controls",
+				"url": "https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(k)"
+			},
+			"us-electronic-records-signature-manifestations": {
+				"clause": "§11.50",
+				"title": "Signature manifestations",
+				"url": "https://www.ecfr.gov/current/title-21/part-11/section-11.50"
+			},
+			"us-electronic-records-signature-controls": {
+				"clause": "§11.200",
+				"title": "Electronic signature components and controls",
+				"url": "https://www.ecfr.gov/current/title-21/part-11/section-11.200"
+			},
+			"us-electronic-records-password-controls": {
+				"clause": "§11.300",
+				"title": "Controls for identification codes and passwords",
+				"url": "https://www.ecfr.gov/current/title-21/part-11/section-11.300"
+			},
+			"us-electronic-records-password-revision": {
+				"clause": "§11.300(b)",
+				"title": "Periodic revision of identification codes and passwords",
+				"url": "https://www.ecfr.gov/current/title-21/part-11/section-11.300#p-11.300(b)"
+			}
+		}
+	},
+	"eu-gmp-computerised-systems": {
+		"name": "EU GMP Annex 11",
+		"url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+		"references": {
+			"eu-gmp-personnel": {
+				"clause": "§2",
+				"title": "Personnel"
+			},
+			"eu-gmp-validation": {
+				"clause": "§4",
+				"title": "Validation"
+			},
+			"eu-gmp-data": {
+				"clause": "§5",
+				"title": "Data"
+			},
+			"eu-gmp-accuracy-checks": {
+				"clause": "§6",
+				"title": "Accuracy checks"
+			},
+			"eu-gmp-data-storage": {
+				"clause": "§7",
+				"title": "Data storage"
+			},
+			"eu-gmp-printouts": {
+				"clause": "§8",
+				"title": "Printouts"
+			},
+			"eu-gmp-audit-trail": {
+				"clause": "§9",
+				"title": "Audit trails"
+			},
+			"eu-gmp-change-control": {
+				"clause": "§10",
+				"title": "Change and configuration management"
+			},
+			"eu-gmp-periodic-review": {
+				"clause": "§11",
+				"title": "Periodic evaluation"
+			},
+			"eu-gmp-security": {
+				"clause": "§12",
+				"title": "Security"
+			},
+			"eu-gmp-incident-management": {
+				"clause": "§13",
+				"title": "Incident management"
+			},
+			"eu-gmp-electronic-signature": {
+				"clause": "§14",
+				"title": "Electronic signature"
+			},
+			"eu-gmp-business-continuity": {
+				"clause": "§16",
+				"title": "Business continuity"
+			}
+		}
+	},
+	"ich-good-clinical-practice": {
+		"name": "ICH E6(R3)",
+		"references": {
+			"ich-good-clinical-practice-principles-and-annex-1": {
+				"title": "Good Clinical Practice, principles and Annex 1 (6 January 2025)",
+				"url": "https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf"
+			}
+		}
+	}
+}

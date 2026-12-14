@@ -159,6 +159,15 @@ table {
 	}
 }
 
+.regulations {
+	font-size: 0.85em;
+}
+
+.regulatory-citation {
+	color: #066;
+	text-decoration: underline;
+}
+
 [data-requirement-id] {
 	scroll-margin-top: 2em;
 	&:is(:target, :has(> .requirement:is(:hover, :focus-visible))) {

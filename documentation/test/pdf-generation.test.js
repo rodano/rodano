@@ -18,6 +18,7 @@ test('PDF generation', async t => {
 		symlink(path.join(source, 'node_modules'), path.join(documentation, 'node_modules'), 'junction'),
 		copyFile(path.join(source, '.eleventy.js'), path.join(documentation, '.eleventy.js')),
 		copyFile(path.join(source, 'requirements.js'), path.join(documentation, 'requirements.js')),
+		copyFile(path.join(source, 'regulations.json'), path.join(documentation, 'regulations.json')),
 		copyFile(path.join(source, 'package.json'), path.join(documentation, 'package.json')),
 		...(await readdir(source)).filter(file => file.endsWith('.mmd')).map(file => copyFile(path.join(source, file), path.join(documentation, file))),
 		copyFile(path.join(source, '..', 'backend', 'pom.xml'), path.join(backend, 'pom.xml'))
@@ -43,6 +44,9 @@ test('PDF generation', async t => {
 			const content = await readFile(path.join(output, file));
 			assert.equal(content.subarray(0, 5).toString(), '%PDF-');
 		}));
+		const report = await readFile(path.join(documentation, '_site', 'validation-report', 'index.html'), 'utf8');
+		assert.match(report, /data-regulation-requirements="us-electronic-records-audit-trail"><a href="\/technical-specifications\/#AUDIT_TRAIL">AUDIT_TRAIL<\/a>/);
+		assert.match(report, /21 CFR Part 11 <a [^>]*>§11\.10\(i\)<\/a>, <a [^>]*>§11\.10\(j\)<\/a>/);
 	});
 
 	await t.test('fails when a diagram cannot be rendered', async() => {

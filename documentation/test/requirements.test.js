@@ -36,8 +36,60 @@ test('requirements', async t => {
 			name: 'ADD_LANGUAGE',
 			statement: 'A new language is added & saved.',
 			section: {id: 'languages', title: 'Languages'},
-			page: {url: '/specifications/', title: 'Specifications'}
+			page: {url: '/specifications/', title: 'Specifications'},
+			regulations: []
 		}]);
+	});
+
+	await t.test('collects regulatory references from definitions and renders reverse links across pages', () => {
+		const element = definition('AUDIT_TRAIL', 'Changes are recorded.');
+		element.attrs['data-regulation'] = ' eu-gmp-audit-trail  us-electronic-records-audit-trail\nus-electronic-records-protection us-electronic-records-audit-trail ich-good-clinical-practice-principles-and-annex-1 ';
+		const list = {tag: 'span', attrs: {'data-regulation-requirements': 'eu-gmp-audit-trail us-electronic-records-audit-trail'}};
+		const requirements = check(
+			['/report/', [list]],
+			['/specifications/', [element, definition('ADD_LANGUAGE', 'A language is added.')]]
+		);
+		const [requirement] = requirements.requirements;
+		assert.deepEqual(requirement.regulations.map(({id}) => id), [
+			'us-electronic-records-protection', 'us-electronic-records-audit-trail', 'eu-gmp-audit-trail', 'ich-good-clinical-practice-principles-and-annex-1'
+		]);
+		assert.equal(requirement.statement, 'Changes are recorded.');
+		const citations = element.content.at(-1).content;
+		assert.equal(citations.at(-1), '.');
+		const groups = citations.filter(node => node.tag === 'span');
+		assert.equal(groups.length, 3);
+		const [us, eu, ich] = groups;
+		assert.equal(us.content[0], '21 CFR Part 11 ');
+		assert.deepEqual(us.content.filter(node => node.tag === 'a').map(node => [node.content[0], node.attrs['aria-label'], new URL(node.attrs.href).hash]), [
+			['§11.10(c)', '21 CFR Part 11 §11.10(c)', '#p-11.10(c)'],
+			['§11.10(e)', '21 CFR Part 11 §11.10(e)', '#p-11.10(e)']
+		]);
+		assert.equal(eu.content[0], 'EU GMP Annex 11 ');
+		assert.equal(eu.content[1].content[0], '§9');
+		assert.equal(ich.content[0].content[0], 'ICH E6(R3)');
+		assert.deepEqual(requirements.regulatoryMappings.find(mapping => mapping.id === 'eu-gmp-audit-trail').requirements, ['AUDIT_TRAIL']);
+		requirements.fillRegulatoryLists();
+		assert.deepEqual(list.content, [link('/specifications/#AUDIT_TRAIL', 'AUDIT_TRAIL')]);
+	});
+
+	await t.test('rejects unknown and empty regulatory references', () => {
+		const element = definition('AUDIT_TRAIL', 'Changes are recorded.');
+		element.attrs['data-regulation'] = 'us-electronic-records-audit-trail unknown-clause';
+		assert.throws(() => check(['/specifications/', [element]]), /Unknown regulatory reference ID "unknown-clause" in page \/specifications\//);
+		element.attrs['data-regulation'] = ' ';
+		assert.throws(() => check(['/specifications/', [element]]), /Missing regulatory reference IDs in page \/specifications\//);
+	});
+
+	await t.test('checks references used to generate requirement lists', () => {
+		assert.throws(() => check(['/report/', [{tag: 'span', attrs: {'data-regulation-requirements': 'unknown-clause'}}]]), /Unknown regulatory reference ID "unknown-clause"/);
+		const list = {tag: 'span', attrs: {'data-regulation-requirements': 'eu-gmp-audit-trail'}};
+		const requirements = check(['/report/', [list]]);
+		requirements.fillRegulatoryLists();
+		assert.deepEqual(list.content, ['No associated product requirements']);
+	});
+
+	await t.test('requires regulatory associations to belong to a requirement definition', () => {
+		assert.throws(() => check(['/specifications/', [{tag: 'p', attrs: {'data-regulation': 'eu-gmp-audit-trail'}}]]), /must be attached to a requirement definition/);
 	});
 
 	await t.test('accepts links to requirements and ids of other pages', () => {

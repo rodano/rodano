@@ -1,5 +1,6 @@
 import {EleventyHtmlBasePlugin} from '@11ty/eleventy';
 import {readFileSync} from 'fs';
+import {writeFile} from 'node:fs/promises';
 import {join} from 'path';
 import {processPage, RequirementCollection} from './requirements.js';
 
@@ -45,9 +46,15 @@ export default function(config) {
 	const requirements = new RequirementCollection();
 	config.on('eleventy.before', () => requirements.clear());
 	config.htmlTransformer.addPosthtmlPlugin('html', context => tree => {
-		requirements.add(processPage(tree, context.page.url));
+		const page = processPage(tree, context.page.url);
+		page.outputPath = context.page.outputPath;
+		requirements.add(page);
 	});
-	config.on('eleventy.after', () => requirements.check());
+	config.on('eleventy.after', async() => {
+		requirements.check();
+		requirements.fillRegulatoryLists();
+		await Promise.all(requirements.pages.filter(page => page.regulatoryLists.length > 0).map(page => writeFile(page.outputPath, page.tree.render(page.tree))));
+	});
 
 	return {
 		templateFormats: [

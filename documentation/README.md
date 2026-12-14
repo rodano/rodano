@@ -8,7 +8,7 @@ npm start           # preview the website at http://localhost:8080
 npm run build       # build the website in _site
 npm run lint        # lint the pages and scripts
 npm run pdf         # generate one PDF per page in _pdf
-npm test            # test PDF generation and diagram error handling
+npm test            # test requirement processing and PDF generation
 ```
 
 ## Website deployment
@@ -46,6 +46,18 @@ Define a requirement by adding the `data-requirement-id` attribute to the elemen
 At build time, Eleventy sets the `id` of the element to the requirement name and inserts a label linking to it before the statement. The statement is highlighted when its label is hovered or keyboard-focused, or when its anchor is targeted in the URL. Do not set an `id` on the element yourself. Reference a requirement with a plain link, e.g. `<a href="/technical-specifications/#USER_LOGIN_TRAIL">USER_LOGIN_TRAIL</a>`.
 
 Once all pages are built, the build fails if a requirement name is not in UPPER_SNAKE_CASE, is defined twice, has an empty statement or is the same as another `id` of its page. It also fails if an internal link targets an anchor that does not exist.
+
+### Regulatory references
+
+Attach regulatory references to the requirement statement with `data-regulation`, separating reference IDs with spaces:
+
+```html
+<p data-requirement-id="AUDIT_TRAIL" data-regulation="us-electronic-records-audit-trail eu-gmp-audit-trail">Audit trails track modifications to these entities.</p>
+```
+
+Each ID is defined in [regulations.json](./regulations.json), which stores the regulation's display name and each reference's clause, title and official URL. The build checks the IDs and groups linked clauses by regulation after the statement, including in the PDF. Update the catalogue when a name or citation changes without changing the provision's meaning. For a substantive revision, add a new ID and review the associated requirement mappings. An association means that the requirement contributes to addressing the provision; compliance is assessed for the regulated user's intended use.
+
+The validation report uses `data-regulation-citations` to display linked citations and `data-regulation-requirements` to list product requirements associated with any of the given IDs. Each matched requirement is listed once. Authored explanations describe applicability, procedural evidence and user responsibilities.
 
 A requirement name is never reused, even after the requirement is removed, so that the test reports of older versions remain unambiguous. Changes to the requirements follow the change control of the project: the `main` branch is protected, every change is reviewed in a pull request, and the documentation and test reports of each version are attached to its release.
 
