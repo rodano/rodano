@@ -276,6 +276,21 @@ mermaid-diagram {
 	font-weight: bold;
 	text-align: center;
 }
+.diagram-loading {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	min-height: 12rem;
+}
+@media (prefers-reduced-motion: reduce) {
+	.diagram-loading progress {
+		/* keep the progress bar accessible while showing only its label */
+		position: absolute;
+		opacity: 0;
+	}
+}
 .diagram-controls {
 	display: flex;
 	flex-wrap: wrap;
@@ -286,9 +301,6 @@ mermaid-diagram {
 .diagram {
 	width: 100%;
 	overflow: auto;
-	&[aria-busy="true"] {
-		min-height: 12rem;
-	}
 	& pre {
 		margin: 0;
 	}

@@ -5,7 +5,65 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
+import puppeteer from 'puppeteer';
+
 const source = process.cwd();
+
+test('shows a loading indicator while a Mermaid diagram loads and fullscreen only after it renders', async t => {
+	const [script, stylesheet] = await Promise.all([
+		readFile(path.join(source, 'src', 'js', 'diagrams.js'), 'utf8'),
+		readFile(path.join(source, 'src', 'css', 'global.css'), 'utf8')
+	]);
+	const browser = await puppeteer.launch({args: ['--no-sandbox']});
+	t.after(() => browser.close());
+	const page = await browser.newPage();
+	await page.setRequestInterception(true);
+	const responses = {
+		'/': {
+			contentType: 'text/html',
+			body: '<link rel="stylesheet" href="/css/global.css"><script type="module" src="/js/diagrams.js"></script><mermaid-diagram id="valid" src="/valid.mmd"></mermaid-diagram><mermaid-diagram id="missing" src="/missing.mmd"></mermaid-diagram>'
+		},
+		'/css/global.css': {contentType: 'text/css', body: stylesheet},
+		'/js/diagrams.js': {contentType: 'text/javascript', body: script},
+		'/vendor/mermaid/mermaid.esm.min.mjs': {
+			contentType: 'text/javascript',
+			body: 'export default {initialize() {}, render() {return {svg: \'<svg viewBox="0 0 100 100"></svg>\'};}};'
+		}
+	};
+	page.on('request', request => {
+		const {pathname} = new URL(request.url());
+		return pathname.endsWith('.mmd') ? undefined : request.respond(responses[pathname] ?? {status: 404});
+	});
+	const [validSource, missingSource] = await Promise.all([
+		page.waitForRequest(request => request.url().endsWith('/valid.mmd')),
+		page.waitForRequest(request => request.url().endsWith('/missing.mmd')),
+		page.goto('http://127.0.0.1/', {waitUntil: 'domcontentloaded'})
+	]);
+	await Promise.all([
+		page.waitForSelector('#valid progress:indeterminate', {visible: true}),
+		page.waitForSelector('#missing progress:indeterminate', {visible: true}),
+		page.waitForSelector('#valid button', {hidden: true}),
+		page.waitForSelector('#missing button', {hidden: true})
+	]);
+	const readProgressOpacity = () => page.$eval('#valid progress', element => getComputedStyle(element).opacity);
+	assert.equal(await readProgressOpacity(), '1');
+	await page.emulateMediaFeatures([{name: 'prefers-reduced-motion', value: 'reduce'}]);
+	assert.equal(await readProgressOpacity(), '0');
+	const loadingText = await page.waitForSelector('#valid label', {visible: true});
+	assert.match(await loadingText.evaluate(element => element.innerText), /Loading diagram/);
+
+	await validSource.respond({body: 'classDiagram'});
+	await page.waitForSelector('#valid svg', {visible: true});
+	await page.waitForSelector('#valid button', {visible: true});
+	assert.equal(await page.$('#valid progress'), null);
+	assert.ok(await page.$('#missing progress:indeterminate'));
+
+	await missingSource.respond({status: 404});
+	const error = await page.waitForSelector('#missing pre', {visible: true});
+	assert.match(await error.evaluate(element => element.textContent), /Unable to load \/missing\.mmd: HTTP 404/);
+	assert.equal(await page.$('#missing progress'), null);
+	await page.waitForSelector('#missing button', {hidden: true});
+});
 
 test('PDF generation', async t => {
 	const fixture = await mkdtemp(path.join(tmpdir(), 'rodano-pdf-test-'));

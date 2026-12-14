@@ -13,6 +13,7 @@ function getMermaid() {
 
 class MermaidDiagram extends HTMLElement {
 	#diagram;
+	#loadingIndicator;
 	#source;
 	#fullscreenButton;
 	#fullscreenError;
@@ -71,6 +72,11 @@ class MermaidDiagram extends HTMLElement {
 		title.className = 'diagram-title';
 		title.textContent = label;
 
+		this.#loadingIndicator = document.createElement('label');
+		this.#loadingIndicator.className = 'diagram-loading';
+		this.#loadingIndicator.textContent = 'Loading diagram...';
+		this.#loadingIndicator.append(document.createElement('progress'));
+
 		this.#diagram = document.createElement('div');
 		this.#diagram.className = 'diagram';
 		this.#diagram.setAttribute('role', 'region');
@@ -93,13 +99,14 @@ class MermaidDiagram extends HTMLElement {
 		this.#fullscreenButton.type = 'button';
 		this.#fullscreenButton.textContent = 'Fullscreen';
 		this.#fullscreenButton.disabled = true;
+		this.#fullscreenButton.hidden = true;
 
 		this.#fullscreenError = document.createElement('span');
 		this.#fullscreenError.setAttribute('role', 'status');
 		this.#fullscreenError.setAttribute('aria-live', 'polite');
 
 		controls.append(this.#fullscreenButton, this.#fullscreenError);
-		this.append(title, this.#diagram, controls);
+		this.append(title, this.#loadingIndicator, this.#diagram, controls);
 	}
 
 	async #render() {
@@ -136,6 +143,7 @@ class MermaidDiagram extends HTMLElement {
 				this.#source.replaceChildren(element);
 				this.#source.hidden = false;
 				this.#source.dataset.renderStatus = 'ready';
+				this.#fullscreenButton.hidden = false;
 			}
 			finally {
 				renderContainer.remove();
@@ -148,6 +156,7 @@ class MermaidDiagram extends HTMLElement {
 			console.error('Unable to render diagram:', error);
 		}
 		finally {
+			this.#loadingIndicator.remove();
 			this.#diagram.removeAttribute('aria-busy');
 		}
 	}
