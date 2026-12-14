@@ -275,14 +275,17 @@ jobs:
           Rscript -e 'lints <- lintr::lint_dir(); print(lints); quit(status = length(lints) > 0)'
 
   documentation:
-    name: Test documentation
+    name: Build documentation
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ./documentation
     steps:
+      # the full history is required to compute the last modification date of each documentation page
       - name: Checkout the project
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -300,6 +303,19 @@ jobs:
 
       - name: Test PDF generation
         run: npm test
+
+      # the release attaches these files and the website deployment publishes them unchanged
+      - name: Build website and PDFs
+        run: npm run pdf
+
+      - name: Store documentation
+        uses: actions/upload-artifact@v7
+        with:
+          name: documentation
+          path: |
+            documentation/_site
+            documentation/_pdf
+          if-no-files-found: error
 
   docker-images:
     name: Docker images

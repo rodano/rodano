@@ -12,33 +12,23 @@ jobs:
       # write access required to create the release
       contents: write
     steps:
-      # the full history is required to compute the last modification date of each documentation page
+      # the full history is required to list the commits since the previous release
       - name: Checkout the project
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: 'npm'
-          cache-dependency-path: documentation/package-lock.json
-
-      # dependency install scripts are required to download the browser used by Puppeteer
-      - name: Install documentation dependencies
-        working-directory: ./documentation
-        run: npm ci
-
-      - name: Generate documentation PDFs
-        working-directory: ./documentation
-        run: npm run pdf
 
       - name: Download test reports
         uses: actions/download-artifact@v8
         with:
           pattern: '*-test-report*'
           path: test-reports
+
+      - name: Download documentation
+        uses: actions/download-artifact@v8
+        with:
+          name: documentation
+          path: documentation
 
       - name: Download OpenAPI specification
         uses: actions/download-artifact@v8
@@ -57,6 +47,7 @@ jobs:
           done
           cp test-reports/frontend-epro-test-report/test-report.html "release-assets/frontend-epro-test-report-$GITHUB_REF_NAME.html"
           cp test-reports/backend-test-reports/target/site/jacoco/jacoco.csv "release-assets/backend-coverage-$GITHUB_REF_NAME.csv"
+          tar -czf "release-assets/documentation-website-$GITHUB_REF_NAME.tar.gz" -C documentation/_site .
 
       # list the commits since the previous release, or since the previous release candidate for a release candidate, without the commits that only change the version
       - name: Generate release notes
