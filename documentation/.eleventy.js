@@ -1,6 +1,7 @@
 import {EleventyHtmlBasePlugin} from '@11ty/eleventy';
 import {readFileSync} from 'fs';
 import {join} from 'path';
+import {processPage, RequirementCollection} from './requirements.js';
 
 const SOURCE_FOLDER = 'src';
 
@@ -22,25 +23,6 @@ function generateMermaidDiagram(filename, title) {
 			<span data-fullscreen-error role="status" aria-live="polite"></span>
 		</div>
 	</div><script type="module" src="/js/diagrams.js"></script>`;
-}
-
-//requirement identifiers are anchors, so each requirement must be defined only once in the whole website
-const requirementDefinitions = new Map();
-
-//without a page, the requirement is defined here and becomes a link target; with a page, it references the definition in that page
-function generateRequirement(id, page) {
-	if(!/^[A-Z][A-Z0-9_]*$/.test(id)) {
-		throw new Error(`Invalid requirement identifier "${id}", it must be written in UPPER_SNAKE_CASE`);
-	}
-	if(page) {
-		return `<a class="requirement" href="${escapeHtml(page)}#${id}">${id}</a>`;
-	}
-	const definition = requirementDefinitions.get(id);
-	if(definition !== undefined) {
-		throw new Error(`Requirement "${id}" is defined twice, in ${definition} and in ${this.page.inputPath}; reference it with the page instead`);
-	}
-	requirementDefinitions.set(id, this.page.inputPath);
-	return `<span class="requirement" id="${id}">${id}</span>`;
 }
 
 //read the application version from the backend pom.xml so it is always in sync with the build
@@ -75,8 +57,14 @@ export default function(config) {
 	});
 
 	config.addShortcode('mermaid', generateMermaidDiagram);
-	config.on('eleventy.before', () => requirementDefinitions.clear());
-	config.addShortcode('requirement', generateRequirement);
+
+	//requirements and links can only be checked once all pages are rendered
+	const requirements = new RequirementCollection();
+	config.on('eleventy.before', () => requirements.clear());
+	config.htmlTransformer.addPosthtmlPlugin('html', context => tree => {
+		requirements.add(processPage(tree, context.page.url));
+	});
+	config.on('eleventy.after', () => requirements.check());
 
 	return {
 		templateFormats: [

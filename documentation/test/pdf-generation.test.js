@@ -17,6 +17,7 @@ test('PDF generation', async t => {
 		cp(path.join(source, 'src'), path.join(documentation, 'src'), {recursive: true}),
 		symlink(path.join(source, 'node_modules'), path.join(documentation, 'node_modules'), 'junction'),
 		copyFile(path.join(source, '.eleventy.js'), path.join(documentation, '.eleventy.js')),
+		copyFile(path.join(source, 'requirements.js'), path.join(documentation, 'requirements.js')),
 		copyFile(path.join(source, 'package.json'), path.join(documentation, 'package.json')),
 		...(await readdir(source)).filter(file => file.endsWith('.mmd')).map(file => copyFile(path.join(source, file), path.join(documentation, file))),
 		copyFile(path.join(source, '..', 'backend', 'pom.xml'), path.join(backend, 'pom.xml'))

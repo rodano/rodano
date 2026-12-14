@@ -277,7 +277,7 @@
 				<li>"multiple" means that several datasets of this model can be created in the same scope or event (see <a href="#single-and-multiple-datasets">single and multiple datasets</a>).</li>
 				<li>"exportable" means that the model will be available on the export page of Rodano.</li>
 			</ul>
-			<p>In an export, each dataset is a line and each field of the dataset is a column (tested in {% requirement "DATA_EXPORT" %}).</p>
+			<p data-requirement-id="DATA_EXPORT">In an export, each dataset is a line and each field of the dataset is a column.</p>
 			A profile can have the following rights on a dataset model: <em>READ</em> and <em>WRITE</em>.
 		</section>
 		<section id="form-model">
@@ -370,7 +370,7 @@
 </section>
 <section id="test-study-configuration">
 	<h2>Backend test study configuration</h2>
-	<p>The backend integration tests use the bundled illustrative TEST study configuration. It exercises scope, event, dataset, form, workflow and profile models (tested in {% requirement "REPRESENTATIVE_STUDY" %}); a regulated user's intended configuration still requires separate validation.</p>
+	<p><span data-requirement-id="REPRESENTATIVE_STUDY">The backend integration tests use the bundled illustrative TEST study configuration. It exercises scope, event, dataset, form, workflow and profile models.</span> A regulated user's intended configuration still requires separate validation.</p>
 </section>
 <section id="rules">
 	<h2>Rules and formulas</h2>
@@ -464,10 +464,10 @@
 	</section>
 	<section id="user-rights-on-scopes">
 		<h3>User rights on scopes</h3>
-		<p>When a user is granted the rights to manage a scope, they can see all current descendant scopes of this scope.
+		<p data-requirement-id="SCOPE_ACCESS">When a user is granted the rights to manage a scope, they can see all current descendant scopes of this scope.
 			This means that they have rights to see descendant scopes that have been added in the scope before they have been
 			given the right on the scope. The user will also have right to see any future descendant scopes that could
-			be added afterwards (tested in {% requirement "SCOPE_ACCESS" %}).</p>
+			be added afterwards.</p>
 		<p>However, if a descendant scope is transferred to another scope, the user will be able to see only data of
 			events that happened before the transfer. All future collected data will be hidden from the user. This means
 			that they won’t be able to view next events nor the eventual data modifications. Analogously, if a
@@ -480,10 +480,10 @@
 			rights on a virtual scope of which the patient scope is a descendant of, then the user will be able to see
 			all the patient’s data before the transfer. In this way the virtual scope "overrides" the usual rights on
 			scopes.</p>
-		<p>Profiles grant read and write rights independently. A profile that has read access but not write access to
-			a dataset model can view its data but cannot modify it (tested in {% requirement "READ_ONLY_PROFILE" %}).</p>
-		<p>An ePRO robot is assigned to its subject's patient scope. Tests confirm that it can read that scope but
-			cannot read another patient's scope (tested in {% requirement "EPRO_SUBJECT_ACCESS" %}).</p>
+		<p>Profiles grant read and write rights independently. <span data-requirement-id="READ_ONLY_PROFILE">A profile that has read access but not write access to
+				a dataset model can view its data but cannot modify it.</span></p>
+		<p data-requirement-id="EPRO_SUBJECT_ACCESS">An ePRO robot is assigned to its subject's patient scope. It can read that scope but
+			cannot read another patient's scope.</p>
 	</section>
 	<section id="scope-creation">
 		<h3>Creation</h3>
@@ -499,9 +499,9 @@
 	<section id="scope-deletion">
 		<h3>Deletion</h3>
 		<p>When a scope is deleted by a user, its <em>removed</em> flag is set to <em>true</em> and all the scope
-			deletion <a href="#rules">rules</a> are executed on the scope. The deleted scope can be restored by a
-			user with the appropriate rights. Scope searches only return deleted scopes to users with the
-			<em>MANAGE_REMOVED_DATA</em> feature (tested in {% requirement "LOGICAL_DELETION" %}). Note that if a parent
+			deletion <a href="#rules">rules</a> are executed on the scope. <span data-requirement-id="LOGICAL_DELETION">The deleted scope can be restored by a
+				user with the appropriate rights. Scope searches only return deleted scopes to users with the
+				<em>MANAGE_REMOVED_DATA</em> feature.</span> Note that if a parent
 			scope is deleted, it and its descendants will only be visible to authorized users, even though the descendant
 			scopes are not deleted.</p>
 	</section>
@@ -600,7 +600,7 @@
 	</section>
 	<section id="dataset-deletion">
 		<h3>Deletion</h3>
-		<p>A dataset can be deleted by an authorized user with a non-blank rationale, if its scope and event are neither removed nor locked. Only datasets of type <em>multiple</em> can be deleted or restored, whether through the dedicated endpoints or through dataset and form submissions. When a dataset is deleted, the dataset model removal <a href="#rules">rules</a> and the global dataset removal rules are executed. A deleted dataset is only flagged as deleted and can be restored; its deletion and its restoration are audit trailed with their rationale (tested in {% requirement "LOGICAL_DELETION", "/technical-specifications/" %}). The same applies to forms.</p>
+		<p>A dataset can be deleted by an authorized user with a non-blank rationale, if its scope and event are neither removed nor locked. Only datasets of type <em>multiple</em> can be deleted or restored, whether through the dedicated endpoints or through dataset and form submissions. When a dataset is deleted, the dataset model removal <a href="#rules">rules</a> and the global dataset removal rules are executed. A deleted dataset is only flagged as deleted and can be restored; its deletion and its restoration are audit trailed with their rationale (see <a href="#LOGICAL_DELETION">LOGICAL_DELETION</a>). The same applies to forms.</p>
 	</section>
 	<section id="dataset-restoration">
 		<h3>Restoration</h3>
@@ -745,7 +745,7 @@
 		<section id="blocking-validators">
 			<h4>Blocking validators</h4>
 			<p>A validator without a workflow is blocking. Use it for a condition that must be satisfied before the submission can be accepted, such as a study-specific date consistency rule.</p>
-			<p>For each submitted, non-reset field, evaluation stops at its first failing blocking validator. Errors are collected across fields. If any fail, the API returns HTTP 400 with the dataset ID, field model ID and error message for each reported field, and rolls back the <strong>whole submission</strong>, not just the failing fields (tested in {% requirement "BLOCKING_VALIDATOR" %}). The later plugin-recalculation and non-blocking-validation passes are not reached.</p>
+			<p>For each submitted, non-reset field, evaluation stops at its first failing blocking validator. Errors are collected across fields. <span data-requirement-id="BLOCKING_VALIDATOR">If any fail, the API returns HTTP 400 with the dataset ID, field model ID and error message for each reported field, and rolls back the <strong>whole submission</strong>, not just the failing fields.</span> The later plugin-recalculation and non-blocking-validation passes are not reached.</p>
 		</section>
 		<section id="required-field-validation">
 			<h4>Required checks and validator conditions</h4>
@@ -765,7 +765,7 @@
 		<section id="field-model-validation">
 			<h4>Workflow-based validation</h4>
 			<p>A validator linked to a workflow is non-blocking: a failed check records an issue without rejecting the value. For example, a plausible but unusual measurement can be saved while a query is raised for review. The workflow status records which validator created it and the validation message.</p>
-			<p>For each field, non-blocking validators run with required validators first, then by validator ID within each priority group. Evaluation stops at the first failure, so this pass does not create one issue for every failed check. This behavior is covered by {% requirement "FIELD_VALIDATION" %}.</p>
+			<p>For each field, non-blocking validators run with required validators first, then by validator ID within each priority group. <span data-requirement-id="FIELD_VALIDATION">Evaluation stops at the first failure, so this pass does not create one issue for every failed check.</span></p>
 			<p>The validator defines the workflow’s <em>invalid state</em> and, optionally, its <em>valid state</em>. These are configured state IDs, not fixed names such as <code>OPEN</code> and <code>CLOSED</code>. Automatic revalidation manages only statuses linked to a validator; manually created workflows are untouched.</p>
 			<ul>
 				<li><strong>All checks pass:</strong> existing validation statuses still in their own validator’s invalid state move to that validator’s valid state, if configured. Statuses in other states remain unchanged.</li>
@@ -845,14 +845,13 @@
 		</ol>
 		<p>A workflow action does not change the state by itself: executing an action runs the rules configured on the action, which typically include changing the workflow state. An action can require a rationale or an <a href="#workflow-status-signature">electronic signature</a>.</p>
 		<p>For a manual action, the action must be listed as available in the current workflow state, and the user's
-			profile must grant that action. The API rejects actions that are not enabled for the current state (tested
-			in {% requirement "WORKFLOW_SEQUENCE" %}) and denies users without the action right (tested in
-			{% requirement "WORKFLOW_PROFILE_RIGHTS" %}).</p>
+			profile must grant that action. <span data-requirement-id="WORKFLOW_SEQUENCE">The API rejects actions that are not enabled for the current state.</span>
+			<span data-requirement-id="WORKFLOW_PROFILE_RIGHTS">The API rejects actions of users whose profile does not grant the action.</span></p>
 		<p>Note that the status can not be modified if the associated <em>workflowable</em> object is <a href="#lock">locked</a>.</p>
 	</section>
 	<section id="workflow-status-signature">
 		<h3>Electronic signature</h3>
-		<p>A workflow action can require the current user to confirm it with their email and password. Robots cannot perform such an action. When the action changes the workflow status, the audit trail records the user and the time of the change (tested in {% requirement "ELECTRONIC_SIGNATURE" %}).</p>
+		<p data-requirement-id="ELECTRONIC_SIGNATURE">A workflow action can require the current user to confirm it with their email and password. Robots cannot perform such an action. When the action changes the workflow status, the audit trail records the user and the time of the change.</p>
 		<p>The main frontend displays the action’s localized signature statement before the user submits their email and password. The backend checks that these are the current user’s credentials. The statement itself is not stored in the audit trail: CRF archives read signature text from the current workflow configuration. Incorrect signature passwords do not increment the login failed-attempt counter. These limitations must be considered when validating the intended signature process.</p>
 	</section>
 	<section id="workflow-status-aggregate">
@@ -869,15 +868,15 @@
 <section id="lock">
 	<h2>Lock</h2>
 	<p>A lock placed on an object prevents all further modifications to that object. Attempts to modify a
-		locked object result in an error. Locks apply at two levels: event and scope. Lock on an event prevents all
-		modifications to the event itself, to its datasets and fields (tested in {% requirement "EVENT_LOCK" %}). Locking a scope locks the scope itself, its
-		events and all its descendant scopes and their events. A locked scope or event can be unlocked at any time by an
-		authorized user. When a scope is unlocked, all of its events and descendant scopes are unlocked (tested in {% requirement "SCOPE_LOCK" %}).</p>
+		locked object result in an error. Locks apply at two levels: event and scope. <span data-requirement-id="EVENT_LOCK">Lock on an event prevents all
+			modifications to the event itself, to its datasets and fields.</span> <span data-requirement-id="SCOPE_LOCK">Locking a scope locks the scope itself, its
+			events and all its descendant scopes and their events. A locked scope or event can be unlocked at any time by an
+			authorized user. When a scope is unlocked, all of its events and descendant scopes are unlocked.</span></p>
 	<p>Scope locking and unlocking propagate through the currently enabled descendant relations; they do not establish an inherited lock checked dynamically on every request. An authorized user can unlock a descendant scope or an event individually while its parent scope remains locked. A later lock or unlock of the parent applies that state to descendant scopes and their events again, even if a descendant scope already has that state. Unlocking a scope also unlocks events and descendants that were locked individually; the system does not track the origin of a lock.</p>
 </section>
 <section id="users">
 	<h2>Users</h2>
-	<p>A user is identified by a unique email and a password and can have multiple <a href="#roles">roles</a>. Users can read and write data only according to the rights granted by their roles (tested in {% requirement "ROLE_RIGHTS" %}). Each role’s profile also grants <a href="#feature">features</a> for specific actions, such as viewing removed data.</p>
+	<p>A user is identified by a unique email and a password and can have multiple <a href="#roles">roles</a>. <span data-requirement-id="ROLE_RIGHTS">Users can read and write data only according to the rights granted by their roles.</span> Each role’s profile also grants <a href="#feature">features</a> for specific actions, such as viewing removed data.</p>
 	<section id="user-creation">
 		<h3>Creation</h3>
 		A user can be created by other users who have the rights to do so. To create a user the following is necessary:
@@ -904,19 +903,19 @@
 	</section>
 	<section id="identification">
 		<h3>Identification</h3>
-		<p>A user is identified by a unique email which serves as the user’s ID and a secret password (as described in 11.10 (d) of 21 CFR Part 11 and tested in {% requirement "USER_ID" %}).</p>
+		<p><span data-requirement-id="USER_ID">A user is identified by a unique email which serves as the user’s ID and a secret password.</span> This is described in 11.10 (d) of 21 CFR Part 11.</p>
 	</section>
 	<section id="authentication">
 		<h3>Authentication</h3>
-		<p>A user can log into the system by using their verified email and their secret password. All successful and
-			unsuccessful login attempts are <a href="#audit-trails">audit trailed</a> (as described in 11.10 (d) of
-			21 CFR Part 11 and tested in {% requirement "USER_LOGIN_TRAIL" %}).</p>
-		<p>A user who has been removed cannot log in, and the sessions they opened before their removal are rejected (tested in {% requirement "REMOVED_USER_LOGIN" %}).</p>
+		<p>A user can log into the system by using their verified email and their secret password. <span data-requirement-id="USER_LOGIN_TRAIL">All successful and
+				unsuccessful login attempts are <a href="#audit-trails">audit trailed</a>.</span> This is described in 11.10 (d) of
+			21 CFR Part 11.</p>
+		<p data-requirement-id="REMOVED_USER_LOGIN">A user who has been removed cannot log in, and the sessions they opened before their removal are rejected.</p>
 	</section>
 	<section id="sessions">
 		<h3>Sessions</h3>
-		<p>A successful login opens a session. A session expires after 15 minutes of inactivity, or 12 hours after the login even if it is still used (tested in {% requirement "SESSION_EXPIRATION" %}). These durations can be configured with the properties <code>rodano.schedule.session-cleaner.session.duration</code> (in minutes) and <code>rodano.session.absolute-duration</code>.</p>
-		<p>Removing a user or resetting their password closes all their sessions. Changing a password closes all the other sessions of the user, and keeps the session used to change the password (tested in {% requirement "SESSION_REVOCATION" %}).</p>
+		<p>A successful login opens a session. <span data-requirement-id="SESSION_EXPIRATION">A session expires after 15 minutes of inactivity, or 12 hours after the login even if it is still used.</span> These durations can be configured with the properties <code>rodano.schedule.session-cleaner.session.duration</code> (in minutes) and <code>rodano.session.absolute-duration</code>.</p>
+		<p data-requirement-id="SESSION_REVOCATION">Removing a user or resetting their password closes all their sessions. Changing a password closes all the other sessions of the user, and keeps the session used to change the password.</p>
 		<p>An administrator can open a session on behalf of another user with <code>POST /sessions/delegated</code>. The target user must exist, not be removed and have at least one enabled role.</p>
 	</section>
 	<section id="email-verification">
@@ -944,8 +943,7 @@
 		<h3>Password management</h3>
 		<section id="modification">
 			<h4>Modification</h4>
-			<p>Any logged-in user can modify their password anytime (as described in 11.10 (d) of 21 CFR Part 11 and
-				tested in {% requirement "USER_CAN_CHANGE_PASSWORD" %}). A user’s password can be modified in several ways:</p>
+			<p><span data-requirement-id="USER_CAN_CHANGE_PASSWORD">Any logged-in user can modify their password anytime.</span> This is described in 11.10 (d) of 21 CFR Part 11. A user’s password can be modified in several ways:</p>
 			<ol>
 				<li>When a user activates their first role, they need to choose their password.</li>
 				<li>A logged-in user can modify their password anytime using their current password as confirmation.</li>
@@ -958,37 +956,30 @@
 		</section>
 		<section id="length-and-required-characters">
 			<h4>Length and required characters</h4>
-			<p>Passwords must meet the minimum length configured by <code>passwordLength</code> in the study configuration (default and minimum: four characters). When <code>passwordStrong</code> is enabled, passwords must also contain the characters listed below (as described in 11.10 (d) of 21 CFR Part 11 and tested in {% requirement "CHECK_PASSWORD_LENGTH" %} and {% requirement "REQUIRED_PASSWORD_CHARACTERS" %}):</p>
-			<ol>
-				<li>One uppercase character.</li>
-				<li>One number.</li>
-				<li>One of the following special characters: <code>!&quot;#$%&amp;'()*+,-./:;&lt;=&gt;?@[\]^_`</code></li>
-			</ol>
+			<p><span data-requirement-id="CHECK_PASSWORD_LENGTH">Passwords must meet the minimum length configured by <code>passwordLength</code> in the study configuration (default and minimum: four characters).</span> <span data-requirement-id="REQUIRED_PASSWORD_CHARACTERS">When <code>passwordStrong</code> is enabled, passwords must also contain one uppercase character, one number and one of the following special characters: <code>!&quot;#$%&amp;'()*+,-./:;&lt;=&gt;?@[\]^_`</code>.</span> This is described in 11.10 (d) of 21 CFR Part 11.</p>
 		</section>
 		<section id="limited-duration">
 			<h4>Limited duration</h4>
-			<p>If a password time limit is defined in the study configuration (<code>passwordValidityDuration</code>, in days), a user’s password can have a limited
-				duration. If a user’s password is expired, they will be asked to enter a new password on their next
-				login attempt (as described in 11.300 (b) of 21 CFR Part 11 and tested in {% requirement "PASSWORD_DURATION" %} and
-				{% requirement "MUST_CHANGE_PASSWORD" %}).</p>
+			<p><span data-requirement-id="PASSWORD_DURATION">If a password time limit is defined in the study configuration (<code>passwordValidityDuration</code>, in days), a user’s password can have a limited
+					duration.</span> <span data-requirement-id="MUST_CHANGE_PASSWORD">If a user’s password is expired, they will be asked to enter a new password on their next
+					login attempt.</span> This is described in 11.300 (b) of 21 CFR Part 11.</p>
 		</section>
 		<section id="limited-attempts">
 			<h4>Limited attempts</h4>
-			<p>After five consecutive incorrect password attempts, further login attempts are blocked. The next attempt initiates account recovery and sends a recovery email. The counter resets after one day from the last incorrect attempt, through account recovery or after a password reset (as described in 11.10 (d) of 21 CFR Part 11 and tested in {% requirement "LIMITED_PASSWORD_ATTEMPTS" %}). A user with write rights on a blocked user can also unblock them (<code>PUT /users/{userPk}/unblock</code>), which resets the counter and invalidates the recovery link.</p>
+			<p><span data-requirement-id="LIMITED_PASSWORD_ATTEMPTS">After five consecutive incorrect password attempts, further login attempts are blocked. The next attempt initiates account recovery and sends a recovery email. The counter resets after one day from the last incorrect attempt, through account recovery or after a password reset.</span> This is described in 11.10 (d) of 21 CFR Part 11. A user with write rights on a blocked user can also unblock them (<code>PUT /users/{userPk}/unblock</code>), which resets the counter and invalidates the recovery link.</p>
 		</section>
 		<section id="previous-passwords">
 			<h4>Previous passwords</h4>
-			<p>When <code>passwordUniqueness</code> is enabled in the study configuration, every time a user’s password is changed, the hash of the new password is checked against all the hashes
-				of the user’s previous passwords in order to verify if the new password has already been used. If a
-				positive match is found, the new password is rejected. If the password has never been used, the new
-				password becomes current and the hash of the previous password is added to the array of used passwords
-				(as described in 11.300 (b) of 21 CFR Part 11 and tested in {% requirement "COMPARE_TO_PREVIOUS_PASSWORDS" %}).
-			</p>
+			<p><span data-requirement-id="COMPARE_TO_PREVIOUS_PASSWORDS">When <code>passwordUniqueness</code> is enabled in the study configuration, every time a user’s password is changed, the hash of the new password is checked against all the hashes
+					of the user’s previous passwords in order to verify if the new password has already been used. If a
+					positive match is found, the new password is rejected. If the password has never been used, the new
+					password becomes current and the hash of the previous password is added to the array of used passwords.</span>
+				This is described in 11.300 (b) of 21 CFR Part 11.</p>
 		</section>
 		<section id="storage">
 			<h4>Storage</h4>
-			<p>All passwords are stored in the database in the form of a bcrypt hash (as described in 11.10 (d) of 21
-				CFR Part 11 and tested in {% requirement "PASSWORD_HASHING" %}). When a user tries to log in, the password is
+			<p><span data-requirement-id="PASSWORD_HASHING">All passwords are stored in the database in the form of a bcrypt hash.</span> This is described in 11.10 (d) of 21
+				CFR Part 11. When a user tries to log in, the password is
 				hashed using the bcrypt algorithm and compared to the hash stored in the database. The plaintext
 				password is then discarded. Only the hashes of the passwords are stored in the database to protect all
 				the user passwords in an unfortunate event of a database leak and to keep the users’ passwords protected
@@ -1053,18 +1044,18 @@
 	<ul>
 		<li><code>PUT /epro/{scopePk}/invite</code> creates a robot named after the scope’s ID and assigns the configured ePRO profile on that scope. It returns invitation data containing the scope, server URL and key; the endpoint does not itself send an invitation email.</li>
 		<li>Inviting an already active robot reuses its key. Inviting a previously removed robot restores it and generates a new key.</li>
-		<li><code>PUT /epro/{scopePk}/revoke</code> removes the corresponding robot, so its credentials no longer authenticate. Reinviting the scope restores the robot with a new key; the old key remains invalid (tested in {% requirement "EPRO_SUBJECT_ACCESS", "/technical-specifications/" %}). While access is active, subject requests remain subject to the robot’s scope/profile rights.</li>
+		<li><code>PUT /epro/{scopePk}/revoke</code> removes the corresponding robot, so its credentials no longer authenticate. Reinviting the scope restores the robot with a new key; the old key remains invalid (see <a href="#EPRO_SUBJECT_ACCESS">EPRO_SUBJECT_ACCESS</a>). While access is active, subject requests remain subject to the robot’s scope/profile rights.</li>
 		<li>The deprecated public <code>POST /epro/robot</code> endpoint resolves a key to robot and scope information for clients that need the robot name for Basic authentication.</li>
 	</ul>
 	<p>Current invitation keys contain eight hexadecimal characters and are reusable credentials, not expiring one-time activation links. The current controller does not rate-limit key lookup. Stronger credentials, rotation and rate limiting remain security work, not guarantees of this invitation mechanism.</p>
 </section>
 <section id="audit-trails">
 	<h2>Audit trails</h2>
-	<p>Audited entities include scopes, events, datasets, fields, forms, workflow statuses, users, robots and roles. Their audit versions retain recorded values and action context, including the actor and timestamp. Audit trails track modifications to these entities (tested in {% requirement "AUDIT_TRAIL" %}) and can reconstruct their history (tested in {% requirement "AUDIT_TRAIL_HISTORY" %}). This is distinct from application logs and transient records such as user sessions.</p>
+	<p>Audited entities include scopes, events, datasets, fields, forms, workflow statuses, users, robots and roles. Their audit versions retain recorded values and action context, including the actor and timestamp. <span data-requirement-id="AUDIT_TRAIL">Audit trails track modifications to these entities.</span> <span data-requirement-id="AUDIT_TRAIL_HISTORY">Audit trails can reconstruct the history of these entities.</span> This is distinct from application logs and transient records such as user sessions.</p>
 	<p>The principle behind audit trailing in Rodano is similar to a version control system. Every time an existing object is saved, the system compares it with the record loaded from the database during the current <a href="#transactions-and-unit-of-work">unit of work</a>. If the object has not been modified, nothing is saved. Otherwise, the object is saved and, if it is audit trailable, the new version of the object is timestamped and saved in the audit trail table. A new object is always saved and audit trailed. The whole process is described in the diagram below.</p>
-	<p>Audit timestamps preserve millisecond precision (tested in {% requirement "AUDIT_TRAIL_TIME" %}). Removing or restoring a scope, event or dataset through the API requires a non-blank rationale, which is recorded in its audit trail (tested in {% requirement "AUDIT_TRAIL_REASON" %}). Accessing a scope's audit history requires the <code>VIEW_AUDIT_TRAIL</code> feature as well as read access to that scope (tested in {% requirement "AUDIT_TRAIL_ACCESS" %}).</p>
-	<p>Scope audit history is restricted by the actor's relationship timeframe (tested in {% requirement "AUDIT_TRAIL_TIMEFRAME" %}).</p>
-	<p>The versions API exposes audit history as read-only; attempts to update or delete a scope version through the API are rejected (tested in {% requirement "AUDIT_TRAIL_IMMUTABILITY" %}).</p>
+	<p><span data-requirement-id="AUDIT_TRAIL_TIME">Audit timestamps preserve millisecond precision.</span> <span data-requirement-id="AUDIT_TRAIL_REASON">Removing or restoring a scope, event or dataset through the API requires a non-blank rationale, which is recorded in its audit trail.</span> <span data-requirement-id="AUDIT_TRAIL_ACCESS">Accessing a scope's audit history requires the <code>VIEW_AUDIT_TRAIL</code> feature as well as read access to that scope.</span></p>
+	<p data-requirement-id="AUDIT_TRAIL_TIMEFRAME">Scope audit history is restricted by the actor's relationship timeframe.</p>
+	<p data-requirement-id="AUDIT_TRAIL_IMMUTABILITY">The versions API exposes audit history as read-only; attempts to update or delete a scope version through the API are rejected.</p>
 	<figure>
 		{% mermaid 'AuditTrailDiagram.mmd', 'Audit trail flow' %}
 		<figcaption>Audit trail flow</figcaption>
@@ -1227,11 +1218,11 @@
 	</section>
 	<section id="audit-trail-export">
 		<h3>Audit trail export</h3>
-		<p>For workflow summaries that display non aggregating workflows, it is also possible to download the history of
-			the workflow statuses that have been used to build the report. The export is a CSV file that contains the
-			same workflow statuses as the regular export and, for each workflow status, all the states it went
-			through. It contains the same columns as the regular export (except columns "Current workflow status" and
-			"Current workflow status date") and the following additional columns (tested in {% requirement "AUDIT_TRAIL_EXPORT" %}):</p>
+		<p><span data-requirement-id="AUDIT_TRAIL_EXPORT">For workflow summaries that display non aggregating workflows, it is also possible to download the history of
+				the workflow statuses that have been used to build the report. The export is a CSV file that contains the
+				same workflow statuses as the regular export and, for each workflow status, all the states it went
+				through.</span> It contains the same columns as the regular export (except columns "Current workflow status" and
+			"Current workflow status date") and the following additional columns:</p>
 		<table>
 			<thead>
 				<tr>
@@ -1272,7 +1263,7 @@
 </section>
 <section id="crf-archive">
 	<h2>CRF archive</h2>
-	<p>When generated with audit trails, the CRF archive PDF includes field values and the field and workflow audit history (tested in {% requirement "CRF_ARCHIVE" %}).</p>
+	<p data-requirement-id="CRF_ARCHIVE">When generated with audit trails, the CRF archive PDF includes field values and the field and workflow audit history.</p>
 	<p><code>GET /documentation/crf-archive/{scopePk}</code> streams a single-scope PDF, with the <code>auditTrails</code> parameter controlling inclusion of history. It requires the <code>DOCUMENTATION</code> feature and read rights on the scope model through roles applicable to the scope.</p>
 	<p>For multiple scopes, <code>POST /documentation/crf-archive/request</code> checks rights on the requested scopes, starts background generation and returns HTTP 202 with a generation ID. A second request while that actor already has a generation in progress is rejected with HTTP 429. The actor can query <code>/documentation/crf-archive/status</code> and download the latest ZIP from <code>/documentation/crf-archive/download</code>; these two endpoints require the documentation feature at the root scope.</p>
 	<p>Blank and annotated blank CRFs are separate PDF outputs from <code>/documentation/crf-blank/{scopeModelId}</code>. They describe configured forms rather than a subject’s completed record. Archives are generated using the currently loaded study configuration, including its signature statements; they are not independent snapshots of past configurations.</p>
@@ -1313,7 +1304,7 @@
 		<p>A resource is an object containing information that can be displayed to the users. A resource can contain text (useful for spreading news to users) and it can contain attachments (useful for sharing documents to other users). A resource must be attached to a <a href="#scope">scope</a> in order to define who can access it.</p>
 		<section id="resource-scope">
 			<h4>Resource scope</h4>
-			<p>A resource must be attached to an existing scope. Only the users who have the right to read the resource’s scope can see the resource. Users who are not logged in cannot access resources that are not public (tested in {% requirement "PRIVATE_RESOURCE_ACCESS" %}). The resource’s scope can be modified anytime.</p>
+			<p>A resource must be attached to an existing scope. <span data-requirement-id="PRIVATE_RESOURCE_ACCESS">Only the users who have the right to read the resource’s scope can see the resource. Users who are not logged in cannot access resources that are not public.</span> The resource’s scope can be modified anytime.</p>
 		</section>
 		<section id="public-resource">
 			<h4>Public resource</h4>

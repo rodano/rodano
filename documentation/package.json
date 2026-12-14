@@ -1,7 +1,7 @@
 {
 	"type": "module",
 	"scripts": {
-		"lint": "eslint .eleventy.js src scripts test",
+		"lint": "eslint .eleventy.js requirements.js src scripts test",
 		"build": "eleventy",
 		"watch": "eleventy --watch",
 		"start": "eleventy --serve",

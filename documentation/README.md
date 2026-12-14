@@ -35,10 +35,19 @@ Each page is published in its own folder (e.g. `/vision/`), using a `permalink` 
 
 ## Requirements
 
-Regulated features are identified by a requirement name in UPPER_SNAKE_CASE (e.g. `USER_LOGIN_TRAIL`). Tests cite the same names, so it is possible to trace a requirement from the specifications to its tests and to the test reports. In the pages, write requirements with the `requirement` shortcode, never with `<em>` or `<code>`:
+Each requirement has a name in UPPER_SNAKE_CASE (e.g. `USER_LOGIN_TRAIL`). Tests that verify a requirement use the same name as a tag, linking the specification to the test results.
 
-- `{% requirement "USER_LOGIN_TRAIL" %}` defines the requirement where it is specified, with an anchor so other pages can link to it;
-- `{% requirement "USER_LOGIN_TRAIL", "/technical-specifications/" %}` references a requirement defined in another page.
+Define a requirement by adding the `data-requirement-id` attribute to the element that contains its statement. Use the element that matches the statement exactly: a `<p>` or a `<li>`, or a `<span>` around the relevant sentences of a paragraph. The statement describes the behavior, and does not mention the tests:
+
+```html
+<li data-requirement-id="ADD_LANGUAGE">A new language is added in the configuration.</li>
+```
+
+At build time, Eleventy sets the `id` of the element to the requirement name and inserts a label linking to it before the statement. The statement is highlighted when its label is hovered or keyboard-focused, or when its anchor is targeted in the URL. Do not set an `id` on the element yourself. Reference a requirement with a plain link, e.g. `<a href="/technical-specifications/#USER_LOGIN_TRAIL">USER_LOGIN_TRAIL</a>`.
+
+Once all pages are built, the build fails if a requirement name is not in UPPER_SNAKE_CASE, is defined twice, has an empty statement or is the same as another `id` of its page. It also fails if an internal link targets an anchor that does not exist.
+
+A requirement name is never reused, even after the requirement is removed, so that the test reports of older versions remain unambiguous. Changes to the requirements follow the change control of the project: the `main` branch is protected, every change is reviewed in a pull request, and the documentation and test reports of each version are attached to its release.
 
 The test PDF reports identify skipped tests separately. A requirement with both passing and skipped tests is marked incomplete; one with only skipped tests is marked skipped. Requirements with failing tests are marked failed.
 The report and test-class headers show their XML timestamps before the duration when available; the report falls back to the earliest test-class timestamp if it has no timestamp of its own.
