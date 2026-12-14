@@ -1,5 +1,5 @@
 {
-	"name" : "Configurator - Model unit tests",
+	"name" : "Model unit tests",
 	"path" : "../../",
 	"bundles" : [
 		{"test" : "model/config/node_displayable.test.js"},

@@ -19,6 +19,8 @@ The release bundle of the application can be generated using `npm run bundle`.
 ## Test
 Run all tests with `npm test`.
 
+The JUnit report at `test-output/results.xml` uses `Configurator tests` as its title and lists each suite by its test category.
+
 Available flags are:
 * `--debug` to display result of tests
 * `--no-headless` to display the browser window used to run the tests

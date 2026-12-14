@@ -1,5 +1,5 @@
 {
-	"name" : "Configurator - Tools unit tests",
+	"name" : "Tools unit tests",
 	"path" : "../../",
 	"bundles" : [
 		{"test" : "tools/custom_extension.test.js"},

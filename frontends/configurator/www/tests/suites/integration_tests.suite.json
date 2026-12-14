@@ -1,5 +1,5 @@
 {
-	"name" : "Configurator - Integration tests",
+	"name" : "Integration tests",
 	"path" : "../../",
 	"bundles" : [
 		{"dom" : true, "website" : "index.html", "test" : "tests/integration.test.js"}
