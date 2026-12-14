@@ -88,10 +88,10 @@ main {
 	height: 100%;
 	overflow-x: auto;
 	box-sizing: border-box;
+	padding: var(--padding);
 }
 article {
 	max-width: 50rem;
-	padding: var(--padding);
 	box-sizing: border-box;
 	margin: auto;
 }
@@ -257,10 +257,10 @@ mermaid-diagram {
 	main {
 		height: auto;
 		overflow: visible;
+		padding: 0;
 	}
 	article {
 		max-width: none;
-		padding: 0;
 		&:has(.diagram) {
 			height: auto;
 		}

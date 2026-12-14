@@ -33,6 +33,8 @@ The custom domain is configured in the repository settings, not in a `CNAME` fil
 
 Each page is published in its own folder (e.g. `/vision/`), using a `permalink` ending with `/` in its JSON file. Link to other pages and resources with root-relative paths (e.g. `/technical-specifications/`, `/images/...`), never with `.html` paths.
 
+The shared layout provides the header, side navigation, main area and footer. Each page supplies its `<h1>{{ title }}</h1>`. Text pages wrap their heading and content in `<article>` for a centered, readable width. Diagram and inventory pages place their content directly in the main area to use its full available width.
+
 ## Requirements
 
 Each requirement has a name in UPPER_SNAKE_CASE (e.g. `USER_LOGIN_TRAIL`). Tests that verify a requirement use the same name as a tag, linking the specification to the test results.

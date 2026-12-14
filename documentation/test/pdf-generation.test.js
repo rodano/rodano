@@ -49,6 +49,19 @@ test('PDF generation', async t => {
 		assert.match(report, /21 CFR Part 11 <a [^>]*>§11\.10\(i\)<\/a>, <a [^>]*>§11\.10\(j\)<\/a>/);
 	});
 
+	await t.test('uses page-owned articles for text and full-width diagram pages', async() => {
+		await Promise.all(['vision', 'technical-specifications', 'validation-report', 'configurator/technical-specifications'].map(async page => {
+			const html = await readFile(path.join(documentation, '_site', page, 'index.html'), 'utf8');
+			assert.match(html, /<main>\s*<article>\s*<h1>/);
+			assert.equal((html.match(/<h1>/g) ?? []).length, 1);
+		}));
+		await Promise.all(['configuration-class-diagram', 'domain-class-diagram'].map(async page => {
+			const html = await readFile(path.join(documentation, '_site', page, 'index.html'), 'utf8');
+			assert.match(html, /<main>\s*<h1>[^<]+<\/h1>\s*<mermaid-diagram/);
+			assert.equal((html.match(/<h1>/g) ?? []).length, 1);
+		}));
+	});
+
 	await t.test('fails when a diagram cannot be rendered', async() => {
 		await writeFile(path.join(documentation, 'DomainClassDiagram.mmd'), 'classDiagram\n??? invalid syntax\n');
 		const result = generate();
