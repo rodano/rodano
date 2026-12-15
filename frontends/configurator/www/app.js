@@ -106,13 +106,11 @@ function init() {
 	//load custom elements before anything else
 	const loader = new Loader(document, {url: 'elements/', nocache: false});
 	const custom_elements_container = document.getElementById('custom_elements');
-	Promise.all(available_custom_elements.map(function(element) {
-		let promise = Promise.resolve();
+	Promise.all(available_custom_elements.map(async function(element) {
 		if(element.html) {
-			promise = promise.then(loader.loadHTMLTemplate.bind(loader, `${element.id}.html`, custom_elements_container));
+			await loader.loadHTMLTemplate(`${element.id}.html`, custom_elements_container);
 		}
-		promise = promise.then(loader.loadLibrary.bind(loader, `${element.id}.js`));
-		return promise;
+		await loader.loadLibrary(`${element.id}.js`);
 	})).then(function() {
 
 		Router.Init();
