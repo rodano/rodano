@@ -217,6 +217,9 @@ public class ScopeServiceImpl implements ScopeService {
 	) {
 		utilsService.checkNotLocked(scope);
 
+		if(!scope.isRemoved()) {
+			return;
+		}
 		final var scopeModel = scope.getScopeModel();
 
 		final var baseRationale = String.format("%s restored", scopeModel.getDefaultLocalizedShortname());
@@ -252,6 +255,9 @@ public class ScopeServiceImpl implements ScopeService {
 
 		utilsService.checkNotLocked(scope);
 
+		if(scope.isRemoved()) {
+			return;
+		}
 		final var scopeModel = scope.getScopeModel();
 
 		final var baseRationale = String.format("%s removed", scopeModel.getDefaultLocalizedShortname());

@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.jooq.DSLContext;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,7 @@ import ch.rodano.core.helpers.builder.ScopeBuilder;
 import ch.rodano.core.model.common.IdentifiableObject;
 import ch.rodano.core.model.enrollment.EnrollmentModel;
 import ch.rodano.core.model.enrollment.SubscriptionRestriction;
+import ch.rodano.core.model.exception.LockedObjectException;
 import ch.rodano.core.model.scope.EnrollmentType;
 import ch.rodano.core.model.scope.FieldModelCriterion;
 import ch.rodano.core.model.scope.Scope;
@@ -41,6 +43,7 @@ import ch.rodano.test.DatabaseTest;
 import ch.rodano.test.SpringTestConfiguration;
 import ch.rodano.test.TestHelperService;
 
+import static ch.rodano.core.model.jooq.Tables.SCOPE_AUDIT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -75,6 +78,9 @@ public class ScopeServiceTest extends DatabaseTest {
 	@Autowired
 	private FieldService fieldService;
 
+	@Autowired
+	private DSLContext create;
+
 	@Test
 	@DisplayName("Root scopes have no default relation dates and required parent lookups report missing relations")
 	public void handlesRootScopeLookups() {
@@ -94,6 +100,23 @@ public class ScopeServiceTest extends DatabaseTest {
 		assertEquals(parent.getPk(), scopeRelationService.getDefaultParent(child).getPk());
 		assertEquals(parent.getPk(), scopeRelationService.getParent(scopeRelationService.getDefaultParentRelation(child)).getPk());
 		assertEquals(scopeService.getTreeDepth(parent) + 1, scopeService.getTreeDepth(child));
+	}
+
+	@Test
+	@DisplayName("Repeated scope removal and restoration preserve the requested state and still enforce lock guards")
+	public void repeatsScopeTransitions() {
+		final var scope = testHelperService.createCenter(context);
+		scopeService.restore(scope, context, TEST_RATIONALE);
+		scopeService.delete(scope, context, TEST_RATIONALE);
+		final var auditCount = create.fetchCount(SCOPE_AUDIT);
+		scopeService.delete(scope, context, TEST_RATIONALE);
+		assertEquals(auditCount, create.fetchCount(SCOPE_AUDIT));
+		assertTrue(scope.isRemoved());
+		scopeService.restore(scope, context, TEST_RATIONALE);
+		scopeService.restore(scope, context, TEST_RATIONALE);
+		assertFalse(scope.isRemoved());
+		scopeService.lock(scope, context);
+		assertThrows(LockedObjectException.class, () -> scopeService.restore(scope, context, TEST_RATIONALE));
 	}
 
 	@Test
