@@ -36,6 +36,15 @@ public interface EventService {
 		String rationale
 	);
 
+	/**
+	 * Remove an event after validating its scope and lock state.
+	 * Repeated removal makes no changes.
+	 *
+	 * @param scope Scope containing the event
+	 * @param event Event to remove
+	 * @param context Database action context
+	 * @param rationale Reason for the removal
+	 */
 	void delete(
 		Scope scope,
 		Event event,
@@ -43,6 +52,15 @@ public interface EventService {
 		String rationale
 	);
 
+	/**
+	 * Restore an event after validating its scope and lock state.
+	 * Restoring an enabled event makes no changes.
+	 *
+	 * @param scope Scope containing the event
+	 * @param event Event to restore
+	 * @param context Database action context
+	 * @param rationale Reason for the restoration
+	 */
 	void restore(
 		Scope scope,
 		Event event,

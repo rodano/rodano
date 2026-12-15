@@ -5,6 +5,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.Optional;
 
+import org.jooq.DSLContext;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -15,6 +16,7 @@ import ch.rodano.configuration.model.event.EventModel;
 import ch.rodano.configuration.model.scope.ScopeModel;
 import ch.rodano.core.helpers.ScopeCreatorService;
 import ch.rodano.core.helpers.builder.ScopeBuilder;
+import ch.rodano.core.model.event.Event;
 import ch.rodano.core.model.exception.LockedObjectException;
 import ch.rodano.core.model.exception.WrongDataConditionException;
 import ch.rodano.core.model.scope.Scope;
@@ -29,13 +31,16 @@ import ch.rodano.core.services.plugin.validator.exception.BadlyFormattedValue;
 import ch.rodano.core.services.plugin.validator.exception.InvalidValueException;
 import ch.rodano.test.DatabaseTest;
 import ch.rodano.test.SpringTestConfiguration;
+import ch.rodano.test.TestHelperService;
 
+import static ch.rodano.core.model.jooq.Tables.EVENT_AUDIT;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
 @SpringTestConfiguration
 @Transactional
@@ -68,6 +73,30 @@ public class EventServiceTest extends DatabaseTest {
 	private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
 	// TODO transform into a event update test
+	@Autowired
+	private TestHelperService testHelperService;
+
+	@Autowired
+	private DSLContext create;
+
+	@Test
+	@DisplayName("Restoring an enabled event is a no-op even when its model permits only one occurrence")
+	public void repeatsEventTransitions() {
+		final var scope = testHelperService.createPatient(testHelperService.createCenter(context), context);
+		final var event = eventService.get(scope, testHelperService.getBaselineEventModel(), 0);
+		eventService.restore(scope, event, context, TEST_RATIONALE);
+		eventService.delete(scope, event, context, TEST_RATIONALE);
+		final var auditCount = create.fetchCount(EVENT_AUDIT);
+		eventService.delete(scope, event, context, TEST_RATIONALE);
+		assertEquals(auditCount, create.fetchCount(EVENT_AUDIT));
+		assertTrue(event.isRemoved());
+		eventService.restore(scope, event, context, TEST_RATIONALE);
+		eventService.restore(scope, event, context, TEST_RATIONALE);
+		assertFalse(event.isRemoved());
+		eventService.lock(scope, event, context, TEST_RATIONALE);
+		assertThrows(LockedObjectException.class, () -> eventService.restore(scope, event, context, TEST_RATIONALE));
+	}
+
 	@Test
 	@DisplayName("Event update works")
 	public void blockingEvents() {

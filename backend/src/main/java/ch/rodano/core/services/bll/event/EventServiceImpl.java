@@ -250,6 +250,9 @@ public class EventServiceImpl implements EventService {
 		utilsService.checkNotLocked(scope);
 		utilsService.checkNotLocked(event);
 
+		if(event.isRemoved()) {
+			return;
+		}
 		final var eventModel = event.getEventModel();
 
 		final var baseRationale = "Event removed";
@@ -284,6 +287,10 @@ public class EventServiceImpl implements EventService {
 		utilsService.checkNotRemoved(scope);
 		utilsService.checkNotLocked(scope);
 		utilsService.checkNotLocked(event);
+
+		if(!event.isRemoved()) {
+			return;
+		}
 
 		//retrieve all existing events
 		final var existingEvents = getAll(scope);
