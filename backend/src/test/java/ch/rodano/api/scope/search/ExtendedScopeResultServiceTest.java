@@ -136,7 +136,7 @@ public class ExtendedScopeResultServiceTest extends DatabaseTest {
 		workflowStatusService.updateState(new DataFamily(patient), status, workflow.getState("WITHDRAWN"), Map.of(), context, TEST_RATIONALE);
 		final var search = patientSearch().setWorkflowStates(Optional.of(Map.of("PATIENT_STATUS", List.of("WITHDRAWN"))));
 		assertEquals(List.of(patient.getPk()), searchPks(search));
-		workflowStatusService.delete(new DataFamily(patient), status, context, TEST_RATIONALE);
+		workflowStatusService.remove(new DataFamily(patient), status, context, TEST_RATIONALE);
 		assertTrue(searchPks(search).isEmpty());
 		final var dto = service.search(patientSearch().setPks(Optional.of(List.of(patient.getPk())))).getObjects().getFirst();
 		assertTrue(dto.getWorkflowStatuses().stream().noneMatch(s -> s.getWorkflowId().equals("PATIENT_STATUS")));
@@ -200,7 +200,7 @@ public class ExtendedScopeResultServiceTest extends DatabaseTest {
 	@Test
 	@DisplayName("Removed ancestors hide their descendant scopes unless removed scopes are requested")
 	public void controlsScopesUnderRemovedAncestors() {
-		scopeService.delete(center, context, TEST_RATIONALE);
+		scopeService.remove(center, context, TEST_RATIONALE);
 		final var search = new ScopeSearch().enforceScopeModelId("PATIENT").enforceAncestorPks(List.of(center.getPk()));
 		assertTrue(searchPks(search).isEmpty());
 		search.setIncludeRemoved(true);
@@ -244,7 +244,7 @@ public class ExtendedScopeResultServiceTest extends DatabaseTest {
 	@DisplayName("Removed scopes are included only when requested")
 	public void controlsRemovedScopes() {
 		final var patient = patients.getFirst();
-		scopeService.delete(patient, context, TEST_RATIONALE);
+		scopeService.remove(patient, context, TEST_RATIONALE);
 		final var search = patientSearch().setPks(Optional.of(List.of(patient.getPk())));
 		assertTrue(service.search(search).getObjects().isEmpty());
 		final var result = service.search(search.setIncludeRemoved(true));

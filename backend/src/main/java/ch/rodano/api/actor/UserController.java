@@ -271,7 +271,7 @@ public class UserController extends AbstractSecuredController {
 		rightsService.checkRight(currentActor, currentRoles, user, Rights.WRITE);
 
 		//delete user
-		userService.deleteUser(user, currentContext(), "Remove user");
+		userService.removeUser(user, currentContext(), "Remove user");
 
 		return actorDTOService.createUserDTO(user, currentActor, currentRoles);
 	}

@@ -21,7 +21,13 @@ public interface UserDAOService {
 	 */
 	void saveUser(User user, DatabaseActionContext context, String rationale);
 
-	void deleteUser(User user, DatabaseActionContext context, String rationale);
+	/**
+	 * Mark a user as removed in the database.
+	 * @param user the user to remove
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
+	 */
+	void removeUser(User user, DatabaseActionContext context, String rationale);
 
 	void restoreUser(User user, DatabaseActionContext context, String rationale);
 

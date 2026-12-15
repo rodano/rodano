@@ -34,7 +34,7 @@ public class DatasetScopeLockControllerTest extends TransactionalControllerTest 
 		final var model = studyService.getStudy().getDatasetModel("DMT_GRID");
 		final var dataset = datasetService.create(patient, model, context, TEST_RATIONALE);
 		final var removedDataset = datasetService.create(patient, model, context, TEST_RATIONALE);
-		datasetService.delete(patient, Optional.empty(), removedDataset, context, TEST_RATIONALE);
+		datasetService.remove(patient, Optional.empty(), removedDataset, context, TEST_RATIONALE);
 		final var creation = new DatasetCreationDTO();
 		creation.setId("new-dataset");
 		creation.setModelId(model.getId());

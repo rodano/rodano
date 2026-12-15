@@ -48,8 +48,8 @@ public class DatasetAndFormAuditLifecycleTest extends TransactionalControllerTes
 		final var dataset = datasetService.create(patient, studyService.getStudy().getDatasetModel("DMT_GRID"), creation, "Create dataset and form");
 		final var form = formService.get(patient, studyService.getStudy().getFormModel("MS_HISTORY"));
 		final var removal = auditActionService.createAuditActionAndGenerateContext(Optional.of(actor), "Remove dataset and form");
-		datasetService.delete(patient, Optional.empty(), dataset, removal, "Remove dataset and form");
-		formService.delete(patient, Optional.empty(), form, removal, "Remove dataset and form");
+		datasetService.remove(patient, Optional.empty(), dataset, removal, "Remove dataset and form");
+		formService.remove(patient, Optional.empty(), form, removal, "Remove dataset and form");
 		final var restoration = auditActionService.createAuditActionAndGenerateContext(Optional.of(actor), "Restore dataset and form");
 		datasetService.restore(patient, Optional.empty(), dataset, restoration, "Restore dataset and form");
 		formService.restore(patient, Optional.empty(), form, restoration, "Restore dataset and form");

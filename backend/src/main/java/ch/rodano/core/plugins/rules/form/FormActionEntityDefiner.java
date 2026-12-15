@@ -91,7 +91,7 @@ public class FormActionEntityDefiner extends AbstractFormEntityDefiner {
 					final var event = eventService.get(form);
 					final var scope = scopeService.get(form);
 					final var rationale = (String) parameters.get("RATIONALE");
-					formService.delete(scope, event, form, context, StringUtils.defaultIfBlank(rationale, "Delete form"));
+					formService.remove(scope, event, form, context, StringUtils.defaultIfBlank(rationale, "Delete form"));
 				}
 
 				@Override

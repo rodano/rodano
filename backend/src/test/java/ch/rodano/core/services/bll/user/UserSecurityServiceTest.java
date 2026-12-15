@@ -39,7 +39,7 @@ public class UserSecurityServiceTest extends DatabaseTest {
 		final var user = userService.getUserByEmail(TEST_USER_EMAIL);
 		assertFalse(login(user, TEST_USER_PASSWORD).isEmpty());
 
-		userService.deleteUser(user, context, "Testing");
+		userService.removeUser(user, context, "Testing");
 
 		final var exception = assertThrows(UserRemovedException.class, () -> login(user, TEST_USER_PASSWORD));
 		assertEquals("The user has been removed", exception.getMessage());
@@ -60,7 +60,7 @@ public class UserSecurityServiceTest extends DatabaseTest {
 	@DisplayName("Removed and not activated accounts get an explicit feedback whatever the password")
 	public void removedAndNotActivatedAccountsGetExplicitFeedback() {
 		final var removedUser = userService.getUserByEmail(TEST_USER_EMAIL);
-		userService.deleteUser(removedUser, context, "Testing");
+		userService.removeUser(removedUser, context, "Testing");
 		assertThrows(UserRemovedException.class, () -> login(removedUser, "wrong password"));
 
 		final var notActivatedUser = userService.getUserByEmail("test+test-investigator@rodano.ch");

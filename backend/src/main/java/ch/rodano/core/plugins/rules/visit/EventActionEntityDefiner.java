@@ -369,7 +369,7 @@ public class EventActionEntityDefiner extends AbstractEventEntityDefiner {
 					final var event = (Event) evaluable;
 					final var scope = scopeService.get(event);
 					final var rationale = (String) parameters.get("RATIONALE");
-					eventService.delete(scope, event, context, StringUtils.defaultIfBlank(rationale, "Delete event"));
+					eventService.remove(scope, event, context, StringUtils.defaultIfBlank(rationale, "Delete event"));
 				}
 
 				@Override

@@ -100,8 +100,8 @@ public class ResourceDAOServiceImpl extends AbstractDAOService<Resource, Resourc
 	}
 
 	@Override
-	public void deleteResource(final Resource resource, final DatabaseActionContext context, final String rationale) {
-		delete(resource, context, rationale);
+	public void removeResource(final Resource resource, final DatabaseActionContext context, final String rationale) {
+		remove(resource, context, rationale);
 	}
 
 	@Override

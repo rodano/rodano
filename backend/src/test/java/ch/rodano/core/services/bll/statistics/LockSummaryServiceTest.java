@@ -60,7 +60,7 @@ public class LockSummaryServiceTest extends DatabaseTest {
 		scopeService.lock(lockedPatient, context);
 		eventService.lock(unlockedPatient, unlockedEvents.getFirst(), context, TEST_RATIONALE);
 		final var removedPatient = testHelperService.createPatient(center, context);
-		scopeService.delete(removedPatient, context, TEST_RATIONALE);
+		scopeService.remove(removedPatient, context, TEST_RATIONALE);
 
 		final var summary = service.getSummary(country, studyService.getStudy().getScopeModel("PATIENT"));
 		assertEquals("LOCK_SUMMARY", summary.id());
@@ -85,7 +85,7 @@ public class LockSummaryServiceTest extends DatabaseTest {
 		final var center = testHelperService.createCenter(context);
 		final var patients = testHelperService.createPatients(3, center, context);
 		scopeService.lock(patients.get(0), context);
-		scopeService.delete(patients.get(2), context, TEST_RATIONALE);
+		scopeService.remove(patients.get(2), context, TEST_RATIONALE);
 		testHelperService.createPatient(testHelperService.createCenter(context), context);
 		final var output = new ByteArrayOutputStream();
 		service.getScopeExport(output, center, studyService.getStudy().getScopeModel("PATIENT"), new String[] { "en" });
@@ -112,7 +112,7 @@ public class LockSummaryServiceTest extends DatabaseTest {
 		final var patient = testHelperService.createPatient(center, context);
 		final var events = eventService.getAll(patient);
 		final var removed = events.getLast();
-		eventService.delete(patient, removed, context, TEST_RATIONALE);
+		eventService.remove(patient, removed, context, TEST_RATIONALE);
 		final var baseline = eventService.get(patient, testHelperService.getBaselineEventModel(), 0);
 		eventService.lock(patient, baseline, context, TEST_RATIONALE);
 		final var output = new ByteArrayOutputStream();

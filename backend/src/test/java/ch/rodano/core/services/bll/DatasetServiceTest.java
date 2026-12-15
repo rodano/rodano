@@ -77,9 +77,9 @@ public class DatasetServiceTest extends DatabaseTest {
 		final var scope = testHelperService.createPatient(testHelperService.createCenter(context), context);
 		final var dataset = datasetService.get(scope, studyService.getStudy().getDatasetModel("PATIENT_DOCUMENTATION"));
 		datasetService.restore(scope, Optional.empty(), dataset, context, TEST_RATIONALE);
-		datasetService.delete(scope, Optional.empty(), dataset, context, TEST_RATIONALE);
+		datasetService.remove(scope, Optional.empty(), dataset, context, TEST_RATIONALE);
 		final var auditCount = create.fetchCount(DATASET_AUDIT);
-		datasetService.delete(scope, Optional.empty(), dataset, context, TEST_RATIONALE);
+		datasetService.remove(scope, Optional.empty(), dataset, context, TEST_RATIONALE);
 		assertEquals(auditCount, create.fetchCount(DATASET_AUDIT));
 		assertTrue(dataset.isRemoved());
 		datasetService.restore(scope, Optional.empty(), dataset, context, TEST_RATIONALE);
@@ -114,7 +114,7 @@ public class DatasetServiceTest extends DatabaseTest {
 
 		//delete dataset
 		final var deletionRationale = "Deletion";
-		datasetService.delete(patient, Optional.empty(), dmtDataset, context, deletionRationale);
+		datasetService.remove(patient, Optional.empty(), dmtDataset, context, deletionRationale);
 		assertTrue(dmtDataset.isRemoved());
 
 		final var retrievedDatasets = datasetService.getAllIncludingRemoved(patient, Collections.singleton(dmtGridModel));
@@ -139,7 +139,7 @@ public class DatasetServiceTest extends DatabaseTest {
 		final var dmtDataset = datasetService.create(patient, dmtGridModel, context, TEST_RATIONALE);
 
 		//delete dataset
-		datasetService.delete(patient, Optional.empty(), dmtDataset, context, TEST_RATIONALE);
+		datasetService.remove(patient, Optional.empty(), dmtDataset, context, TEST_RATIONALE);
 
 		//restore dataset
 		final var restorationRationale = "Restoration";
@@ -186,7 +186,7 @@ public class DatasetServiceTest extends DatabaseTest {
 		assertEquals(dmtGridModel.getId(), datasets.getFirst().getDatasetModelId());
 
 		//delete dataset
-		datasetService.delete(patient, Optional.empty(), dmtDataset, context, TEST_RATIONALE);
+		datasetService.remove(patient, Optional.empty(), dmtDataset, context, TEST_RATIONALE);
 
 		datasets = datasetService.getAll(patient);
 		assertEquals(datasetNumber, datasets.size());
@@ -227,7 +227,7 @@ public class DatasetServiceTest extends DatabaseTest {
 		assertEquals(relapseGridModel.getId(), datasets.getFirst().getDatasetModelId());
 
 		//delete dataset
-		datasetService.delete(patient, Optional.empty(), dmtDataset, context, TEST_RATIONALE);
+		datasetService.remove(patient, Optional.empty(), dmtDataset, context, TEST_RATIONALE);
 
 		datasets = datasetService.getAll(visit6Event);
 		assertEquals(datasetNumber, datasets.size());

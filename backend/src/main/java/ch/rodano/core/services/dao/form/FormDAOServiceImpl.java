@@ -130,8 +130,8 @@ public class FormDAOServiceImpl extends AuditableDAOService<Form, FormAuditTrail
 	}
 
 	@Override
-	public void deleteForm(final Form form, final DatabaseActionContext context, final String rationale) {
-		delete(form, context, rationale);
+	public void removeForm(final Form form, final DatabaseActionContext context, final String rationale) {
+		remove(form, context, rationale);
 	}
 
 	@Override

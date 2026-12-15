@@ -44,7 +44,7 @@ public class AuditTrailTimeframeControllerTest extends TransactionalControllerTe
 		final var beforeContext = auditActionService.createAuditActionAndGenerateContext(Actor.SYSTEM, "Before transfer", end.minusSeconds(1));
 		event.setExpectedDate(end.minusDays(1));
 		eventService.save(patient, event, beforeContext, "Before transfer");
-		datasetService.delete(patient, Optional.empty(), dataset, beforeContext, "Before transfer");
+		datasetService.remove(patient, Optional.empty(), dataset, beforeContext, "Before transfer");
 		scopeRelationService.transfer(patient, testHelperService.createCenter(context), end, context);
 		final var afterContext = auditActionService.createAuditActionAndGenerateContext(Actor.SYSTEM, "After transfer", end.plusSeconds(1));
 		event.setExpectedDate(end.plusDays(1));

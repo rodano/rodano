@@ -55,13 +55,13 @@ public interface WorkflowStatusService {
 	);
 
 	/**
-	 * Delete a workflow status after checking its data family's locks and removal state.
+	 * Remove a workflow status after checking its data family's locks and removal state.
 	 * @param family the data family containing the status
 	 * @param workflowStatus the status to remove
 	 * @param context the database action context
 	 * @param rationale the reason recorded in the audit trail
 	 */
-	void delete(
+	void remove(
 		DataFamily family,
 		WorkflowStatus workflowStatus,
 		DatabaseActionContext context,
@@ -138,9 +138,13 @@ public interface WorkflowStatusService {
 	);
 
 	/**
-	 * Reset all mandatory workflows on a workflowable and delete the rest of the workflows.
+	 * Reset mandatory workflow statuses on a workflowable and remove the remaining statuses.
+	 * @param family the data family containing the workflowable
+	 * @param workflowable the object whose workflow statuses are reset or removed
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
 	 */
-	void resetMandatoryAndDeleteTheRest(
+	void resetMandatoryAndRemoveTheRest(
 		DataFamily family,
 		Workflowable workflowable,
 		DatabaseActionContext context,

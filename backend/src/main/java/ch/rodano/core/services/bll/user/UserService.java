@@ -86,7 +86,7 @@ public interface UserService {
 	 * @param context the database action context
 	 * @param rationale the reason recorded in the audit trail
 	 */
-	void deleteUser(User user, DatabaseActionContext context, String rationale);
+	void removeUser(User user, DatabaseActionContext context, String rationale);
 
 	/**
 	 * Restore a removed user and activate the account.

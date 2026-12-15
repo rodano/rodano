@@ -139,7 +139,7 @@ public class WorkflowWidgetServiceTest extends DatabaseTest {
 		assertEquals(List.of(patient.getPk()), data(widget).getObjects().stream().map(WorkflowStatusInfo::getScopePk).toList());
 		final var direct = service.getData(widget, List.of(patient), LANGUAGES, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
 		assertEquals(List.of(patient.getPk()), direct.getObjects().stream().map(WorkflowStatusInfo::getScopePk).toList());
-		workflowStatusService.delete(new DataFamily(patient), status, context, TEST_RATIONALE);
+		workflowStatusService.remove(new DataFamily(patient), status, context, TEST_RATIONALE);
 		assertTrue(data(widget).getObjects().isEmpty());
 	}
 
@@ -160,7 +160,7 @@ public class WorkflowWidgetServiceTest extends DatabaseTest {
 	@Test
 	@DisplayName("Scope widgets exclude workflows carried by removed scopes")
 	public void excludesRemovedScopes() {
-		scopeService.delete(patients.getFirst(), context, TEST_RATIONALE);
+		scopeService.remove(patients.getFirst(), context, TEST_RATIONALE);
 		assertEquals(patients.subList(1, 3).stream().map(Scope::getPk).toList(),
 			data(widget(WorkflowableEntity.SCOPE, "PATIENT_STATUS", "REGISTERED")).getObjects().stream().map(WorkflowStatusInfo::getScopePk).toList());
 	}
@@ -213,7 +213,7 @@ public class WorkflowWidgetServiceTest extends DatabaseTest {
 		final var datedInfo = data(widget).getObjects().stream().filter(i -> event.getPk().equals(i.getEventPk())).findFirst().orElseThrow();
 		assertEquals(event.getPk(), datedInfo.getEventPk());
 		assertTrue(areDatesWithinASecond(event.getDate().toLocalDateTime(), datedInfo.getEventDate().toLocalDateTime()));
-		eventService.delete(patient, event, context, TEST_RATIONALE);
+		eventService.remove(patient, event, context, TEST_RATIONALE);
 		assertFalse(data(widget).getObjects().stream().anyMatch(i -> event.getPk().equals(i.getEventPk())));
 	}
 
@@ -256,7 +256,7 @@ public class WorkflowWidgetServiceTest extends DatabaseTest {
 		assertEquals(fieldModel.getLocalizedLabel(LANGUAGES), info.getFieldLabel());
 		assertNotNull(info.getFieldDate());
 		assertNull(info.getEventPk());
-		datasetService.delete(patient, Optional.empty(), dataset, context, TEST_RATIONALE);
+		datasetService.remove(patient, Optional.empty(), dataset, context, TEST_RATIONALE);
 		assertTrue(data(widget).getObjects().isEmpty());
 	}
 

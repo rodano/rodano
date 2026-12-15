@@ -240,7 +240,7 @@ public class EventServiceImpl implements EventService {
 	}
 
 	@Override
-	public void delete(
+	public void remove(
 		final Scope scope,
 		final Event event,
 		final DatabaseActionContext context,
@@ -258,7 +258,7 @@ public class EventServiceImpl implements EventService {
 		final var baseRationale = "Event removed";
 		final var enhancedRationale = StringUtils.isBlank(rationale) ? baseRationale : String.format("%s: %s", baseRationale, rationale);
 
-		eventDAOService.deleteEvent(event, context, enhancedRationale);
+		eventDAOService.removeEvent(event, context, enhancedRationale);
 
 		resetDates(scope, context, rationale);
 

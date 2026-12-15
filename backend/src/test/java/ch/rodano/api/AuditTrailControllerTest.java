@@ -419,7 +419,7 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 			() -> assertEquals(createdHistoryCount, datasetDAOService.getAuditTrails(dataset, Optional.empty(), Optional.empty()).size())
 		);
 
-		datasetService.delete(patient, Optional.empty(), dataset, context, "Remove dataset for rationale validation");
+		datasetService.remove(patient, Optional.empty(), dataset, context, "Remove dataset for rationale validation");
 		unitOfWorkService.clear();
 		final var removedHistoryCount = datasetDAOService.getAuditTrails(dataset, Optional.empty(), Optional.empty()).size();
 		client.put().uri("/scopes/{scopePk}/datasets/{datasetPk}/restore", patient.getPk(), datasetPk)

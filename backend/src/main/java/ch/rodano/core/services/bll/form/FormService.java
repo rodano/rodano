@@ -95,7 +95,7 @@ public interface FormService {
 	 * @param context the database action context
 	 * @param rationale the reason recorded in the audit trail
 	 */
-	void delete(
+	void remove(
 		Scope scope,
 		Optional<Event> event,
 		Form form,

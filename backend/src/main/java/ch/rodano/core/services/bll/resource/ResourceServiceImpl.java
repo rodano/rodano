@@ -88,8 +88,8 @@ public class ResourceServiceImpl implements ResourceService {
 	}
 
 	@Override
-	public void deleteResource(final Resource resource, final DatabaseActionContext context, final String rationale) {
-		resourceDAOService.deleteResource(resource, context, rationale);
+	public void removeResource(final Resource resource, final DatabaseActionContext context, final String rationale) {
+		resourceDAOService.removeResource(resource, context, rationale);
 	}
 
 	@Override

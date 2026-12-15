@@ -127,13 +127,13 @@ public class FormServiceImpl implements FormService {
 	}
 
 	@Override
-	public void delete(final Scope scope, final Optional<Event> event, final Form form, final DatabaseActionContext context, final String rationale) {
+	public void remove(final Scope scope, final Optional<Event> event, final Form form, final DatabaseActionContext context, final String rationale) {
 		utilsService.checkNotRemoved(scope, event);
 		utilsService.checkNotLocked(scope, event);
 
 		final var baseRationale = "Form removed";
 		final var enhancedRationale = StringUtils.isBlank(rationale) ? baseRationale : String.format("%s: %s", baseRationale, rationale);
-		formDAOService.deleteForm(form, context, enhancedRationale);
+		formDAOService.removeForm(form, context, enhancedRationale);
 
 		final var formContent = formContentService.generateFormContent(scope, event, form);
 		final var scopeModelDatasetModels = scope.getScopeModel().getDatasetModelIds();
@@ -143,7 +143,7 @@ public class FormServiceImpl implements FormService {
 		final var datasetRationale = String.format("Record deleted: %s", baseRationale);
 		for(final var dataset : formContent.getMultipleDatasets()) {
 			if(event.isPresent() && eventDatasetModels.contains(dataset.getDatasetModelId()) || event.isEmpty() && scopeModelDatasetModels.contains(dataset.getDatasetModelId())) {
-				datasetService.delete(scope, event, dataset, context, datasetRationale);
+				datasetService.remove(scope, event, dataset, context, datasetRationale);
 			}
 		}
 

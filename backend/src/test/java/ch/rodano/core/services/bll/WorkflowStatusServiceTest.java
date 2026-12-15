@@ -106,7 +106,7 @@ public class WorkflowStatusServiceTest extends DatabaseTest {
 		assertEquals(workflowsOnScope + 1, workflowStatusService.getAll(center).size());
 
 		// Delete the created workflow
-		workflowStatusService.delete(
+		workflowStatusService.remove(
 			family,
 			workflowStatus,
 			context,
@@ -365,8 +365,8 @@ public class WorkflowStatusServiceTest extends DatabaseTest {
 	}
 
 	@Test
-	@DisplayName("Reset mandatory and delete the rest of the workflow statuses")
-	public void resetMandatoryAndDeleteTheRestTest() {
+	@DisplayName("Reset mandatory workflow statuses and remove the remaining statuses")
+	public void resetMandatoryAndRemoveTheRestTest() {
 		//create a patient scope
 		final var centerScope = testHelperService.createCenter(context);
 		final var patientScope = testHelperService.createPatient(centerScope, context);
@@ -398,8 +398,8 @@ public class WorkflowStatusServiceTest extends DatabaseTest {
 			TEST_RATIONALE
 		);
 
-		//reset mandatory and delete the rest
-		workflowStatusService.resetMandatoryAndDeleteTheRest(
+		//reset mandatory statuses and remove the rest
+		workflowStatusService.resetMandatoryAndRemoveTheRest(
 			family,
 			patientScope,
 			context,

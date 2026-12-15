@@ -43,7 +43,13 @@ public interface WorkflowStatusDAOService {
 
 	void saveWorkflowStatus(WorkflowStatus ws, DatabaseActionContext context, String rationale);
 
-	void deleteWorkflowStatus(WorkflowStatus ws, DatabaseActionContext context, String rationale);
+	/**
+	 * Mark a workflow status as removed in the database.
+	 * @param ws the workflow status to remove
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
+	 */
+	void removeWorkflowStatus(WorkflowStatus ws, DatabaseActionContext context, String rationale);
 
 	NavigableSet<WorkflowStatusAuditTrail> getAuditTrails(WorkflowStatus workflowStatus, Optional<Timeframe> timeframe, Optional<Long> actorPk);
 

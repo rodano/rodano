@@ -149,8 +149,8 @@ public class DatasetDAOServiceImpl extends AuditableDAOService<Dataset, DatasetA
 	}
 
 	@Override
-	public void deleteDataset(final Dataset dataset, final DatabaseActionContext context, final String rationale) {
-		delete(dataset, context, rationale);
+	public void removeDataset(final Dataset dataset, final DatabaseActionContext context, final String rationale) {
+		remove(dataset, context, rationale);
 	}
 
 	@Override

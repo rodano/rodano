@@ -65,8 +65,8 @@ public class RobotDAOServiceImpl extends AuditableDAOService<Robot, RobotAuditTr
 	}
 
 	@Override
-	public void deleteRobot(final Robot robot, final DatabaseActionContext context, final String rationale) {
-		delete(robot, context, rationale);
+	public void removeRobot(final Robot robot, final DatabaseActionContext context, final String rationale) {
+		remove(robot, context, rationale);
 	}
 
 	@Override

@@ -28,7 +28,7 @@ public class ScopeRemovalServiceTest extends DatabaseTest {
 		final var child = testHelperService.createPatient(parent, context);
 		final var unrelated = testHelperService.createCenter(context);
 		assertFalse(scopeService.isRemovedOrInRemovedScope(child));
-		scopeService.delete(ancestor, context, TEST_RATIONALE);
+		scopeService.remove(ancestor, context, TEST_RATIONALE);
 		assertTrue(scopeService.isRemovedOrInRemovedScope(ancestor));
 		assertTrue(scopeService.isRemovedOrInRemovedScope(parent));
 		assertTrue(scopeService.isRemovedOrInRemovedScope(child));

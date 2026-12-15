@@ -171,13 +171,13 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public void deleteUser(
+	public void removeUser(
 		final User user,
 		final DatabaseActionContext context,
 		final String rationale
 	) {
 		user.setActivated(false);
-		userDAOService.deleteUser(user, context, rationale);
+		userDAOService.removeUser(user, context, rationale);
 		//revoke the tokens already issued to the user, otherwise they would remain valid until they expire
 		sessionService.deleteSessions(user);
 	}

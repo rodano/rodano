@@ -77,7 +77,7 @@ public class ScopeLifecycleServiceTest extends DatabaseTest {
 		final var parent = testHelperService.createCenter(context);
 		final var child = testHelperService.createPatient(parent, context);
 		assertFalse(scopeService.isRemovedOrInRemovedScope(child));
-		scopeService.delete(parent, context, "");
+		scopeService.remove(parent, context, "");
 		assertTrue(scopeService.isRemovedOrInRemovedScope(parent));
 		assertTrue(scopeService.isRemovedOrInRemovedScope(child));
 		assertFalse(child.isRemoved());
@@ -92,12 +92,12 @@ public class ScopeLifecycleServiceTest extends DatabaseTest {
 	@DisplayName("Locked scopes cannot be restored and deleting the root scope leaves it enabled")
 	public void protectsLockedScopesAndRoot() {
 		final var scope = testHelperService.createCenter(context);
-		scopeService.delete(scope, context, TEST_RATIONALE);
+		scopeService.remove(scope, context, TEST_RATIONALE);
 		scope.setLocked(true);
 		assertThrows(LockedObjectException.class, () -> scopeService.restore(scope, context, TEST_RATIONALE));
 		assertTrue(scope.isRemoved());
 		final var root = scopeService.getRootScope();
-		scopeService.delete(root, context, TEST_RATIONALE);
+		scopeService.remove(root, context, TEST_RATIONALE);
 		assertFalse(root.isRemoved());
 	}
 
@@ -107,7 +107,7 @@ public class ScopeLifecycleServiceTest extends DatabaseTest {
 		final var ancestor = testHelperService.createCountry(context);
 		final var parent = testHelperService.createCenter(ancestor, context);
 		final var leaves = testHelperService.createPatients(3, parent, context);
-		scopeService.delete(leaves.getLast(), context, TEST_RATIONALE);
+		scopeService.remove(leaves.getLast(), context, TEST_RATIONALE);
 		assertEquals(2, scopeService.getLeafCount(parent));
 		assertEquals(2, scopeService.getLeafCount(ancestor));
 		assertEquals(0, scopeService.getLeafCount(leaves.getFirst()));

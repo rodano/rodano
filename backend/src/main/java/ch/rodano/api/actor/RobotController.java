@@ -196,7 +196,7 @@ public class RobotController extends AbstractSecuredController {
 		final var robot = robotDAOService.getRobotByPk(robotPk);
 		utilsService.checkNotNull(Robot.class, robot, robotPk);
 
-		robotService.deleteRobot(robot, currentContext(), "Remove robot");
+		robotService.removeRobot(robot, currentContext(), "Remove robot");
 
 		return actorDTOService.createRobotDTO(robot, currentActor, currentRoles);
 	}

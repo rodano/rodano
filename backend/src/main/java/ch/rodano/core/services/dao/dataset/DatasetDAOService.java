@@ -112,13 +112,13 @@ public interface DatasetDAOService {
 	List<Dataset> getAllDatasetsByEventPkAndDatasetModelIds(Long eventPk, Collection<String> datasetModelIds);
 
 	/**
-	 * Sets the deleted flag to true on a dataset in the database
+	 * Mark a dataset as removed in the database.
 	 *
-	 * @param dataset The dataset to delete
+	 * @param dataset The dataset to remove
 	 * @param context The context of the action
 	 * @param rationale The rationale for the operation
 	 */
-	void deleteDataset(Dataset dataset, DatabaseActionContext context, String rationale);
+	void removeDataset(Dataset dataset, DatabaseActionContext context, String rationale);
 
 	/**
 	 * Sets the deleted flag to false on a dataset in the database

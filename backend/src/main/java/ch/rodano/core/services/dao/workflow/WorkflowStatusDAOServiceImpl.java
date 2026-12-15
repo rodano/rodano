@@ -194,8 +194,8 @@ public class WorkflowStatusDAOServiceImpl extends AuditableDAOService<WorkflowSt
 	}
 
 	@Override
-	public void deleteWorkflowStatus(final WorkflowStatus ws, final DatabaseActionContext context, final String rationale) {
-		delete(ws, context, rationale);
+	public void removeWorkflowStatus(final WorkflowStatus ws, final DatabaseActionContext context, final String rationale) {
+		remove(ws, context, rationale);
 	}
 
 	@Override

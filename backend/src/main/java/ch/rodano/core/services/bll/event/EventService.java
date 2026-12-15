@@ -69,7 +69,7 @@ public interface EventService {
 	 * @param context Database action context
 	 * @param rationale Reason for the removal
 	 */
-	void delete(
+	void remove(
 		Scope scope,
 		Event event,
 		DatabaseActionContext context,

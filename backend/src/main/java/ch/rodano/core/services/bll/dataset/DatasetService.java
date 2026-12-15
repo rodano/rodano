@@ -156,7 +156,7 @@ public interface DatasetService {
 	 * @param context Database action context
 	 * @param rationale Required reason for the removal
 	 */
-	void delete(
+	void remove(
 		Scope scope,
 		Optional<Event> event,
 		Dataset dataset,

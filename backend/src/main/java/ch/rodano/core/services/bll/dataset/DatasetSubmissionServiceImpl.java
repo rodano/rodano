@@ -91,7 +91,7 @@ public class DatasetSubmissionServiceImpl implements DatasetSubmissionService {
 			if(!datasetModel.isMultiple()) {
 				throw new ForbiddenArgumentException(String.format("Dataset %d cannot be removed because it's not a multiple dataset", dataset.getPk()));
 			}
-			datasetService.delete(scope, event, dataset, context, removedDataset.getValue());
+			datasetService.remove(scope, event, dataset, context, removedDataset.getValue());
 		}
 
 		//restore datasets

@@ -75,8 +75,8 @@ public class RobotServiceImpl implements RobotService {
 	}
 
 	@Override
-	public void deleteRobot(final Robot robot, final DatabaseActionContext context, final String rationale) {
-		robotDAOService.deleteRobot(robot, context, rationale);
+	public void removeRobot(final Robot robot, final DatabaseActionContext context, final String rationale) {
+		robotDAOService.removeRobot(robot, context, rationale);
 	}
 
 	@Override

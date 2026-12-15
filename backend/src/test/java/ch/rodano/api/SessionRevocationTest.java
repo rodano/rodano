@@ -67,7 +67,7 @@ public class SessionRevocationTest extends ControllerTest {
 			for(final var createdUser : createdUsers) {
 				final var user = userService.getUserByPk(createdUser.getPk());
 				if(!user.isRemoved()) {
-					userService.deleteUser(user, removalContext, "Remove test user");
+					userService.removeUser(user, removalContext, "Remove test user");
 				}
 			}
 		});

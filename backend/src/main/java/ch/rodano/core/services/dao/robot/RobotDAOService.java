@@ -24,13 +24,13 @@ public interface RobotDAOService {
 	void saveRobot(Robot robot, DatabaseActionContext context, String rationale);
 
 	/**
-	 * Delete a robot
+	 * Mark a robot as removed in the database.
 	 *
-	 * @param robot   The robot to delete
+	 * @param robot   The robot to remove
 	 * @param context The context in which the action takes place
 	 * @param rationale The rationale for the operation
 	 */
-	void deleteRobot(Robot robot, DatabaseActionContext context, String rationale);
+	void removeRobot(Robot robot, DatabaseActionContext context, String rationale);
 
 	/**
 	 * Restore a robot

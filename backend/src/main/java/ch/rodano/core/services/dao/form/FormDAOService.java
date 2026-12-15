@@ -97,12 +97,13 @@ public interface FormDAOService {
 	List<Form> getAllFormsByEventPkAndFormModelIds(Long eventPk, Collection<String> formModelIds);
 
 	/**
-	 * Delete a form
+	 * Mark a form as removed in the database.
 	 *
-	 * @param form    The form to delete
-	 * @param context The context in which the action takes place
+	 * @param form the form to remove
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
 	 */
-	void deleteForm(Form form, DatabaseActionContext context, String rationale);
+	void removeForm(Form form, DatabaseActionContext context, String rationale);
 
 	/**
 	 * Restore a form

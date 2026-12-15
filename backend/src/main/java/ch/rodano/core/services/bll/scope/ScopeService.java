@@ -93,13 +93,13 @@ public interface ScopeService {
 	);
 
 	/**
-	 * Delete a scope
+	 * Remove a scope
 	 *
-	 * @param scope   The scope to delete
+	 * @param scope   The scope to remove
 	 * @param context   Context of the action
 	 * @param rationale The rationale for the operation
 	 */
-	void delete(
+	void remove(
 		Scope scope,
 		DatabaseActionContext context,
 		String rationale

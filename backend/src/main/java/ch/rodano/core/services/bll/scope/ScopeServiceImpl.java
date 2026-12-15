@@ -244,7 +244,7 @@ public class ScopeServiceImpl implements ScopeService {
 	}
 
 	@Override
-	public void delete(
+	public void remove(
 		final Scope scope,
 		final DatabaseActionContext context,
 		final String rationale
@@ -262,7 +262,7 @@ public class ScopeServiceImpl implements ScopeService {
 
 		final var baseRationale = String.format("%s removed", scopeModel.getDefaultLocalizedShortname());
 		final var enhancedRationale = StringUtils.isBlank(rationale) ? baseRationale : String.format("%s: %s", baseRationale, rationale);
-		scopeDAOService.deleteScope(scope, context, enhancedRationale);
+		scopeDAOService.removeScope(scope, context, enhancedRationale);
 
 		final var state = new DataState(scope);
 

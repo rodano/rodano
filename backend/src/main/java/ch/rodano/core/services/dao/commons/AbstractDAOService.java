@@ -136,13 +136,13 @@ public abstract class AbstractDAOService<U extends IdentifiableObject, V extends
 	}
 
 	/**
-	 * Mark an object as deleted within the database
+	 * Mark an object as removed within the database
 	 *
-	 * @param o       The object to flag as deleted
+	 * @param o       The object to flag as removed
 	 * @param context The context in which this action takes place
 	 * @param rationale The rationale for the operation
 	 */
-	protected void delete(final U o, final DatabaseActionContext context, final String rationale) {
+	protected void remove(final U o, final DatabaseActionContext context, final String rationale) {
 		//TODO find a solution to enforce this check at compile time
 		if(o instanceof final RemovableObject dao) {
 			if(dao instanceof final PersistentObject po) {
@@ -154,7 +154,7 @@ public abstract class AbstractDAOService<U extends IdentifiableObject, V extends
 				to.setLastUpdateTime(context.auditAction().getDate());
 			}
 
-			// Set the deleted flag
+			// Set the removed flag
 			dao.remove();
 
 			strategy.save(getTable(), dao);

@@ -75,7 +75,7 @@ public class FormServiceTest extends DatabaseTest {
 
 		//delete form
 		final var deletionRationale = "Deletion";
-		formService.delete(patient, Optional.empty(), childrenForm, context, deletionRationale);
+		formService.remove(patient, Optional.empty(), childrenForm, context, deletionRationale);
 		assertTrue(childrenForm.isRemoved());
 
 		assertThrows(MissingDataException.class, () -> formService.get(patient, childrenFormModel));
@@ -97,7 +97,7 @@ public class FormServiceTest extends DatabaseTest {
 		final var childrenForm = formService.create(patient, childrenFormModel, context, TEST_RATIONALE);
 
 		//delete form
-		formService.delete(patient, Optional.empty(), childrenForm, context, TEST_RATIONALE);
+		formService.remove(patient, Optional.empty(), childrenForm, context, TEST_RATIONALE);
 
 		//restore form
 		final var restorationRationale = "Restoration";
@@ -140,7 +140,7 @@ public class FormServiceTest extends DatabaseTest {
 		assertEquals(childrenFormModel.getId(), form.getFormModelId());
 
 		//delete form
-		formService.delete(patient, Optional.empty(), childrenForm, context, TEST_RATIONALE);
+		formService.remove(patient, Optional.empty(), childrenForm, context, TEST_RATIONALE);
 
 		forms = formService.getAll(patient);
 		assertEquals(formNumber, forms.size());

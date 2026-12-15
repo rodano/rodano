@@ -71,7 +71,7 @@ public class WorkflowSummaryDataServiceTest extends DatabaseTest {
 		final var firstPatients = testHelperService.createPatients(2, firstCenter, context);
 		testHelperService.createPatient(secondCenter, context);
 		final var removed = testHelperService.createPatient(secondCenter, context);
-		scopeService.delete(removed, context, TEST_RATIONALE);
+		scopeService.remove(removed, context, TEST_RATIONALE);
 		final var patient = firstPatients.getFirst();
 		final var workflow = studyService.getStudy().getWorkflow("PATIENT_STATUS");
 		workflowStatusService.updateState(new DataFamily(patient), workflowStatusService.getAll(patient, workflow).getFirst(), workflow.getState("WITHDRAWN"), Map.of(), context, TEST_RATIONALE);
@@ -102,7 +102,7 @@ public class WorkflowSummaryDataServiceTest extends DatabaseTest {
 		assertEquals(2L, counts(service.getSummary(summary, center), center.getPk()).get("READY_TO_REVIEW"));
 		summary.setFilterExpectedEvents(true);
 		assertEquals(1L, counts(service.getSummary(summary, center), center.getPk()).get("READY_TO_REVIEW"));
-		eventService.delete(patient, baseline, context, TEST_RATIONALE);
+		eventService.remove(patient, baseline, context, TEST_RATIONALE);
 		final var empty = service.getSummary(summary, center);
 		assertEquals(1, empty.rows().size());
 		assertTrue(counts(empty, center.getPk()).values().stream().allMatch(v -> v == 0L));
@@ -131,7 +131,7 @@ public class WorkflowSummaryDataServiceTest extends DatabaseTest {
 		final var center = testHelperService.createCenter(context);
 		final var patient = testHelperService.createPatient(center, context);
 		final var removed = testHelperService.createPatient(center, context);
-		scopeService.delete(removed, context, TEST_RATIONALE);
+		scopeService.remove(removed, context, TEST_RATIONALE);
 		final var summary = summary(WorkflowableEntity.SCOPE, "PATIENT_STATUS");
 		final var activeOutput = new ByteArrayOutputStream();
 		service.getExport(activeOutput, summary, List.of(center), false, new String[] { "en" });

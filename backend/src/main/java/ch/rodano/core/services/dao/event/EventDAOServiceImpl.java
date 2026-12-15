@@ -72,8 +72,8 @@ public class EventDAOServiceImpl extends AuditableDAOService<Event, EventAuditTr
 	}
 
 	@Override
-	public void deleteEvent(final Event event, final DatabaseActionContext context, final String rationale) {
-		delete(event, context, rationale);
+	public void removeEvent(final Event event, final DatabaseActionContext context, final String rationale) {
+		remove(event, context, rationale);
 	}
 
 	@Override

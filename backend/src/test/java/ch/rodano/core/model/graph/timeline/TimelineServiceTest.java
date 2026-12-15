@@ -138,7 +138,7 @@ public class TimelineServiceTest extends DatabaseTest {
 		assertTrue(ongoingValue.isOngoing());
 		assertFalse(ongoingValue.getEndDate().isBefore(ongoingValue.getDate()));
 		assertEquals(formService.get(patient, studyService.getStudy().getFormModel("DMT")).getPk(), finishedValue.getMetadata().get("formPk"));
-		datasetService.delete(patient, Optional.empty(), treatment, context, TEST_RATIONALE);
+		datasetService.remove(patient, Optional.empty(), treatment, context, TEST_RATIONALE);
 		assertEquals(List.of("Avonex"), section(graph(), "DMT").getValues().stream().map(TimelineGraphDataValue::getLabel).toList());
 	}
 }

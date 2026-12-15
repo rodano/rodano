@@ -235,7 +235,7 @@ public class PageStateServiceImpl implements PageStateService {
 				if(layoutGroupState.getLayout().getDatasetModel().getScopeModels().isEmpty()) {
 					for(final var layoutState : layoutGroupState.getLayoutStates()) {
 						final var dataset = layoutState.getReferenceDataset();
-						datasetService.delete(pageState.getScope(), pageState.getVisit(), dataset, null, "Dataset reset");
+						datasetService.remove(pageState.getScope(), pageState.getVisit(), dataset, null, "Dataset reset");
 					}
 				}
 			}

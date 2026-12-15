@@ -55,13 +55,13 @@ public interface ResourceService {
 	);
 
 	/**
-	 * Delete a resource
+	 * Remove a resource
 	 *
-	 * @param resource The resource to delete
+	 * @param resource The resource to remove
 	 * @param context  The context in which the action takes place
 	 * @param rationale The rationale for the operation
 	 */
-	void deleteResource(Resource resource, DatabaseActionContext context, String rationale);
+	void removeResource(Resource resource, DatabaseActionContext context, String rationale);
 
 	/**
 	 * Restore a resource

@@ -67,7 +67,7 @@ public class WorkflowActionEntityDefiner extends AbstractWorkflowEntityDefiner {
 				) {
 					final var workflowStatus = (WorkflowStatus) evaluable;
 					final var family = workflowStatusService.createDataFamily(workflowStatus);
-					workflowStatusService.delete(family, workflowStatus, context, "Delete workflow");
+					workflowStatusService.remove(family, workflowStatus, context, "Delete workflow");
 				}
 
 				@Override

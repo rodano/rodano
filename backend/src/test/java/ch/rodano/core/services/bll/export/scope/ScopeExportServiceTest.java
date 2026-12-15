@@ -53,7 +53,7 @@ public class ScopeExportServiceTest extends DatabaseTest {
 		final var ancestor = testHelperService.createCountry(context);
 		final var parent = testHelperService.createCenter(ancestor, context);
 		final var leaves = testHelperService.createPatients(2, parent, context);
-		scopeService.delete(leaves.getLast(), context, TEST_RATIONALE);
+		scopeService.remove(leaves.getLast(), context, TEST_RATIONALE);
 		final var profile = parent.getScopeModel().getDefaultProfile().orElseThrow();
 		final var candidate = new User();
 		candidate.setName("Assigned scope user");
@@ -80,7 +80,7 @@ public class ScopeExportServiceTest extends DatabaseTest {
 	public void exportsLeafScopeRemovalStatus() throws Exception {
 		final var parent = testHelperService.createCenter(context);
 		final var leaves = testHelperService.createPatients(2, parent, context);
-		scopeService.delete(leaves.getLast(), context, TEST_RATIONALE);
+		scopeService.remove(leaves.getLast(), context, TEST_RATIONALE);
 		final var model = leaves.getFirst().getScopeModel();
 		final var search = new ScopeSearch().enforceScopeModelId(model.getId()).setParentPks(Optional.of(List.of(parent.getPk())));
 		final var activeRows = export(search);

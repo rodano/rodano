@@ -103,7 +103,7 @@ public class DatasetLifecycleServiceTest extends DatabaseTest {
 		final var scope = testHelperService.createPatient(testHelperService.createCenter(context), context);
 		final var model = studyService.getStudy().getDatasetModel("DMT_GRID");
 		final var dataset = service.create(scope, model, context, TEST_RATIONALE);
-		service.delete(scope, Optional.empty(), dataset, context, TEST_RATIONALE);
+		service.remove(scope, Optional.empty(), dataset, context, TEST_RATIONALE);
 		assertTrue(service.getAll(scope, List.of(model)).isEmpty());
 		assertTrue(service.getAllIncludingRemoved(List.of(model)).stream().anyMatch(d -> d.getPk().equals(dataset.getPk())));
 		assertTrue(service.getAllIncludingRemoved(List.of(model)).stream().allMatch(d -> d.getDatasetModelId().equals(model.getId())));

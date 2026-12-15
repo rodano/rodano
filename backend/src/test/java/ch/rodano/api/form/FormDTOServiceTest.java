@@ -115,7 +115,7 @@ public class FormDTOServiceTest extends DatabaseTest {
 		assertFalse(locked.isCanWrite());
 		assertTrue(locked.getPossibleWorkflows().isEmpty());
 		eventService.unlock(patient, event, context, TEST_RATIONALE);
-		eventService.delete(patient, event, context, TEST_RATIONALE);
+		eventService.remove(patient, event, context, TEST_RATIONALE);
 		final var removed = service.createDTO(patient, event, form, investigator);
 		assertTrue(removed.isInRemoved());
 		assertFalse(removed.isCanWrite());

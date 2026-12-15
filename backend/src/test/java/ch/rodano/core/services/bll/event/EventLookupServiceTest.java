@@ -54,7 +54,7 @@ public class EventLookupServiceTest extends DatabaseTest {
 		final var acl = mock(ACL.class);
 		when(acl.hasRight(any(ZonedDateTime.class), eq(event.getEventModel()), eq(Rights.READ))).thenReturn(true);
 		assertEquals(List.of(event.getPk()), service.search(scope, acl).stream().map(Event::getPk).toList());
-		service.delete(scope, event, context, TEST_RATIONALE);
+		service.remove(scope, event, context, TEST_RATIONALE);
 		assertTrue(service.search(scope, acl).isEmpty());
 		when(acl.hasRight(FeatureStatic.MANAGE_REMOVED_DATA)).thenReturn(true);
 		assertEquals(List.of(event.getPk()), service.search(scope, acl).stream().map(Event::getPk).toList());
@@ -81,7 +81,7 @@ public class EventLookupServiceTest extends DatabaseTest {
 		final var expectedEvent = service.get(scope, scope.getScopeModel().getEventModel("VISIT_6"), 0);
 		assertNotNull(expectedEvent.getExpectedDate());
 		assertEquals(expectedEvent.getExpectedDate(), service.getTheoreticalDate(scope, expectedEvent));
-		service.delete(scope, event, context, TEST_RATIONALE);
+		service.remove(scope, event, context, TEST_RATIONALE);
 		assertTrue(service.getAll(scope, model).isEmpty());
 		assertTrue(service.getAllIncludingRemoved(model).stream().anyMatch(e -> e.getPk().equals(event.getPk())));
 	}

@@ -85,9 +85,9 @@ public class EventServiceTest extends DatabaseTest {
 		final var scope = testHelperService.createPatient(testHelperService.createCenter(context), context);
 		final var event = eventService.get(scope, testHelperService.getBaselineEventModel(), 0);
 		eventService.restore(scope, event, context, TEST_RATIONALE);
-		eventService.delete(scope, event, context, TEST_RATIONALE);
+		eventService.remove(scope, event, context, TEST_RATIONALE);
 		final var auditCount = create.fetchCount(EVENT_AUDIT);
-		eventService.delete(scope, event, context, TEST_RATIONALE);
+		eventService.remove(scope, event, context, TEST_RATIONALE);
 		assertEquals(auditCount, create.fetchCount(EVENT_AUDIT));
 		assertTrue(event.isRemoved());
 		eventService.restore(scope, event, context, TEST_RATIONALE);
@@ -342,7 +342,7 @@ public class EventServiceTest extends DatabaseTest {
 		assertEquals(1, datasetService.getAllIncludingRemoved(first, Collections.singleton(visitDocModel)).size());
 
 		//delete automatically created dataset
-		datasetService.delete(patient, Optional.of(first), datasetService.get(first, visitDocModel), context, "Delete from tests");
+		datasetService.remove(patient, Optional.of(first), datasetService.get(first, visitDocModel), context, "Delete from tests");
 
 		assertAll(
 			"There are no more datasets",

@@ -345,7 +345,7 @@ public class FieldServiceImpl implements FieldService {
 	) {
 		final var family = new DataFamily(scope, event, dataset, field);
 		family.checkNotLocked();
-		workflowStatusService.resetMandatoryAndDeleteTheRest(family, field, context, rationale);
+		workflowStatusService.resetMandatoryAndRemoveTheRest(family, field, context, rationale);
 
 		//reset field value and execute rules only if field has a value
 		if(field.getValue() != null) {

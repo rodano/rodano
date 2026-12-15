@@ -63,8 +63,8 @@ public class UserDAOServiceImpl extends AuditableDAOService<User, UserAuditTrail
 	}
 
 	@Override
-	public void deleteUser(final User user, final DatabaseActionContext context, final String rationale) {
-		delete(user, context, rationale);
+	public void removeUser(final User user, final DatabaseActionContext context, final String rationale) {
+		remove(user, context, rationale);
 	}
 
 	@Override

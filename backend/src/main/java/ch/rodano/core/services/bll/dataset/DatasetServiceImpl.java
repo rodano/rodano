@@ -173,7 +173,7 @@ public class DatasetServiceImpl implements DatasetService {
 	}
 
 	@Override
-	public void delete(final Scope scope, final Optional<Event> event, final Dataset dataset, final DatabaseActionContext context, final String rationale) {
+	public void remove(final Scope scope, final Optional<Event> event, final Dataset dataset, final DatabaseActionContext context, final String rationale) {
 		checkRationale(rationale);
 		utilsService.checkNotRemoved(scope, event);
 		utilsService.checkNotLocked(scope, event);
@@ -185,7 +185,7 @@ public class DatasetServiceImpl implements DatasetService {
 
 		final var baseRationale = "Dataset removed";
 		final var enhancedRationale = StringUtils.isBlank(rationale) ? baseRationale : String.format("%s: %s", baseRationale, rationale);
-		datasetDAOService.deleteDataset(dataset, context, enhancedRationale);
+		datasetDAOService.removeDataset(dataset, context, enhancedRationale);
 
 		final var state = new DataState(scope, event, dataset);
 

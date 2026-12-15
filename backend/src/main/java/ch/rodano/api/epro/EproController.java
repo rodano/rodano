@@ -204,7 +204,7 @@ public class EproController extends AbstractSecuredController {
 		if(robot == null || robot.isRemoved()) {
 			throw new NotFoundException(Robot.class, scope.getId());
 		}
-		robotService.deleteRobot(robot, currentContext(), "Revoke user access to ePro");
+		robotService.removeRobot(robot, currentContext(), "Revoke user access to ePro");
 	}
 
 	private String generateKey() {

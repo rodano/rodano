@@ -286,7 +286,7 @@ public class ScopeController extends AbstractSecuredController {
 		final var acl = rightsService.getACL(currentActor(), scope);
 		acl.checkRight(scope.getScopeModel(), Rights.WRITE);
 
-		scopeService.delete(scope, currentContext(), rationale.message());
+		scopeService.remove(scope, currentContext(), rationale.message());
 
 		return scopeDTOService.createDTO(scope, acl);
 	}

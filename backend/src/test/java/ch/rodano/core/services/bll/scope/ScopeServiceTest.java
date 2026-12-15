@@ -107,9 +107,9 @@ public class ScopeServiceTest extends DatabaseTest {
 	public void repeatsScopeTransitions() {
 		final var scope = testHelperService.createCenter(context);
 		scopeService.restore(scope, context, TEST_RATIONALE);
-		scopeService.delete(scope, context, TEST_RATIONALE);
+		scopeService.remove(scope, context, TEST_RATIONALE);
 		final var auditCount = create.fetchCount(SCOPE_AUDIT);
-		scopeService.delete(scope, context, TEST_RATIONALE);
+		scopeService.remove(scope, context, TEST_RATIONALE);
 		assertEquals(auditCount, create.fetchCount(SCOPE_AUDIT));
 		assertTrue(scope.isRemoved());
 		scopeService.restore(scope, context, TEST_RATIONALE);
@@ -140,7 +140,7 @@ public class ScopeServiceTest extends DatabaseTest {
 		assertTrue(patientScopes.stream().anyMatch(s -> Objects.equals(s.getPk(), scope.getPk())));
 
 		// delete the patient
-		scopeService.delete(scope, context, TEST_RATIONALE);
+		scopeService.remove(scope, context, TEST_RATIONALE);
 
 		// the patient should no longer be present in the patient list
 		final var patientScopesAgain = scopeService.getAll(patientScopeModel);

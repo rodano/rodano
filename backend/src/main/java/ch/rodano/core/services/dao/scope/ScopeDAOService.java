@@ -96,7 +96,13 @@ public interface ScopeDAOService {
 
 	void saveScope(Scope scope, DatabaseActionContext context, String rationale);
 
-	void deleteScope(Scope scope, DatabaseActionContext context, String rationale);
+	/**
+	 * Mark a scope as removed in the database.
+	 * @param scope the scope to remove
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
+	 */
+	void removeScope(Scope scope, DatabaseActionContext context, String rationale);
 
 	void restoreScope(Scope scope, DatabaseActionContext context, String rationale);
 

@@ -17,7 +17,13 @@ public interface EventDAOService {
 
 	void saveEvent(Event event, DatabaseActionContext context, String rationale);
 
-	void deleteEvent(Event event, DatabaseActionContext context, String rationale);
+	/**
+	 * Mark an event as removed in the database.
+	 * @param event the event to remove
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
+	 */
+	void removeEvent(Event event, DatabaseActionContext context, String rationale);
 
 	void restoreEvent(Event event, DatabaseActionContext context, String rationale);
 

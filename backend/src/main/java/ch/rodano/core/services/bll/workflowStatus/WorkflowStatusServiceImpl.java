@@ -113,7 +113,7 @@ public class WorkflowStatusServiceImpl implements WorkflowStatusService {
 	}
 
 	@Override
-	public void delete(
+	public void remove(
 		final DataFamily family,
 		final WorkflowStatus workflowStatus,
 		final DatabaseActionContext context,
@@ -122,7 +122,7 @@ public class WorkflowStatusServiceImpl implements WorkflowStatusService {
 		family.checkNotLocked();
 		family.checkNotRemoved();
 
-		workflowStatusDAOService.deleteWorkflowStatus(workflowStatus, context, rationale);
+		workflowStatusDAOService.removeWorkflowStatus(workflowStatus, context, rationale);
 	}
 
 	@Override
@@ -270,7 +270,7 @@ public class WorkflowStatusServiceImpl implements WorkflowStatusService {
 	}
 
 	@Override
-	public void resetMandatoryAndDeleteTheRest(
+	public void resetMandatoryAndRemoveTheRest(
 		final DataFamily family,
 		final Workflowable workflowable,
 		final DatabaseActionContext context,
@@ -281,7 +281,7 @@ public class WorkflowStatusServiceImpl implements WorkflowStatusService {
 				updateState(family, ws, ws.getWorkflow().getInitialState(), Collections.emptyMap(), context, rationale);
 			}
 			else {
-				delete(family, ws, context, rationale);
+				remove(family, ws, context, rationale);
 			}
 		}
 	}

@@ -137,7 +137,7 @@ public class EventController extends AbstractSecuredController {
 			throw new MandatoryEventRemovalException();
 		}
 
-		eventService.delete(scope, event, currentContext(), rationale.message());
+		eventService.remove(scope, event, currentContext(), rationale.message());
 
 		return eventDTOService.createDTO(scope, event, acl);
 	}

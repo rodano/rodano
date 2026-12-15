@@ -414,8 +414,8 @@ public class ScopeDAOServiceImpl extends AuditableDAOService<Scope, ScopeAuditTr
 	}
 
 	@Override
-	public void deleteScope(final Scope scope, final DatabaseActionContext context, final String rationale) {
-		delete(scope, context, rationale);
+	public void removeScope(final Scope scope, final DatabaseActionContext context, final String rationale) {
+		remove(scope, context, rationale);
 	}
 
 	@Override

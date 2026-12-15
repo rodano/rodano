@@ -341,7 +341,7 @@ public class DatasetController extends AbstractSecuredController {
 			throw new ForbiddenArgumentException(String.format("Dataset %d cannot be removed because it's not a multiple dataset", dataset.getPk()));
 		}
 
-		datasetService.delete(scope, event, dataset, currentContext(), rationale.message());
+		datasetService.remove(scope, event, dataset, currentContext(), rationale.message());
 
 		return datasetDTOService.createDTO(scope, event, dataset, acl);
 	}

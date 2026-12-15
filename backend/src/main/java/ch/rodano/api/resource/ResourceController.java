@@ -240,7 +240,7 @@ public class ResourceController extends AbstractSecuredController {
 		final var currentRoles = currentActiveRoles(scopeService.get(resource));
 		rightsService.checkRight(currentActor, currentRoles, FeatureStatic.MANAGE_RESOURCE);
 
-		resourceService.deleteResource(resource, currentContext(), "Remove resource");
+		resourceService.removeResource(resource, currentContext(), "Remove resource");
 
 		return resourceDTOService.createDTO(resource, Optional.ofNullable(currentActor), Optional.ofNullable(currentRoles));
 	}
