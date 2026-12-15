@@ -525,6 +525,22 @@ public class UserSecurityService {
 		sessionService.deleteSessions(user);
 	}
 
+	public void convertToLocalUser(final User user, final DatabaseActionContext context) {
+		user.setExternallyManaged(false);
+		userService.saveUser(user, context, "Convert to a local user");
+	}
+
+	public void convertToExternalUser(final User user, final DatabaseActionContext context) {
+		user.setExternallyManaged(true);
+		userService.saveUser(user, context, "Convert to an external user");
+	}
+
+	public void unblockUser(final User user, final DatabaseActionContext context) {
+		user.setPasswordAttempts(0);
+		user.setRecoveryCode(null);
+		userService.saveUser(user, context, "Unblock user");
+	}
+
 	public void recoverUserAccount(final String recoveryCode, final DatabaseActionContext context) {
 		final var user = userDAOService.getUserByRecoveryCode(recoveryCode);
 		// HTTP exception is thrown here but OK

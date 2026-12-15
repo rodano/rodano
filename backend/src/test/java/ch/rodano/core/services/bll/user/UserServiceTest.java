@@ -15,6 +15,7 @@ import ch.rodano.core.services.bll.scope.ScopeService;
 import ch.rodano.core.services.dao.user.UserDAOService;
 import ch.rodano.test.DatabaseTest;
 import ch.rodano.test.SpringTestConfiguration;
+import ch.rodano.test.TestHelperService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -31,6 +32,12 @@ public class UserServiceTest extends DatabaseTest {
 	private UserService userService;
 
 	@Autowired
+	private UserSecurityService securityService;
+
+	@Autowired
+	private TestHelperService testHelperService;
+
+	@Autowired
 	private UserDAOService userDAOService;
 
 	@Autowired
@@ -41,6 +48,33 @@ public class UserServiceTest extends DatabaseTest {
 
 	@Autowired
 	private MailService mailService;
+
+	@Test
+	@DisplayName("BLL account transitions persist authentication management and clear blocking credentials")
+	public void persistsAccountTransitions() {
+		final var candidate = new User();
+		candidate.setName("Account transition");
+		candidate.setEmail("account-transition@example.org");
+		candidate.setExternallyManaged(true);
+		final var user = userService.createUser(candidate, studyService.getStudy().getProfile("INVESTIGATOR"), testHelperService.createCenter(context), "https://example.org", context);
+		securityService.convertToLocalUser(user, context);
+		unitOfWorkService.clear();
+		final var local = userService.getUserByPk(user.getPk());
+		assertFalse(local.isExternallyManaged());
+		securityService.convertToExternalUser(local, context);
+		unitOfWorkService.clear();
+		final var external = userService.getUserByPk(user.getPk());
+		assertTrue(external.isExternallyManaged());
+		external.setPasswordAttempts(UserSecurityService.PASSWORD_MAX_ATTEMPTS);
+		external.setRecoveryCode("recovery-code");
+		userService.saveUser(external, context, TEST_RATIONALE);
+		unitOfWorkService.clear();
+		securityService.unblockUser(userService.getUserByPk(user.getPk()), context);
+		unitOfWorkService.clear();
+		final var unblocked = userService.getUserByPk(user.getPk());
+		assertEquals(0, unblocked.getPasswordAttempts());
+		assertNull(unblocked.getRecoveryCode());
+	}
 
 	@Test
 	@DisplayName("User creation works")

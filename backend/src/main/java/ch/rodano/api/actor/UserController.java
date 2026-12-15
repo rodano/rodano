@@ -359,8 +359,7 @@ public class UserController extends AbstractSecuredController {
 		final var currentActor = currentActor();
 		final var currentRoles = currentActiveRoles();
 
-		user.setExternallyManaged(false);
-		userService.saveUser(user, currentContext(), "Convert to a local user");
+		userSecurityService.convertToLocalUser(user, currentContext());
 
 		return actorDTOService.createUserDTO(user, currentActor, currentRoles);
 	}
@@ -381,8 +380,7 @@ public class UserController extends AbstractSecuredController {
 		final var currentActor = currentActor();
 		final var currentRoles = currentActiveRoles();
 
-		user.setExternallyManaged(true);
-		userService.saveUser(user, currentContext(), "Convert to an external user");
+		userSecurityService.convertToExternalUser(user, currentContext());
 
 		return actorDTOService.createUserDTO(user, currentActor, currentRoles);
 	}
@@ -403,9 +401,7 @@ public class UserController extends AbstractSecuredController {
 		final var currentRoles = currentActiveRoles();
 		rightsService.checkRight(currentActor, currentRoles, user, Rights.WRITE);
 
-		user.setPasswordAttempts(0);
-		user.setRecoveryCode(null);
-		userService.saveUser(user, currentContext(), "Unblock user");
+		userSecurityService.unblockUser(user, currentContext());
 
 		return actorDTOService.createUserDTO(user, currentActor, currentRoles);
 	}
