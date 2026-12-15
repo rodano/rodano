@@ -308,10 +308,10 @@ public class ScopeDAOServiceImpl extends AuditableDAOService<Scope, ScopeAuditTr
 
 	@Override
 	public boolean hasRemovedDefaultAncestor(final Long scopePk) {
-		return create.select(DSL.count(SCOPE.PK))
+		return create.select(DSL.count())
 			.from(SCOPE_ANCESTOR)
 			.where(
-				SCOPE_ANCESTOR.ANCESTOR_FK.eq(scopePk)
+				SCOPE_ANCESTOR.SCOPE_FK.eq(scopePk)
 					.and(SCOPE_ANCESTOR.ANCESTOR_REMOVED.isTrue())
 					.and(SCOPE_ANCESTOR.DEFAULT.isTrue())
 			)
