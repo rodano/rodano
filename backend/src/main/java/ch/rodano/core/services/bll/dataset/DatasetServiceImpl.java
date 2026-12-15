@@ -178,6 +178,9 @@ public class DatasetServiceImpl implements DatasetService {
 		utilsService.checkNotRemoved(scope, event);
 		utilsService.checkNotLocked(scope, event);
 
+		if(dataset.isRemoved()) {
+			return;
+		}
 		final var datasetModel = dataset.getDatasetModel();
 
 		final var baseRationale = "Dataset removed";
@@ -205,6 +208,9 @@ public class DatasetServiceImpl implements DatasetService {
 		utilsService.checkNotRemoved(scope, event);
 		utilsService.checkNotLocked(scope, event);
 
+		if(!dataset.isRemoved()) {
+			return;
+		}
 		final var datasetModel = dataset.getDatasetModel();
 
 		final var baseRationale = "Dataset restored";

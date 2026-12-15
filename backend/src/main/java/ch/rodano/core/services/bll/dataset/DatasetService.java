@@ -135,6 +135,16 @@ public interface DatasetService {
 		String rationale
 	);
 
+	/**
+	 * Remove a dataset after validating its rationale, parent state and locks.
+	 * Repeated removal makes no changes.
+	 *
+	 * @param scope Scope containing the dataset
+	 * @param event Event containing the dataset, if applicable
+	 * @param dataset Dataset to remove
+	 * @param context Database action context
+	 * @param rationale Required reason for the removal
+	 */
 	void delete(
 		Scope scope,
 		Optional<Event> event,
@@ -143,6 +153,16 @@ public interface DatasetService {
 		String rationale
 	);
 
+	/**
+	 * Restore a dataset after validating its rationale, parent state and locks.
+	 * Restoring an enabled dataset makes no changes.
+	 *
+	 * @param scope Scope containing the dataset
+	 * @param event Event containing the dataset, if applicable
+	 * @param dataset Dataset to restore
+	 * @param context Database action context
+	 * @param rationale Required reason for the restoration
+	 */
 	void restore(
 		Scope scope,
 		Optional<Event> event,

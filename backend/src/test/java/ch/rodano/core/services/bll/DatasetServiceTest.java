@@ -4,6 +4,7 @@ import java.security.InvalidParameterException;
 import java.util.Collections;
 import java.util.Optional;
 
+import org.jooq.DSLContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -14,14 +15,17 @@ import org.springframework.transaction.annotation.Transactional;
 import ch.rodano.configuration.model.dataset.DatasetModel;
 import ch.rodano.configuration.model.event.EventModel;
 import ch.rodano.core.model.actor.Actor;
+import ch.rodano.core.model.exception.LockedObjectException;
 import ch.rodano.core.model.scope.Scope;
 import ch.rodano.core.services.bll.dataset.DatasetService;
 import ch.rodano.core.services.bll.event.EventService;
+import ch.rodano.core.services.bll.scope.ScopeService;
 import ch.rodano.core.services.dao.dataset.DatasetDAOService;
 import ch.rodano.test.DatabaseTest;
 import ch.rodano.test.SpringTestConfiguration;
 import ch.rodano.test.TestHelperService;
 
+import static ch.rodano.core.model.jooq.Tables.DATASET_AUDIT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -59,6 +63,30 @@ public class DatasetServiceTest extends DatabaseTest {
 		dmtGridModel = studyService.getStudy().getDatasetModel("DMT_GRID");
 		visitDocumentationModel = studyService.getStudy().getDatasetModel("VISIT_DOCUMENTATION");
 		relapseGridModel = studyService.getStudy().getDatasetModel("RELAPSES_GRID");
+	}
+
+	@Autowired
+	private ScopeService scopeService;
+
+	@Autowired
+	private DSLContext create;
+
+	@Test
+	@DisplayName("Repeated dataset transitions preserve the requested state while retaining parent lock guards")
+	public void repeatsDatasetTransitions() {
+		final var scope = testHelperService.createPatient(testHelperService.createCenter(context), context);
+		final var dataset = datasetService.get(scope, studyService.getStudy().getDatasetModel("PATIENT_DOCUMENTATION"));
+		datasetService.restore(scope, Optional.empty(), dataset, context, TEST_RATIONALE);
+		datasetService.delete(scope, Optional.empty(), dataset, context, TEST_RATIONALE);
+		final var auditCount = create.fetchCount(DATASET_AUDIT);
+		datasetService.delete(scope, Optional.empty(), dataset, context, TEST_RATIONALE);
+		assertEquals(auditCount, create.fetchCount(DATASET_AUDIT));
+		assertTrue(dataset.isRemoved());
+		datasetService.restore(scope, Optional.empty(), dataset, context, TEST_RATIONALE);
+		datasetService.restore(scope, Optional.empty(), dataset, context, TEST_RATIONALE);
+		assertFalse(dataset.isRemoved());
+		scopeService.lock(scope, context);
+		assertThrows(LockedObjectException.class, () -> datasetService.restore(scope, Optional.empty(), dataset, context, TEST_RATIONALE));
 	}
 
 	@Test
