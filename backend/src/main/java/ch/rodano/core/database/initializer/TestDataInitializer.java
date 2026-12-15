@@ -583,7 +583,7 @@ public class TestDataInitializer {
 		resourceStudy1.setPublicResource(false);
 		resourceStudy1.setScopeFk(root.getPk());
 		resourceStudy1.setUserFk(creator.getPk());
-		resourceService.createResource(resourceStudy1, dataManager, context);
+		resourceService.create(resourceStudy1, dataManager, context);
 
 		final Resource resourceStudy2 = new Resource();
 		resourceStudy2.setCategoryId("NEWS");
@@ -592,7 +592,7 @@ public class TestDataInitializer {
 		resourceStudy2.setPublicResource(false);
 		resourceStudy2.setScopeFk(root.getPk());
 		resourceStudy2.setUserFk(creator.getPk());
-		resourceService.createResource(resourceStudy2, dataManager, context);
+		resourceService.create(resourceStudy2, dataManager, context);
 
 		final Resource resourceCountry1SpreadToDescendants = new Resource();
 		resourceCountry1SpreadToDescendants.setCategoryId("DOCUMENTS");
@@ -601,7 +601,7 @@ public class TestDataInitializer {
 		resourceCountry1SpreadToDescendants.setPublicResource(false);
 		resourceCountry1SpreadToDescendants.setScopeFk(austria.getPk());
 		resourceCountry1SpreadToDescendants.setUserFk(dataEntryMaster.getPk());
-		resourceService.createResource(resourceCountry1SpreadToDescendants, dataManager, context);
+		resourceService.create(resourceCountry1SpreadToDescendants, dataManager, context);
 
 		final Resource resourceCountry2Public = new Resource();
 		resourceCountry2Public.setCategoryId("DOCUMENTS");
@@ -610,7 +610,7 @@ public class TestDataInitializer {
 		resourceCountry2Public.setPublicResource(true);
 		resourceCountry2Public.setScopeFk(root.getPk());
 		resourceCountry2Public.setUserFk(dataManager.getPk());
-		resourceService.createResource(resourceCountry2Public, dataManager, context);
+		resourceService.create(resourceCountry2Public, dataManager, context);
 
 		final Resource resourceCenter1 = new Resource();
 		resourceCenter1.setCategoryId("NEWS");
@@ -619,7 +619,7 @@ public class TestDataInitializer {
 		resourceCenter1.setPublicResource(false);
 		resourceCenter1.setScopeFk(at01.getPk());
 		resourceCenter1.setUserFk(dataEntryMaster.getPk());
-		resourceService.createResource(resourceCenter1, dataManager, context);
+		resourceService.create(resourceCenter1, dataManager, context);
 
 		final Resource resourceCenter2Public = new Resource();
 		resourceCenter2Public.setCategoryId("NEWSLETTERS");
@@ -628,7 +628,7 @@ public class TestDataInitializer {
 		resourceCenter2Public.setPublicResource(false);
 		resourceCenter2Public.setScopeFk(at02.getPk());
 		resourceCenter2Public.setUserFk(dataManager.getPk());
-		resourceService.createResource(resourceCenter2Public, dataManager, context);
+		resourceService.create(resourceCenter2Public, dataManager, context);
 
 		final Resource resourceCenter3 = new Resource();
 		resourceCenter3.setCategoryId("NEWSLETTERS");
@@ -637,6 +637,6 @@ public class TestDataInitializer {
 		resourceCenter3.setPublicResource(false);
 		resourceCenter3.setScopeFk(fr02.getPk());
 		resourceCenter3.setUserFk(dataManager.getPk());
-		resourceService.createResource(resourceCenter3, dataManager, context);
+		resourceService.create(resourceCenter3, dataManager, context);
 	}
 }

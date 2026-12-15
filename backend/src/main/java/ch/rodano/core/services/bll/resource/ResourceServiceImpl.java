@@ -53,7 +53,7 @@ public class ResourceServiceImpl implements ResourceService {
 	}
 
 	@Override
-	public Resource getResourceByPk(final Long pk) {
+	public Resource getByPk(final Long pk) {
 		return resourceDAOService.getResourceByPk(pk);
 	}
 
@@ -63,19 +63,19 @@ public class ResourceServiceImpl implements ResourceService {
 	}
 
 	@Override
-	public Resource createResource(
+	public Resource create(
 		final Resource resource,
 		final Actor actor,
 		final DatabaseActionContext context
 	) {
 		resource.setUuid(UUID.randomUUID().toString());
 		resource.setUserFk(actor.getPk());
-		saveResource(resource, context, "Create a resource");
+		save(resource, context, "Create a resource");
 		return resource;
 	}
 
 	@Override
-	public void saveResource(
+	public void save(
 		final Resource resource,
 		final DatabaseActionContext context,
 		final String rationale
@@ -88,17 +88,17 @@ public class ResourceServiceImpl implements ResourceService {
 	}
 
 	@Override
-	public void removeResource(final Resource resource, final DatabaseActionContext context, final String rationale) {
+	public void remove(final Resource resource, final DatabaseActionContext context, final String rationale) {
 		resourceDAOService.removeResource(resource, context, rationale);
 	}
 
 	@Override
-	public void restoreResource(final Resource resource, final DatabaseActionContext context, final String rationale) {
+	public void restore(final Resource resource, final DatabaseActionContext context, final String rationale) {
 		resourceDAOService.restoreResource(resource, context, rationale);
 	}
 
 	@Override
-	public Resource attachFileToResource(
+	public Resource attachFile(
 		final Resource resource,
 		final String filename,
 		final InputStream fileContent,
@@ -128,7 +128,7 @@ public class ResourceServiceImpl implements ResourceService {
 	}
 
 	@Override
-	public void getResourceFile(
+	public void getFile(
 		final OutputStream os,
 		final Resource resource
 	) throws IOException {

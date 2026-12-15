@@ -159,7 +159,7 @@ public class ResourceController extends AbstractSecuredController {
 
 		//create resource
 		final var resource = resourceDTOService.generateResource(resourceDTO);
-		final var newResource = resourceService.createResource(resource, currentActor(), currentContext());
+		final var newResource = resourceService.create(resource, currentActor(), currentContext());
 
 		return resourceDTOService.createDTO(newResource, Optional.ofNullable(currentActor), Optional.ofNullable(currentRoles));
 	}
@@ -178,7 +178,7 @@ public class ResourceController extends AbstractSecuredController {
 		}
 
 		//retrieve resource
-		final var resource = resourceService.getResourceByPk(resourcePk);
+		final var resource = resourceService.getByPk(resourcePk);
 		utilsService.checkNotNull(Resource.class, resource, resourcePk);
 
 		final var currentActor = currentActor();
@@ -200,7 +200,7 @@ public class ResourceController extends AbstractSecuredController {
 
 		//update the existing resource with the data from the DTO
 		resourceDTOService.updateResource(resource, resourceDTO);
-		resourceService.saveResource(resource, currentContext(), "Update resource");
+		resourceService.save(resource, currentContext(), "Update resource");
 
 		return resourceDTOService.createDTO(resource, Optional.of(currentActor), Optional.of(currentRoles));
 	}
@@ -214,13 +214,13 @@ public class ResourceController extends AbstractSecuredController {
 	) {
 		final var currentActor = currentActor();
 
-		final var resource = resourceService.getResourceByPk(resourcePk);
+		final var resource = resourceService.getByPk(resourcePk);
 		utilsService.checkNotNull(Resource.class, resource, resourcePk);
 
 		final var currentRoles = currentActiveRoles(scopeService.get(resource));
 		rightsService.checkRight(currentActor, currentRoles, FeatureStatic.MANAGE_RESOURCE);
 
-		resourceService.restoreResource(resource, currentContext(), "Restore resource");
+		resourceService.restore(resource, currentContext(), "Restore resource");
 
 		return resourceDTOService.createDTO(resource, Optional.ofNullable(currentActor), Optional.ofNullable(currentRoles));
 	}
@@ -234,13 +234,13 @@ public class ResourceController extends AbstractSecuredController {
 	) {
 		final var currentActor = currentActor();
 
-		final var resource = resourceService.getResourceByPk(resourcePk);
+		final var resource = resourceService.getByPk(resourcePk);
 		utilsService.checkNotNull(Resource.class, resource, resourcePk);
 
 		final var currentRoles = currentActiveRoles(scopeService.get(resource));
 		rightsService.checkRight(currentActor, currentRoles, FeatureStatic.MANAGE_RESOURCE);
 
-		resourceService.removeResource(resource, currentContext(), "Remove resource");
+		resourceService.remove(resource, currentContext(), "Remove resource");
 
 		return resourceDTOService.createDTO(resource, Optional.ofNullable(currentActor), Optional.ofNullable(currentRoles));
 	}
@@ -254,7 +254,7 @@ public class ResourceController extends AbstractSecuredController {
 		@RequestParam("file") final MultipartFile file
 	) throws IOException {
 		final var currentActor = currentActor();
-		final var resource = resourceService.getResourceByPk(resourcePk);
+		final var resource = resourceService.getByPk(resourcePk);
 
 		utilsService.checkNotNull(Resource.class, resource, resourcePk);
 
@@ -263,7 +263,7 @@ public class ResourceController extends AbstractSecuredController {
 
 		final var filename = file.getOriginalFilename();
 		try(final var fileStream = file.getInputStream()) {
-			final var updatedResource = resourceService.attachFileToResource(
+			final var updatedResource = resourceService.attachFile(
 				resource,
 				filename,
 				fileStream,
@@ -286,7 +286,7 @@ public class ResourceController extends AbstractSecuredController {
 	public ResponseEntity<StreamingResponseBody> downloadResourceFile(
 		@PathVariable("resourcePk") final Long resourcePk
 	) {
-		final var resource = resourceService.getResourceByPk(resourcePk);
+		final var resource = resourceService.getByPk(resourcePk);
 
 		utilsService.checkNotNull(Resource.class, resource, resourcePk);
 
@@ -300,7 +300,7 @@ public class ResourceController extends AbstractSecuredController {
 			rightsService.checkRightToRead(currentActor, currentRoles, resource);
 		}
 
-		final StreamingResponseBody stream = out -> resourceService.getResourceFile(out, resource);
+		final StreamingResponseBody stream = out -> resourceService.getFile(out, resource);
 		return fileResponse(stream, MediaType.APPLICATION_OCTET_STREAM, resource.getFilename());
 	}
 }

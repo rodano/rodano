@@ -18,7 +18,7 @@ public interface ResourceService {
 	 * @param pk The pk of the resource
 	 * @return The wanted resource or null if doesn't exist
 	 */
-	Resource getResourceByPk(Long pk);
+	Resource getByPk(Long pk);
 
 	/**
 	 * Perform a search on resources
@@ -35,7 +35,7 @@ public interface ResourceService {
 	 * @param context  The context in which the action takes place
 	 * @return The created resource
 	 */
-	Resource createResource(
+	Resource create(
 		Resource resource,
 		Actor actor,
 		DatabaseActionContext context
@@ -48,7 +48,7 @@ public interface ResourceService {
 	 * @param context  The context in which the action takes place
 	 * @param rationale The rationale for the operation
 	 */
-	void saveResource(
+	void save(
 		Resource resource,
 		DatabaseActionContext context,
 		String rationale
@@ -61,7 +61,7 @@ public interface ResourceService {
 	 * @param context  The context in which the action takes place
 	 * @param rationale The rationale for the operation
 	 */
-	void removeResource(Resource resource, DatabaseActionContext context, String rationale);
+	void remove(Resource resource, DatabaseActionContext context, String rationale);
 
 	/**
 	 * Restore a resource
@@ -70,7 +70,7 @@ public interface ResourceService {
 	 * @param context  The context in which the action takes place
 	 * @param rationale The rationale for the operation
 	 */
-	void restoreResource(Resource resource, DatabaseActionContext context, String rationale);
+	void restore(Resource resource, DatabaseActionContext context, String rationale);
 
 	/**
 	 * Attach a file to a resource
@@ -82,7 +82,7 @@ public interface ResourceService {
 	 * @param rationale The rationale for the operation
 	 * @return The saved resource
 	 */
-	Resource attachFileToResource(
+	Resource attachFile(
 		Resource resource,
 		final String filename,
 		final InputStream fileContent,
@@ -96,7 +96,7 @@ public interface ResourceService {
 	 * @param os        File stream
 	 * @param resource  The resource
 	 */
-	void getResourceFile(
+	void getFile(
 		OutputStream os,
 		Resource resource
 	) throws IOException;
