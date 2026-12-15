@@ -10,8 +10,12 @@ import org.springframework.core.ParameterizedTypeReference;
 import ch.rodano.api.actor.UserDTO;
 import ch.rodano.api.actor.UserUpdateDTO;
 import ch.rodano.api.dto.paging.PagedResult;
+import ch.rodano.api.role.RoleCreationDTO;
+import ch.rodano.api.role.RoleDTO;
+import ch.rodano.core.model.role.RoleStatus;
 import ch.rodano.core.model.scope.Scope;
 import ch.rodano.core.model.user.User;
+import ch.rodano.core.services.bll.role.RoleService;
 import ch.rodano.core.services.bll.user.UserSecurityService;
 import ch.rodano.core.services.bll.user.UserService;
 import ch.rodano.test.SpringTestConfiguration;
@@ -29,6 +33,8 @@ public class UserManagementControllerTest extends TransactionalControllerTest {
 	private TestHelperService testHelperService;
 	@Autowired
 	private UserService userService;
+	@Autowired
+	private RoleService roleService;
 
 	private User createUser(final String name, final String email, final Scope scope) {
 		final var user = new User();
@@ -113,6 +119,83 @@ public class UserManagementControllerTest extends TransactionalControllerTest {
 		client.put().uri("/users/{userPk}/unblock", target.getPk()).exchange().expectStatus().isUnauthorized();
 		client.put().uri("/users/{userPk}/convert-to-local", user.getPk()).exchange().expectStatus().isUnauthorized();
 		client.put().uri("/users/{userPk}/convert-to-external", user.getPk()).exchange().expectStatus().isUnauthorized();
+	}
+
+	@Test
+	@DisplayName("Authorized role assignments remain pending until enabled and support disabling and re-enabling")
+	public void managesAssignedRoleLifecycle() {
+		final var scope = testHelperService.createCenter(context);
+		final var user = createUser("Role account", "role-account@example.org", scope);
+		final var request = new RoleCreationDTO();
+		request.setScopePk(scope.getPk());
+		request.setProfileId("CRA");
+		final var assigned = post("/users/" + user.getPk() + "/roles", request, RoleDTO.class);
+		assertEquals(user.getPk(), assigned.getUserPk());
+		assertEquals(scope.getPk(), assigned.getScope().getPk());
+		assertEquals(request.getProfileId(), assigned.getProfileId());
+		assertEquals(RoleStatus.PENDING, assigned.getStatus());
+		assertFalse(assigned.isEnabled());
+		final var path = "/users/" + user.getPk() + "/roles/" + assigned.getPk();
+		final var enabled = client.put().uri(path + "/enable").exchange().expectStatus().isOk().expectBody(RoleDTO.class).returnResult().getResponseBody();
+		assertEquals(RoleStatus.ENABLED, enabled.getStatus());
+		assertTrue(enabled.isEnabled());
+		final var disabled = client.put().uri(path + "/disable").exchange().expectStatus().isOk().expectBody(RoleDTO.class).returnResult().getResponseBody();
+		assertEquals(RoleStatus.DISABLED, disabled.getStatus());
+		assertFalse(disabled.isEnabled());
+		client.put().uri(path + "/enable").exchange().expectStatus().isOk();
+		unitOfWorkService.clear();
+		final var roles = get("/users/" + user.getPk() + "/roles", new ParameterizedTypeReference<List<RoleDTO>>() {});
+		assertEquals(2, roles.size());
+		assertEquals(RoleStatus.ENABLED, roles.stream().filter(r -> r.getPk().equals(assigned.getPk())).findFirst().orElseThrow().getStatus());
+	}
+
+	@Test
+	@DisplayName("Role lifecycle operations reject unknown users, unknown roles and mismatched ownership")
+	public void rejectsInvalidRoleIdentifiers() {
+		final var first = createUser("First role account", "first-role@example.org", testHelperService.createCenter(context));
+		final var second = createUser("Second role account", "second-role@example.org", testHelperService.createCenter(context));
+		final var roles = get("/users/" + first.getPk() + "/roles", new ParameterizedTypeReference<List<RoleDTO>>() {});
+		final var role = roles.getFirst();
+		for(final var operation : List.of("enable", "disable", "reject")) {
+			client.put().uri("/users/{userPk}/roles/{rolePk}/{operation}", Long.MAX_VALUE, role.getPk(), operation).exchange().expectStatus().isNotFound();
+			client.put().uri("/users/{userPk}/roles/{rolePk}/{operation}", first.getPk(), Long.MAX_VALUE, operation).exchange().expectStatus().isNotFound();
+			client.put().uri("/users/{userPk}/roles/{rolePk}/{operation}", second.getPk(), role.getPk(), operation).exchange().expectStatus().isBadRequest();
+		}
+		assertEquals(RoleStatus.ENABLED, get("/users/" + first.getPk() + "/roles", new ParameterizedTypeReference<List<RoleDTO>>() {}).getFirst().getStatus());
+	}
+
+	@Test
+	@DisplayName("Role creation validates required profile and scope selection and rejects unknown scopes")
+	public void rejectsInvalidRoleCreation() {
+		final var user = createUser("Role validation account", "role-validation@example.org", testHelperService.createCenter(context));
+		final var request = new RoleCreationDTO();
+		client.post().uri("/users/{userPk}/roles", user.getPk()).body(request).exchange().expectStatus().isBadRequest();
+		request.setProfileId("CRA");
+		request.setScopePk(Long.MAX_VALUE);
+		client.post().uri("/users/{userPk}/roles", user.getPk()).body(request).exchange().expectStatus().isNotFound();
+		request.setScopePk(roleService.getRoles(user).getFirst().getScopeFk());
+		client.post().uri("/users/{userPk}/roles", Long.MAX_VALUE).body(request).exchange().expectStatus().isNotFound();
+		assertEquals(1, get("/users/" + user.getPk() + "/roles", new ParameterizedTypeReference<List<RoleDTO>>() {}).size());
+	}
+
+	@Test
+	@DisplayName("Unauthorized role changes and rejection by another user leave assignments unchanged")
+	public void rejectsUnauthorizedRoleChanges() {
+		final var user = createUser("Protected role account", "protected-role@example.org", testHelperService.createCenter(context));
+		final var roles = get("/users/" + user.getPk() + "/roles", new ParameterizedTypeReference<List<RoleDTO>>() {});
+		final var path = "/users/" + user.getPk() + "/roles/" + roles.getFirst().getPk();
+		client.put().uri(path + "/reject").exchange().expectStatus().isUnauthorized();
+		authenticate(investigatorOnStudyEmail);
+		client.put().uri(path + "/enable").exchange().expectStatus().isUnauthorized();
+		client.put().uri(path + "/disable").exchange().expectStatus().isUnauthorized();
+		final var request = new RoleCreationDTO();
+		request.setScopePk(roleService.getRoles(user).getFirst().getScopeFk());
+		request.setProfileId("ADMIN");
+		client.post().uri("/users/{userPk}/roles", user.getPk()).body(request).exchange().expectStatus().isUnauthorized();
+		unitOfWorkService.clear();
+		final var persistedRoles = roleService.getRoles(userService.getByPk(user.getPk()));
+		assertEquals(1, persistedRoles.size());
+		assertEquals(RoleStatus.ENABLED, persistedRoles.getFirst().getStatus());
 	}
 
 	@Test
