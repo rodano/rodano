@@ -14,7 +14,7 @@ import {Study} from './study.js';
  * @property {string} original - The submitted value
  * @property {string} validated_part - The beginning part the submitted value that has already been interpreted
  * @property {string} last_part - The rest of the submitted value
- * @property {any} last_function - The ongoing formula
+ * @property {typeof Formulas[keyof typeof Formulas] & {name: string}} last_function - The ongoing formula
  * @property {AutocompleteCondition} last_condition - The latest condition
  * @property {AutocompleteProposal[]} proposals - The proposals for the rest of the submitted value
  */
@@ -22,7 +22,7 @@ import {Study} from './study.js';
 /**
  * @typedef {object} AutocompleteCondition
  * @property {string} id - The id of the condition
- * @property {any} entity - The entity for this condition
+ * @property {typeof RuleEntities[keyof typeof RuleEntities] & {name: string}} entity - The entity for this condition
  */
 
 /**

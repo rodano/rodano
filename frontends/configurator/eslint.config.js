@@ -25,6 +25,7 @@ export default [
 			'indent': ['error', 'tab', {'SwitchCase': 1}],
 			'key-spacing': 'error',
 			'linebreak-style': ['error', 'unix'],
+			'no-await-in-loop': 'error',
 			'no-console': 'off',
 			'no-multi-spaces': 'error',
 			'no-multiple-empty-lines': 'error',

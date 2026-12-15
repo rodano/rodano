@@ -33,8 +33,8 @@ class Report {
 	}
 	/**
 	 * @param {string} info - The information
-	 * @param {any} [node] - The node this information relates to (default to the node of the report)
-	 * @param {Function} [patch] - A function that can fix this issue
+	 * @param {import('./node.js').Node} [node] - The node this information relates to (default to the node of the report)
+	 * @param {function(): void} [patch] - A function that can fix this issue
 	 * @param {string} [solution] - A description of the fix that will be applied by the function
 	 */
 	addInfo(info, node, patch, solution) {
@@ -42,8 +42,8 @@ class Report {
 	}
 	/**
 	 * @param {string} warning - The warning
-	 * @param {any} [node] - The node this information relates to (default to the node of the report)
-	 * @param {Function} [patch] - A function that can fix this issue
+	 * @param {import('./node.js').Node} [node] - The node this information relates to (default to the node of the report)
+	 * @param {function(): void} [patch] - A function that can fix this issue
 	 * @param {string} [solution] - A description of the fix that will be applied by the function
 	 */
 	addWarning(warning, node, patch, solution) {
@@ -51,8 +51,8 @@ class Report {
 	}
 	/**
 	 * @param {string} error - The error
-	 * @param {any} [node] - The node this information relates to (default to the node of the report)
-	 * @param {Function} [patch] - A function that can fix this issue
+	 * @param {import('./node.js').Node} [node] - The node this information relates to (default to the node of the report)
+	 * @param {function(): void} [patch] - A function that can fix this issue
 	 * @param {string} [solution] - A description of the fix that will be applied by the function
 	 */
 	addError(error, node, patch, solution) {

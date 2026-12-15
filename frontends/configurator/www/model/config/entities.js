@@ -8,11 +8,11 @@ import '../../basic-tools/extension.js';
  * @property {string} label - The label of the entity
  * @property {string} plural_label - The plural label of the entity
  * @property {string} configuration_name - The id of the entity as referenced by other entities
- * @property {string|Function} [icon] - The name of an image file used as an icon for the entity or a function that returns the same thing
+ * @property {string|function({staticNode?: boolean}): string} [icon] - The name of an image file used as an icon for the entity or a function that returns the same thing
  * @property {boolean} comparison_structural - When this entity is referenced multiple times by other entities, this flag determines if the order is important
- * @property {Function} [representation] - When this entity is referenced multiple times by other entities, this flag determines if the order is important
- * @property {{[key:string]: any}} children - Dictionary of the children or this entity
- * @property {{[key:string]: any}} relations - Dictionary of the relations of this entity
+ * @property {function(this: {isUsed: function(): boolean, multiple?: boolean, plugin?: boolean, workflowId?: string}, HTMLElement): void} [representation] - Customize the link representing a node
+ * @property {Record<string, {size: number, names?: string[]}>} children - Dictionary of the children of this entity
+ * @property {Record<string, {structuring: boolean}>} relations - Dictionary of the relations of this entity
  */
 
 const Entities = Object.freeze({

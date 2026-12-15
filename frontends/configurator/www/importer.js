@@ -209,6 +209,7 @@ async function import_data(lines, study, dry_run, progress) {
 	}
 	const language = study.defaultLanguageId;
 	for(const [index, line] of lines.entries()) {
+		//eslint-disable-next-line no-await-in-loop -- Rows can update the same dataset and field models; preserve input order.
 		const report = await import_line(line, index, study, language, dry_run);
 		if(report.new_dataset_model_id) {
 			summary.new_dataset_models.add(report.new_dataset_model_id);

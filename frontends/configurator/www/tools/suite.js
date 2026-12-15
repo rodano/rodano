@@ -25,6 +25,7 @@ export class Suite {
 	async run(runner) {
 		this.beginTime = new Date();
 		for(let i = 0; i < this.bundles.length; i++) {
+			//eslint-disable-next-line no-await-in-loop -- Bundles share a runner and must finish before the next bundle starts.
 			await runner.run(this.bundles[i]);
 		}
 		this.endTime = new Date();
