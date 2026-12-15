@@ -101,6 +101,12 @@ public interface MailService {
 	 */
 	Mail sendMail(Mail mail, DatabaseActionContext context, boolean simulate);
 
+	/**
+	 * Build a MIME message from stored mail content and addressing metadata.
+	 * @param mail the mail to convert
+	 * @return the prepared MIME message
+	 * @throws MessagingException if the message cannot be constructed
+	 */
 	MimeMessage createMimeMessage(Mail mail) throws MessagingException;
 
 	/**
@@ -137,6 +143,13 @@ public interface MailService {
 	 */
 	List<Mail> getMails(MailStatus status, Integer limit);
 
+	/**
+	 * Queue an account activation invitation for a user's role.
+	 * @param recipient the user receiving the invitation
+	 * @param role the role requiring activation
+	 * @param contextURL the application URL used in the activation link
+	 * @param context the database action context
+	 */
 	void sendUserAccountActivationInvitation(
 		User recipient,
 		Role role,
@@ -144,6 +157,11 @@ public interface MailService {
 		DatabaseActionContext context
 	);
 
+	/**
+	 * Queue confirmation that a user account has been activated.
+	 * @param recipient the activated user
+	 * @param context the database action context
+	 */
 	void sendUserAccountActivationConfirmation(
 		User recipient,
 		DatabaseActionContext context
@@ -175,6 +193,11 @@ public interface MailService {
 	 */
 	void sendAccountLockedEmail(User recipient, String contextURL, DatabaseActionContext context);
 
+	/**
+	 * Notify an externally managed user that password recovery is handled outside the application.
+	 * @param recipient the user requesting recovery
+	 * @param context the database action context
+	 */
 	void sendExternalUserCanNotRecoverPasswordNotification(
 		User recipient,
 		DatabaseActionContext context
@@ -198,6 +221,12 @@ public interface MailService {
 	 */
 	void sendEmailChangedByAdministratorNotification(User user, String previousEmail, DatabaseActionContext context);
 
+	/**
+	 * Queue confirmation that a role has been created for a user.
+	 * @param recipient the user receiving the role
+	 * @param role the created role
+	 * @param context the database action context
+	 */
 	void sendRoleCreationConfirmation(
 		User recipient,
 		Role role,

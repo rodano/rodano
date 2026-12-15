@@ -57,5 +57,10 @@ public interface ReportService {
 		String... languages
 	);
 
+	/**
+	 * Build the data structure report filename for a dataset model.
+	 * @param datasetModel the dataset model being described
+	 * @return the report filename
+	 */
 	String getDataStructureFilename(DatasetModel datasetModel);
 }

@@ -62,6 +62,11 @@ public interface RobotService {
 	 */
 	PagedResult<Robot> search(RobotSearch search);
 
+	/**
+	 * Resolve the robot assigned to a role.
+	 * @param role the robot role to resolve
+	 * @return the associated robot
+	 */
 	Robot getRobot(final Role role);
 
 }

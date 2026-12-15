@@ -43,5 +43,10 @@ public interface ExtractService {
 		boolean withModificationDates
 	);
 
+	/**
+	 * Build the CSV extract filename for a dataset model.
+	 * @param datasetModel the dataset model being exported
+	 * @return the extract filename
+	 */
 	String getCSVDocumentFilename(DatasetModel datasetModel);
 }

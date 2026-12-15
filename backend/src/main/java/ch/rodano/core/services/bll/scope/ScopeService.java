@@ -187,18 +187,53 @@ public interface ScopeService {
 	 */
 	List<Scope> getAll(Collection<ScopeModel> scopeModels, Collection<Scope> ancestors);
 
+	/**
+	 * Resolve the scope containing an event.
+	 * @param event the event to resolve
+	 * @return the containing scope
+	 */
 	Scope get(Event event);
 
+	/**
+	 * Resolve the scope containing a form.
+	 * @param form the form to resolve
+	 * @return the containing scope
+	 */
 	Scope get(Form form);
 
+	/**
+	 * Resolve the scope containing a dataset.
+	 * @param dataset the dataset to resolve
+	 * @return the containing scope
+	 */
 	Scope get(Dataset dataset);
 
+	/**
+	 * Resolve the scope containing a field through its dataset.
+	 * @param field the field to resolve
+	 * @return the containing scope
+	 */
 	Scope get(Field field);
 
+	/**
+	 * Resolve the scope referenced by a workflow status.
+	 * @param workflowStatus the workflow status to resolve
+	 * @return the containing scope
+	 */
 	Scope get(WorkflowStatus workflowStatus);
 
+	/**
+	 * Resolve the scope associated with a resource.
+	 * @param resource the resource to resolve
+	 * @return the associated scope
+	 */
 	Scope get(Resource resource);
 
+	/**
+	 * Resolve the scope on which a role is assigned.
+	 * @param role the role to resolve
+	 * @return the role scope
+	 */
 	Scope get(Role role);
 
 	/**

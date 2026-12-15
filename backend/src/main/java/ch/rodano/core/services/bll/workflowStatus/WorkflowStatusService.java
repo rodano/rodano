@@ -21,6 +21,13 @@ public interface WorkflowStatusService {
 
 	//// Workflow status functions
 
+	/**
+	 * Persist a workflow status after checking its data family's locks and removal state.
+	 * @param family the scope, event, form, dataset and field context of the status
+	 * @param workflowStatus the status to save
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
+	 */
 	void save(
 		DataFamily family,
 		WorkflowStatus workflowStatus,
@@ -28,6 +35,16 @@ public interface WorkflowStatusService {
 		String rationale
 	);
 
+	/**
+	 * Transition a workflow status to a different state and execute the workflow's rules.
+	 * Selecting the current state makes no changes.
+	 * @param family the data family containing the status
+	 * @param workflowStatus the status to update
+	 * @param state the target workflow state
+	 * @param data additional data available to workflow rules
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
+	 */
 	void updateState(
 		DataFamily family,
 		WorkflowStatus workflowStatus,
@@ -37,6 +54,13 @@ public interface WorkflowStatusService {
 		String rationale
 	);
 
+	/**
+	 * Delete a workflow status after checking its data family's locks and removal state.
+	 * @param family the data family containing the status
+	 * @param workflowStatus the status to remove
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
+	 */
 	void delete(
 		DataFamily family,
 		WorkflowStatus workflowStatus,
@@ -44,6 +68,11 @@ public interface WorkflowStatusService {
 		String rationale
 	);
 
+	/**
+	 * Search workflow statuses using the supplied filters and pagination.
+	 * @param search the status selection and pagination criteria
+	 * @return the matching page of workflow statuses
+	 */
 	PagedResult<WorkflowStatus> search(WorkflowStatusSearch search);
 
 	//// Workflowable functions
@@ -118,6 +147,11 @@ public interface WorkflowStatusService {
 		String rationale
 	);
 
+	/**
+	 * Resolve the scope, event, form or field carrying a workflow status.
+	 * @param workflowStatus the status whose owner to resolve
+	 * @return the workflow-bearing entity
+	 */
 	Workflowable getWorkflowable(WorkflowStatus workflowStatus);
 
 	/**
@@ -176,6 +210,11 @@ public interface WorkflowStatusService {
 		List<Form> forms
 	);
 
+	/**
+	 * Resolve the containing entities referenced by a workflow status.
+	 * @param workflowStatus the status whose context to reconstruct
+	 * @return the data family containing the status
+	 */
 	DataFamily createDataFamily(WorkflowStatus workflowStatus);
 
 }

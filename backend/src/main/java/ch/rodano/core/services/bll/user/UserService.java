@@ -8,6 +8,7 @@ import ch.rodano.api.dto.paging.PagedResult;
 import ch.rodano.configuration.model.profile.Profile;
 import ch.rodano.core.model.actor.Actor;
 import ch.rodano.core.model.audit.DatabaseActionContext;
+import ch.rodano.core.model.exception.InvalidOneUseCodeException;
 import ch.rodano.core.model.resource.Resource;
 import ch.rodano.core.model.role.Role;
 import ch.rodano.core.model.scope.Scope;
@@ -18,14 +19,39 @@ public interface UserService {
 
 	int PENDING_EMAIL_EXPIRY_LIMIT_IN_DAYS = 7;
 
+	/**
+	 * Get a user by primary key.
+	 * @param userPk the user primary key
+	 * @return the matching user, or {@code null} when no user matches
+	 */
 	User getUserByPk(Long userPk);
 
+	/**
+	 * Find a user by the current email address.
+	 * @param email the current email address
+	 * @return the matching user, or {@code null} when no user matches
+	 */
 	User getUserByEmail(String email);
 
+	/**
+	 * Find a user by an email address awaiting verification.
+	 * @param pendingEmail the pending email address
+	 * @return the matching user, or {@code null} when no user matches
+	 */
 	User getUserByPendingEmail(String pendingEmail);
 
+	/**
+	 * Find a user by an email verification code.
+	 * @param verificationCode the one-use verification code
+	 * @return the matching user, or {@code null} when no user has this code
+	 */
 	User getUserByVerificationCode(String verificationCode);
 
+	/**
+	 * Find a user by an account recovery code.
+	 * @param recoveryCode the recovery code
+	 * @return the matching user, or {@code null} when no user matches
+	 */
 	User getUserByRecoveryCode(String recoveryCode);
 
 	/**
@@ -54,8 +80,20 @@ public interface UserService {
 	 */
 	void saveUser(User user, DatabaseActionContext context, String rationale);
 
+	/**
+	 * Deactivate and logically remove a user, revoking all existing sessions.
+	 * @param user the user to remove
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
+	 */
 	void deleteUser(User user, DatabaseActionContext context, String rationale);
 
+	/**
+	 * Restore a removed user and activate the account.
+	 * @param user the user to restore
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
+	 */
 	void restoreUser(User user, DatabaseActionContext context, String rationale);
 
 	/**
@@ -72,6 +110,12 @@ public interface UserService {
 	 */
 	void checkEmailCanBeUsed(String email);
 
+	/**
+	 * Promote the pending email address and clear verification metadata, attributing the change to the user.
+	 * @param verificationCode the one-use verification code
+	 * @param context the database action context
+	 * @throws InvalidOneUseCodeException if no user has the supplied code
+	 */
 	void verifyUserEmail(String verificationCode, DatabaseActionContext context);
 
 	// TODO 2FA
@@ -79,8 +123,18 @@ public interface UserService {
 
 	//void disableTwoStep(User user) throws WrongDataConditionException;
 
+	/**
+	 * Resolve the user associated with a resource.
+	 * @param resource the resource to resolve
+	 * @return the associated user
+	 */
 	User getUser(Resource resource);
 
+	/**
+	 * Resolve the user assigned to a role.
+	 * @param role the user role to resolve
+	 * @return the associated user
+	 */
 	User getUser(Role role);
 
 	/**

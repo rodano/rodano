@@ -6,6 +6,8 @@ import java.util.Optional;
 import ch.rodano.configuration.model.form.FormModel;
 import ch.rodano.core.model.audit.DatabaseActionContext;
 import ch.rodano.core.model.event.Event;
+import ch.rodano.core.model.exception.InconsistentStateDetectedException;
+import ch.rodano.core.model.exception.MissingDataException;
 import ch.rodano.core.model.form.Form;
 import ch.rodano.core.model.scope.Scope;
 import ch.rodano.core.model.workflow.WorkflowStatus;
@@ -69,6 +71,14 @@ public interface FormService {
 		String rationale
 	);
 
+	/**
+	 * Persist a form after checking its containing scope and event locks.
+	 * @param scope the containing scope
+	 * @param event the containing event, or empty for a scope form
+	 * @param form the form to save
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
+	 */
 	void save(
 		Scope scope,
 		Optional<Event> event,
@@ -77,6 +87,14 @@ public interface FormService {
 		String rationale
 	);
 
+	/**
+	 * Logically remove a form after checking the containing scope and event locks.
+	 * @param scope the containing scope
+	 * @param event the containing event, or empty for a scope form
+	 * @param form the form to remove
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
+	 */
 	void delete(
 		Scope scope,
 		Optional<Event> event,
@@ -85,6 +103,14 @@ public interface FormService {
 		String rationale
 	);
 
+	/**
+	 * Restore a form after checking the containing scope and event locks.
+	 * @param scope the containing scope
+	 * @param event the containing event, or empty for a scope form
+	 * @param form the form to restore
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
+	 */
 	void restore(
 		Scope scope,
 		Optional<Event> event,
@@ -103,17 +129,57 @@ public interface FormService {
 	 */
 	List<Form> search(Scope scope, Optional<Event> event, ACL acl);
 
+	/**
+	 * Get forms directly attached to a scope, including removed forms.
+	 * @param scope the containing scope
+	 * @return the scope forms, including removed forms
+	 */
 	List<Form> getAllIncludingRemoved(Scope scope);
 
+	/**
+	 * Get nonremoved forms directly attached to a scope.
+	 * @param scope the containing scope
+	 * @return the nonremoved scope forms
+	 */
 	List<Form> getAll(Scope scope);
 
+	/**
+	 * Get the unique nonremoved form of a model directly attached to a scope.
+	 * @param scope the containing scope
+	 * @param formModel the required form model
+	 * @return the matching form
+	 * @throws MissingDataException if no form matches
+	 * @throws InconsistentStateDetectedException if multiple forms match
+	 */
 	Form get(Scope scope, FormModel formModel);
 
+	/**
+	 * Get forms attached to an event, including removed forms.
+	 * @param event the containing event
+	 * @return the event forms, including removed forms
+	 */
 	List<Form> getAllIncludingRemoved(Event event);
 
+	/**
+	 * Get nonremoved forms attached to an event.
+	 * @param event the containing event
+	 * @return the nonremoved event forms
+	 */
 	List<Form> getAll(Event event);
 
+	/**
+	 * Get the first nonremoved form matching an event and model.
+	 * @param event the containing event
+	 * @param formModel the required form model
+	 * @return the first matching form
+	 * @throws MissingDataException if no form matches
+	 */
 	Form get(Event event, FormModel formModel);
 
+	/**
+	 * Resolve the form referenced by a workflow status.
+	 * @param workflowStatus the workflow status to resolve
+	 * @return the referenced form, or empty when the status has no form reference
+	 */
 	Optional<Form> get(WorkflowStatus workflowStatus);
 }

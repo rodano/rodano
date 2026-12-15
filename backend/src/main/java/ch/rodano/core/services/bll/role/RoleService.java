@@ -22,8 +22,20 @@ public interface RoleService {
 	 */
 	List<Role> getRoles(Actor actor);
 
+	/**
+	 * Get an actor's roles granting a static feature, regardless of role status.
+	 * @param actor the actor whose roles to inspect
+	 * @param feature the required feature
+	 * @return the matching roles
+	 */
 	List<Role> getRoles(Actor actor, FeatureStatic feature);
 
+	/**
+	 * Get roles assigned to a scope with a given profile, regardless of role status.
+	 * @param scope the role scope
+	 * @param profile the required profile
+	 * @return the matching roles
+	 */
 	List<Role> getRoles(Scope scope, Profile profile);
 
 	/**
@@ -33,16 +45,53 @@ public interface RoleService {
 	 */
 	List<Role> getActiveRoles(Actor actor);
 
+	/**
+	 * Get enabled roles applicable to a scope through the scope hierarchy.
+	 * @param actor the actor whose roles to inspect
+	 * @param scope the scope over which roles must apply
+	 * @return the applicable enabled roles
+	 */
 	List<Role> getActiveRoles(Actor actor, Scope scope);
 
+	/**
+	 * Get enabled roles granting a static feature.
+	 * @param actor the actor whose roles to inspect
+	 * @param feature the required feature
+	 * @return the matching enabled roles
+	 */
 	List<Role> getActiveRoles(Actor actor, FeatureStatic feature);
 
+	/**
+	 * Get enabled roles whose profiles include a configured feature identifier.
+	 * @param actor the actor whose roles to inspect
+	 * @param feature the required feature identifier
+	 * @return the matching enabled roles
+	 */
 	List<Role> getActiveRoles(Actor actor, String feature);
 
+	/**
+	 * Get enabled roles granting a right on a configuration element.
+	 * @param actor the actor whose roles to inspect
+	 * @param rightAssignable the configuration element requiring access
+	 * @param right the required right
+	 * @return the matching enabled roles
+	 */
 	List<Role> getActiveRoles(Actor actor, RightAssignable<?> rightAssignable, Rights right);
 
+	/**
+	 * Get enabled roles granting access to a configuration family.
+	 * @param actor the actor whose roles to inspect
+	 * @param familyAssignable the configuration family requiring access
+	 * @return the matching enabled roles
+	 */
 	List<Role> getActiveRoles(Actor actor, FamilyAssignableParent<?> familyAssignable);
 
+	/**
+	 * Get enabled roles assigned to a scope with a given profile.
+	 * @param scope the role scope
+	 * @param profile the required profile
+	 * @return the matching enabled roles
+	 */
 	List<Role> getActiveRoles(Scope scope, Profile profile);
 
 	/**
@@ -75,6 +124,12 @@ public interface RoleService {
 		DatabaseActionContext context
 	);
 
+	/**
+	 * Persist a role's changes.
+	 * @param role the role to save
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
+	 */
 	void updateRole(Role role, DatabaseActionContext context, String rationale);
 
 	/**

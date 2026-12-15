@@ -53,6 +53,12 @@ public interface SubstudyService {
 	 */
 	List<Scope> enrollScopesInSubstudy(Scope substudy, DatabaseActionContext context, String rationale);
 
+	/**
+	 * Select potential substudies whose enrollment criteria accept a candidate scope.
+	 * @param potentialSubstudies the substudies to evaluate
+	 * @param candidate the scope being considered for enrollment
+	 * @return the substudies accepting the candidate
+	 */
 	List<Scope> filterPotentialSubstudies(Collection<Scope> potentialSubstudies, Scope candidate);
 
 }
