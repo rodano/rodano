@@ -157,28 +157,32 @@ public class MailController extends AbstractSecuredController {
 		return fileResponse(stream, MediaType.APPLICATION_OCTET_STREAM, mailAttachment.getFilename());
 	}
 
-	@Operation(summary = "Cancel mail transmission")
-	@PostMapping("{mailPk}")
+	@Operation(summary = "Cancel mail transmissions")
+	@PostMapping("cancel")
 	@ResponseStatus(HttpStatus.ACCEPTED)
 	@Transactional
-	public void cancelMail(
-		@PathVariable("mailPk") final Long mailPk
+	public void cancelMails(
+		@RequestParam("mailPks") final List<Long> mailPks
 	) {
 		final var currentActor = currentActor();
 		final var currentRoles = currentActiveRoles();
 		rightsService.checkRight(currentActor, currentRoles, FeatureStatic.MANAGE_MAILS);
 
-		final var mail = mailService.getMailByPk(mailPk);
+		final var mails = mailPks.stream().distinct().map(mailPk -> {
+			final var mail = mailService.getMailByPk(mailPk);
+			utilsService.checkNotNull(Mail.class, mail, mailPk);
 
-		utilsService.checkNotNull(Mail.class, mail, mailPk);
+			final var status = mail.getStatus();
+			if(status != MailStatus.PENDING) {
+				throw new NotPossibleMailCancelException(mailPk, status);
+			}
+			return mail;
+		}).toList();
 
-		final var status = mail.getStatus();
-		if(status != MailStatus.PENDING) {
-			throw new NotPossibleMailCancelException(mailPk, status);
+		for(final var mail : mails) {
+			mail.setStatus(MailStatus.CANCELED);
+			mailService.saveMail(mail, currentContext(), "Cancel mail");
 		}
-
-		mail.setStatus(MailStatus.CANCELED);
-		mailService.saveMail(mail, currentContext(), "Cancel mail");
 	}
 
 	@Operation(summary = "Resend mails")
