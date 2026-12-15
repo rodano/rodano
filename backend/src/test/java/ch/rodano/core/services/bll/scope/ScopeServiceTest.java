@@ -43,6 +43,7 @@ import ch.rodano.test.TestHelperService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -73,6 +74,27 @@ public class ScopeServiceTest extends DatabaseTest {
 
 	@Autowired
 	private FieldService fieldService;
+
+	@Test
+	@DisplayName("Root scopes have no default relation dates and required parent lookups report missing relations")
+	public void handlesRootScopeLookups() {
+		final var root = scopeService.getRootScope();
+		assertThrows(ScopeRelationException.class, () -> scopeRelationService.getDefaultParent(root));
+		assertThrows(ScopeRelationException.class, () -> scopeRelationService.getDefaultParentRelation(root));
+		assertNull(scopeService.getDefaultStartDate(root));
+		assertNull(scopeService.getDefaultStopDate(root));
+		assertEquals(1, scopeService.getTreeDepth(root));
+	}
+
+	@Test
+	@DisplayName("Parent and relation lookups agree and hierarchy depth increases by one per default relation")
+	public void resolvesDefaultHierarchy() {
+		final var parent = testHelperService.createCenter(context);
+		final var child = testHelperService.createPatient(parent, context);
+		assertEquals(parent.getPk(), scopeRelationService.getDefaultParent(child).getPk());
+		assertEquals(parent.getPk(), scopeRelationService.getParent(scopeRelationService.getDefaultParentRelation(child)).getPk());
+		assertEquals(scopeService.getTreeDepth(parent) + 1, scopeService.getTreeDepth(child));
+	}
 
 	@Test
 	@DisplayName("Root scope retrieval is correct")

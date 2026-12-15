@@ -249,11 +249,7 @@ public class ScopeRelationServiceImpl implements ScopeRelationService {
 
 	@Override
 	public Scope getDefaultParent(final Scope scope) {
-		return this.getAllParentRelations(scope).stream()
-			.filter(ScopeRelation::getDefault)
-			.findFirst()
-			.map(this::getParent)
-			.orElseThrow(() -> new ScopeRelationException("No default parent found for " + scope.getLocalizedShortname()));
+		return getParent(getDefaultParentRelation(scope));
 	}
 
 	@Override

@@ -130,6 +130,13 @@ public interface ScopeRelationService {
 
 	List<Scope> getEnabledParents(Scope scope, ZonedDateTime date);
 
+	/**
+	 * Get the scope's default parent through its nonremoved default relation.
+	 *
+	 * @param scope Child scope
+	 * @return Default parent scope
+	 * @throws ScopeRelationException If the scope has no nonremoved default parent relation
+	 */
 	Scope getDefaultParent(Scope scope);
 
 	List<ScopeRelation> getAllParentRelations(Scope scope);
@@ -138,6 +145,13 @@ public interface ScopeRelationService {
 
 	List<ScopeRelation> getActiveParentRelations(Scope scope, ZonedDateTime date);
 
+	/**
+	 * Get the scope's nonremoved default parent relation.
+	 *
+	 * @param scope Child scope
+	 * @return Default parent relation
+	 * @throws ScopeRelationException If the scope has no nonremoved default parent relation
+	 */
 	ScopeRelation getDefaultParentRelation(Scope scope);
 
 	Scope getChild(ScopeRelation scopeRelation);

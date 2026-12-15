@@ -524,29 +524,19 @@ public class ScopeServiceImpl implements ScopeService {
 
 	@Override
 	public ZonedDateTime getDefaultStartDate(final Scope scope) {
-		final var relation = scopeRelationService.getDefaultParentRelation(scope);
-		if(relation == null) {
-			return null;
-		}
-
-		return relation.getStartDate();
+		return isRootScope(scope) ? null : scopeRelationService.getDefaultParentRelation(scope).getStartDate();
 	}
 
 	@Override
 	public ZonedDateTime getDefaultStopDate(final Scope scope) {
-		final var relation = scopeRelationService.getDefaultParentRelation(scope);
-		if(relation == null) {
-			return null;
-		}
-
-		return relation.getEndDate();
+		return isRootScope(scope) ? null : scopeRelationService.getDefaultParentRelation(scope).getEndDate();
 	}
 
 	@Override
 	public int getTreeDepth(final Scope scope) {
 		var count = 1;
 		var s = scope;
-		while(s != null) {
+		while(!isRootScope(s)) {
 			count++;
 			s = scopeRelationService.getDefaultParent(s);
 		}
