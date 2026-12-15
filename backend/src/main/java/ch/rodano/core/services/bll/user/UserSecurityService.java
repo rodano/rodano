@@ -519,7 +519,7 @@ public class UserSecurityService {
 		//destroy password reset code
 		user.setPasswordResetCode(null);
 		user.setPasswordResetDate(null);
-		unblockUser(user, userContext);
+		clearBlockingCredentials(user);
 		userDAOService.saveUser(user, userContext, "Reset password using reset code");
 		//the password may have been reset because the account was compromised, so every existing token is revoked
 		sessionService.deleteSessions(user);
@@ -536,8 +536,7 @@ public class UserSecurityService {
 	}
 
 	public void unblockUser(final User user, final DatabaseActionContext context) {
-		user.setPasswordAttempts(0);
-		user.setRecoveryCode(null);
+		clearBlockingCredentials(user);
 		userService.saveUser(user, context, "Unblock user");
 	}
 
@@ -550,7 +549,7 @@ public class UserSecurityService {
 
 		//set the user as the actor of the changes so the recovery is attributed to him in the audit trail instead of the system
 		final var userContext = context.toActorAction(user);
-		unblockUser(user, userContext);
+		clearBlockingCredentials(user);
 		userDAOService.saveUser(user, userContext, "User account recovered using recovery code");
 	}
 
@@ -711,7 +710,7 @@ public class UserSecurityService {
 		validateAndSetPassword(user, newPassword);
 
 		// unblock the user
-		unblockUser(user, context);
+		clearBlockingCredentials(user);
 
 		userDAOService.saveUser(user, context, "Force new password");
 	}
@@ -848,15 +847,7 @@ public class UserSecurityService {
 		}*/
 	}
 
-	/**
-	 * Unblock user
-	 * @param user      User to unblock
-	 * @param context   Database action context
-	 */
-	private void unblockUser(
-		final User user,
-		final DatabaseActionContext context
-	) {
+	private void clearBlockingCredentials(final User user) {
 		user.setPasswordAttempts(0);
 		user.setRecoveryCode(null);
 	}
