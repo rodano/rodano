@@ -59,6 +59,15 @@ Element.prototype.setAttributes = function(attributes) {
 
 //Document
 (function() {
+	/**
+	 * Enhance an element by setting attributes, text and listeners on it
+	 * @param {HTMLElement} element - The element to enhance
+	 * @param {object} attributes - The attributes to set on the element
+	 * @param {string} [text] - The text content to set on the element
+	 * @param {object} [listeners] - The event listeners to add to the element
+	 * @returns {HTMLElement} The enhanced element
+	 * @this {Document}
+	 */
 	function enhance_element(element, attributes, text, listeners) {
 		element.setAttributes(attributes);
 		if(text !== undefined) {
@@ -101,12 +110,13 @@ HTMLFormElement.prototype.enable = function() {
 };
 
 //HTMLSelectElement
+
 /**
- * @type {Function}
+ * Fill a select element with options
  * @param {string[][] | string[]} entries - List of entries
  * @param {boolean} [blank_entry] - Add or not a blank entry
  * @param {string[] | string} [selected_entries] - Entries that will be selected
- * @returns {HTMLSelectElement} - The select element that will be filled
+ * @returns {HTMLSelectElement} The select element that will be filled
  */
 HTMLSelectElement.prototype.fill = function(entries, blank_entry, selected_entries) {
 	const options = entries.map(e => Array.isArray(e) ? e : [e, e]);
@@ -136,7 +146,7 @@ HTMLSelectElement.prototype.fill = function(entries, blank_entry, selected_entri
 		//find existing option if any
 		const existing_option = existing_options.find(o => o.value === value);
 		if(existing_option) {
-			//re-add existing option at the end of the select to have the good order at the end or the process
+			//re-add existing option at the end of the select to have the good order at the end of the process
 			this.appendChild(existing_option);
 			continue;
 		}
@@ -145,7 +155,7 @@ HTMLSelectElement.prototype.fill = function(entries, blank_entry, selected_entri
 		if(selected_options.includes(properties.value)) {
 			properties.selected = 'selected';
 		}
-		//add option at the end of the select to have the good order at the end or the process
+		//add option at the end of the select to have the good order at the end of the process
 		this.appendChild(document.createFullElement('option', properties, text));
 	}
 	//manage blank option
@@ -168,10 +178,10 @@ HTMLSelectElement.prototype.fill = function(entries, blank_entry, selected_entri
 		//otherwise select the blank or the first entry as HTML would automatically do when a select appears on a page
 		//in this case, this must be managed manually because some options could have be re-used and may have been selected
 		if(!blank_entry && !this.multiple && options.length > 0) {
-			this.value = options.keys().next().value;
+			this.value = options[0][0];
 		}
 		else {
-			this.value = undefined;
+			this.value = '';
 		}
 	}
 	//allow chain
@@ -179,29 +189,31 @@ HTMLSelectElement.prototype.fill = function(entries, blank_entry, selected_entri
 };
 
 /**
- * @type {Function}
- * @param {any[]} objects - List of objects used to fill the select
- * @param {string|Function} value_property - Property of the object or function applied to the object to obtain the object value
- * @param {string|Function} label_property - Property of the object or function applied to the object to obtain the object label
+ * Fill a select element with options based on a list of objects
+ * @template T
+ * @param {T[]} objects - List of objects used to fill the select
+ * @param {string | ((object: T) => string)} value_property - Property of the object or function applied to the object to obtain the object value
+ * @param {string | ((object: T) => string)} label_property - Property of the object or function applied to the object to obtain the object label
  * @param {boolean} [blank_entry] - Add or not a blank entry
  * @param {string[] | string} [selected_entries] - Entries that will be selected
- * @returns {HTMLSelectElement} - The select element that will be filled
+ * @returns {HTMLSelectElement} The select element that will be filled
  */
 HTMLSelectElement.prototype.fillObjects = function(objects, value_property, label_property, blank_entry, selected_entries) {
 	/**@type {[string,string][]}*/
 	const entries = objects.map(o => {
-		const value = Function.isFunction(value_property) ? value_property.call(o) : o[value_property];
-		const label = Function.isFunction(label_property) ? label_property.call(o) : o[label_property];
+		const value = Function.isFunction(value_property) ? value_property.call(o, o) : o[value_property];
+		const label = Function.isFunction(label_property) ? label_property.call(o, o) : o[label_property];
 		return [value, label];
 	});
 	return this.fill(entries, blank_entry, selected_entries);
 };
 
 //HTMLDataListElement
+
 /**
- * @type {Function}
+ * Fill a datalist element with options
  * @param {string[]} entries - List of entries
- * @returns {HTMLDataListElement} - The select element that will be filled
+ * @returns {HTMLDataListElement} The datalist element that will be filled
  */
 HTMLDataListElement.prototype.fill = function(entries) {
 	//clean existing options and handle selection status
@@ -219,12 +231,12 @@ HTMLDataListElement.prototype.fill = function(entries) {
 		//find existing option if any
 		const existing_option = existing_options.find(o => o.value === value);
 		if(existing_option) {
-			//re-add existing option at the end of the select to have the good order at the end or the process
+			//re-add existing option at the end of the select to have the good order at the end of the process
 			this.appendChild(existing_option);
 			continue;
 		}
 		//option does not already exist and must be added
-		//add option at the end of the select to have the good order at the end or the process
+		//add option at the end of the select to have the good order at the end of the process
 		this.appendChild(document.createFullElement('option', {value: value}));
 	}
 	//allow chain
@@ -232,13 +244,14 @@ HTMLDataListElement.prototype.fill = function(entries) {
 };
 
 /**
- * @type {Function}
- * @param {string[]} objects - List of objects used to fill the select
- * @param {string|Function} property - Property of the object or function applied to the object to obtain the value
- * @returns {HTMLDataListElement} - The select element that will be filled
+ * Fill a datalist element with options based on a list of objects
+ * @template T
+ * @param {T[]} objects - List of objects used to fill the select
+ * @param {string | ((object: T) => string)} property - Property of the object or function applied to the object to obtain the value
+ * @returns {HTMLDataListElement} The select element that will be filled
  */
 HTMLDataListElement.prototype.fillObjects = function(objects, property) {
-	const options = objects.map(o => Function.isFunction(property) ? property.call(o) : o[property]);
+	const options = objects.map(o => Function.isFunction(property) ? property.call(o, o) : o[property]);
 	return this.fill(options);
 };
 

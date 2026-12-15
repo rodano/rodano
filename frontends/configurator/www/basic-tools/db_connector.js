@@ -1,12 +1,32 @@
+/**
+ * IndexedDB connector class for managing database operations
+ * @template T - The type of items stored in the database
+ */
 export class DBConnector {
+	/**
+	 * Create a DBConnector instance
+	 * @param {string} name - The name of the database
+	 * @param {string} keypath - The key path for the object store
+	 */
 	constructor(name, keypath) {
 		this.name = name;
 		this.keypath = keypath;
+		/**@type {IDBDatabase | undefined} */
 		this.database = undefined;
 	}
+
+	/**
+	 * Check if the database is open
+	 * @returns {this is this & {database: IDBDatabase}} True if the database is open, false otherwise
+	 */
 	isOpen() {
 		return !!this.database;
 	}
+
+	/**
+	 * Open the database
+	 * @returns {Promise<IDBDatabase>} Promise resolving to the IDBDatabase instance
+	 */
 	open() {
 		return new Promise((resolve, reject) => {
 			const version = 1;
@@ -39,6 +59,11 @@ export class DBConnector {
 			});
 		});
 	}
+
+	/**
+	 * Drop the database
+	 * @returns {Promise<Event>} Promise resolving to the success event
+	 */
 	drop() {
 		return new Promise((resolve, reject) => {
 			if(this.isOpen()) {
@@ -51,7 +76,16 @@ export class DBConnector {
 			request.addEventListener('success', resolve);
 		});
 	}
+
+	/**
+	 * Get a cursor for iterating over the database
+	 * @returns {IDBRequest} The cursor request
+	 * @throws {Error} If the database is not open
+	 */
 	getCursor() {
+		if(!this.isOpen()) {
+			throw new Error('The database must be open before a transaction can occur');
+		}
 		//start transaction
 		const transaction = this.database.transaction([this.name], 'readwrite');
 		//retrieve store
@@ -59,10 +93,17 @@ export class DBConnector {
 		//do request
 		return store.openCursor();
 	}
+
+	/**
+	 * Add an item to the database
+	 * @param {T} item - The item to add
+	 * @returns {Promise<Event>} Promise resolving to the success event
+	 */
 	add(item) {
 		return new Promise((resolve, reject) => {
 			if(!this.isOpen()) {
 				reject('The database must be open before a transaction can occur');
+				return;
 			}
 			//start transaction
 			const transaction = this.database.transaction([this.name], 'readwrite');
@@ -82,13 +123,26 @@ export class DBConnector {
 			request.addEventListener('success', resolve);
 		});
 	}
+
+	/**
+	 * Add multiple items to the database
+	 * @param {T[]} items - The items to add
+	 * @returns {Promise<Event[]>} Promise resolving to an array of success events
+	 */
 	addAll(items) {
 		return Promise.all(items.map(item => this.add(item)));
 	}
+
+	/**
+	 * Get an item from the database by key
+	 * @param {string | number} key - The key of the item to retrieve
+	 * @returns {Promise<T>} Promise resolving to the retrieved item
+	 */
 	get(key) {
 		return new Promise((resolve, reject) => {
 			if(!this.isOpen()) {
 				reject('The database must be open before a transaction can occur');
+				return;
 			}
 			//start transaction
 			const transaction = this.database.transaction([this.name]);
@@ -110,10 +164,16 @@ export class DBConnector {
 			});
 		});
 	}
+
+	/**
+	 * Get all items from the database
+	 * @returns {Promise<T[]>} Promise resolving to an array of all items
+	 */
 	getAll() {
 		return new Promise((resolve, reject) => {
 			if(!this.isOpen()) {
 				reject('The database must be open before a transaction can occur');
+				return;
 			}
 			//start transaction
 			const transaction = this.database.transaction([this.name]);
@@ -135,16 +195,29 @@ export class DBConnector {
 			});
 		});
 	}
+
+	/**
+	 * Get some items from the database matching a filter
+	 * @param {(item: T) => boolean} [filter] - Optional filter function
+	 * @returns {Promise<T[]>} Promise resolving to an array of filtered items
+	 */
 	getSome(filter) {
 		return this.getAll().then(results => {
 			//apply filter on results if needed
 			return filter ? results.filter(filter) : results;
 		});
 	}
+
+	/**
+	 * Remove an item from the database by key
+	 * @param {string | number} key - The key of the item to remove
+	 * @returns {Promise<T>} Promise resolving to the removed item
+	 */
 	remove(key) {
 		return new Promise((resolve, reject) => {
 			if(!this.isOpen()) {
 				reject('The database must be open before a transaction can occur');
+				return;
 			}
 			//start transaction
 			const transaction = this.database.transaction([this.name], 'readwrite');
@@ -162,13 +235,24 @@ export class DBConnector {
 				reject(`Error with request while removing item ${key} in database ${this.name}: ${transaction.error}`);
 			});
 			request.addEventListener('success', () => {
-				resolve(request.result);
+				resolve(/**@type {T}*/ (request.result));
 			});
 		});
 	}
+
+	/**
+	 * Remove all items from the database
+	 * @returns {Promise<T[]>} Promise resolving to an array of removed items
+	 */
 	removeAll() {
 		return this.removeSome();
 	}
+
+	/**
+	 * Remove some items from the database matching a filter
+	 * @param {(item: T) => boolean} [filter] - Optional filter function
+	 * @returns {Promise<T[]>} Promise resolving to an array of removed items
+	 */
 	removeSome(filter) {
 		return this.getSome(filter).then(items => Promise.all(items.map(item => this.remove(item[this.keypath]))));
 	}
