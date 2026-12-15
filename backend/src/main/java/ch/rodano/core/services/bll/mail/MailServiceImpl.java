@@ -42,6 +42,8 @@ import freemarker.template.TemplateExceptionHandler;
 
 import ch.rodano.api.controller.user.exception.InvalidEmailException;
 import ch.rodano.api.dto.paging.PagedResult;
+import ch.rodano.api.exception.http.NotFoundException;
+import ch.rodano.api.mail.NotPossibleMailCancelException;
 import ch.rodano.configuration.model.feature.FeatureStatic;
 import ch.rodano.core.configuration.core.Configurator;
 import ch.rodano.core.model.audit.DatabaseActionContext;
@@ -119,8 +121,32 @@ public class MailServiceImpl implements MailService {
 	}
 
 	@Override
-	public void markMailsToBeSent(final List<Long> mailsPks, final DatabaseActionContext context) {
-		final var mails = mailDAOService.getMailsByPks(mailsPks);
+	public void cancel(final List<Long> mailPks, final DatabaseActionContext context) {
+		final var mails = getRequiredMails(mailPks);
+		for(final var mail : mails) {
+			if(mail.getStatus() != MailStatus.PENDING) {
+				throw new NotPossibleMailCancelException(mail.getPk(), mail.getStatus());
+			}
+		}
+		for(final var mail : mails) {
+			mail.setStatus(MailStatus.CANCELED);
+			saveMail(mail, context, "Cancel mail");
+		}
+	}
+
+	private List<Mail> getRequiredMails(final List<Long> mailPks) {
+		return mailPks.stream().distinct().map(mailPk -> {
+			final var mail = getMailByPk(mailPk);
+			if(mail == null) {
+				throw new NotFoundException(Mail.class, mailPk);
+			}
+			return mail;
+		}).toList();
+	}
+
+	@Override
+	public void resend(final List<Long> mailsPks, final DatabaseActionContext context) {
+		final var mails = getRequiredMails(mailsPks);
 		mails.forEach(mail -> {
 			mail.setStatus(MailStatus.PENDING);
 			mailDAOService.saveMail(mail, context, "Mark mail to be send or resend");

@@ -161,46 +161,28 @@ public class MailController extends AbstractSecuredController {
 	@PostMapping("cancel")
 	@ResponseStatus(HttpStatus.ACCEPTED)
 	@Transactional
-	public void cancelMails(
+	public void cancel(
 		@RequestParam("mailPks") final List<Long> mailPks
 	) {
 		final var currentActor = currentActor();
 		final var currentRoles = currentActiveRoles();
 		rightsService.checkRight(currentActor, currentRoles, FeatureStatic.MANAGE_MAILS);
 
-		final var mails = mailPks.stream().distinct().map(mailPk -> {
-			final var mail = mailService.getMailByPk(mailPk);
-			utilsService.checkNotNull(Mail.class, mail, mailPk);
-
-			final var status = mail.getStatus();
-			if(status != MailStatus.PENDING) {
-				throw new NotPossibleMailCancelException(mailPk, status);
-			}
-			return mail;
-		}).toList();
-
-		for(final var mail : mails) {
-			mail.setStatus(MailStatus.CANCELED);
-			mailService.saveMail(mail, currentContext(), "Cancel mail");
-		}
+		mailService.cancel(mailPks, currentContext());
 	}
 
 	@Operation(summary = "Resend mails")
 	@PostMapping("resend")
 	@ResponseStatus(HttpStatus.ACCEPTED)
 	@Transactional
-	public void resendMails(
+	public void resend(
 		@RequestParam("mailPks") final List<Long> mailPks
 	) {
 		final var currentActor = currentActor();
 		final var currentRoles = currentActiveRoles();
 		rightsService.checkRight(currentActor, currentRoles, FeatureStatic.MANAGE_MAILS);
 
-		if(mailPks.isEmpty()) {
-			return;
-		}
-
-		mailService.markMailsToBeSent(mailPks, currentContext());
+		mailService.resend(mailPks, currentContext());
 	}
 
 	@Operation(summary = "Search mails")

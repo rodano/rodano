@@ -9,6 +9,8 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 
 import ch.rodano.api.dto.paging.PagedResult;
+import ch.rodano.api.exception.http.NotFoundException;
+import ch.rodano.api.mail.NotPossibleMailCancelException;
 import ch.rodano.core.model.audit.DatabaseActionContext;
 import ch.rodano.core.model.mail.CustomizedTemplatedMail;
 import ch.rodano.core.model.mail.DefinedTemplatedMail;
@@ -33,11 +35,25 @@ public interface MailService {
 	void checkEmailAddress(String email);
 
 	/**
-	 * Mark mails to be sent or resent
+	 * Cancel pending mails after validating the complete selection.
+	 * Duplicate identifiers are ignored and an empty selection makes no changes.
 	 *
-	 * @param mailsPks The mails pks
+	 * @param mailPks the identifiers of the mails to cancel
+	 * @param context the database action context used to persist the cancellations
+	 * @throws NotFoundException if any identifier does not match a mail; no mail is canceled
+	 * @throws NotPossibleMailCancelException if any selected mail is not pending; no mail is canceled
 	 */
-	void markMailsToBeSent(List<Long> mailsPks, DatabaseActionContext context);
+	void cancel(List<Long> mailPks, DatabaseActionContext context);
+
+	/**
+	 * Mark mails to be sent or resent after resolving all identifiers.
+	 * Duplicate identifiers are ignored and an empty selection makes no changes.
+	 *
+	 * @param mailsPks the identifiers of the mails to queue
+	 * @param context the database action context used to persist the pending statuses
+	 * @throws NotFoundException if any identifier does not match a mail; no mail status is changed
+	 */
+	void resend(List<Long> mailsPks, DatabaseActionContext context);
 
 	/**
 	 * Create a simple mail
