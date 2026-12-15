@@ -113,4 +113,4 @@ Backend tests cite the [requirements](documentation/README.md#requirements) they
 
 Configurator tests declare requirement IDs as the optional second argument of `feature.it(description, requirements, test)`, e.g. `feature.it('deletes a profile', ['DELETE_PROFILE', 'DELETE_PROFILE_UPDATES_PROFILES'], async () => { /* assertions */ })`. Tests without requirements can use `feature.it(description, test)`. Both configurator reporters write this metadata as `<requirement name="..."/>` elements without interpreting the description, so the PDF shows the same requirement badges and summary table as the backend.
 
-The backend build also generates a JaCoCo coverage report. The CI stores its CSV summary with the backend test reports and attaches it to each release.
+After successful backend tests and Maven verification, CI stores the JaCoCo CSV summary as the `backend-coverage` artifact. Releases attach the CSV from the same test run as `backend-coverage-<tag>.csv`.

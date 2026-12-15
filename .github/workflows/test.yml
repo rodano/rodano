@@ -85,6 +85,13 @@ jobs:
         shell: bash
         run: mvn -B verify -Drodano.database.port=3307
 
+      - name: Store coverage report
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-coverage
+          path: backend/target/site/jacoco/jacoco.csv
+          if-no-files-found: error
+
       - name: Store OpenAPI specification
         uses: actions/upload-artifact@v7
         with:
