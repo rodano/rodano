@@ -24,12 +24,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import ch.rodano.api.config.ConfigDTOService;
 import ch.rodano.api.config.DatasetModelDTO;
 import ch.rodano.api.controller.AbstractSecuredController;
+import ch.rodano.api.exception.http.BadArgumentException;
 import ch.rodano.api.request.context.RequestContextService;
 import ch.rodano.configuration.model.dataset.DatasetModel;
 import ch.rodano.configuration.model.export.ExportFormat;
 import ch.rodano.configuration.model.feature.FeatureStatic;
 import ch.rodano.configuration.model.rights.Rights;
-import ch.rodano.core.model.exception.UnauthorizedException;
 import ch.rodano.core.model.scope.Scope;
 import ch.rodano.core.services.bll.actor.ActorService;
 import ch.rodano.core.services.bll.export.extract.ExtractService;
@@ -124,7 +124,7 @@ public class ExtractController extends AbstractSecuredController {
 			rightsService.checkRight(currentActor, currentRoles, datasetModel, Rights.READ);
 
 			if(!datasetModel.isExportable()) {
-				throw new UnauthorizedException(String.format("Dataset model %s is not exportable", datasetModel.getId()));
+				throw new BadArgumentException(String.format("Dataset model %s is not exportable", datasetModel.getId()));
 			}
 		}
 
@@ -174,7 +174,7 @@ public class ExtractController extends AbstractSecuredController {
 			rightsService.checkRight(currentActor, currentRoles, document, Rights.READ);
 
 			if(!document.isExportable()) {
-				throw new UnauthorizedException(String.format("Dataset model %s is not exportable", document.getId()));
+				throw new BadArgumentException(String.format("Dataset model %s is not exportable", document.getId()));
 			}
 		}
 
