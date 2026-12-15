@@ -71,27 +71,27 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public User getUserByPk(final Long userPk) {
+	public User getByPk(final Long userPk) {
 		return userDAOService.getUserByPk(userPk);
 	}
 
 	@Override
-	public User getUserByEmail(final String email) {
+	public User getByEmail(final String email) {
 		return userDAOService.getUserByEmail(email);
 	}
 
 	@Override
-	public User getUserByPendingEmail(final String pendingEmail) {
+	public User getByPendingEmail(final String pendingEmail) {
 		return userDAOService.getUserByPendingEmail(pendingEmail);
 	}
 
 	@Override
-	public User getUserByRecoveryCode(final String recoveryCode) {
+	public User getByRecoveryCode(final String recoveryCode) {
 		return userDAOService.getUserByRecoveryCode(recoveryCode);
 	}
 
 	@Override
-	public User getUserByVerificationCode(final String verificationCode) {
+	public User getByVerificationCode(final String verificationCode) {
 		return userDAOService.getUserByVerificationCode(verificationCode);
 	}
 
@@ -109,7 +109,7 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public User createUser(
+	public User create(
 		final User user,
 		final Profile profile,
 		final Scope roleScope,
@@ -162,7 +162,7 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public void saveUser(
+	public void save(
 		final User user,
 		final DatabaseActionContext context,
 		final String rationale
@@ -171,7 +171,7 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public void removeUser(
+	public void remove(
 		final User user,
 		final DatabaseActionContext context,
 		final String rationale
@@ -183,7 +183,7 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public void restoreUser(final User user, final DatabaseActionContext context, final String rationale) {
+	public void restore(final User user, final DatabaseActionContext context, final String rationale) {
 		user.setActivated(true);
 		userDAOService.restoreUser(user, context, rationale);
 	}
@@ -228,8 +228,8 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public void verifyUserEmail(final String verificationCode, final DatabaseActionContext context) {
-		final var user = getUserByVerificationCode(verificationCode);
+	public void verifyEmail(final String verificationCode, final DatabaseActionContext context) {
+		final var user = getByVerificationCode(verificationCode);
 		// HTTP exception is thrown here but OK
 		if(user == null) {
 			throw new InvalidOneUseCodeException();
@@ -240,7 +240,7 @@ public class UserServiceImpl implements UserService {
 		user.setEmailModificationDate(null);
 		user.setEmailVerificationCode(null);
 		//set the user as the actor of the changes so the verification is attributed to him in the audit trail instead of the system
-		saveUser(user, context.toActorAction(user), "User email verified");
+		save(user, context.toActorAction(user), "User email verified");
 	}
 
 	// TODO 2FA
@@ -272,12 +272,12 @@ public class UserServiceImpl implements UserService {
 	 */
 
 	@Override
-	public User getUser(final Resource resource) {
-		return getUserByPk(resource.getUserFk());
+	public User get(final Resource resource) {
+		return getByPk(resource.getUserFk());
 	}
 
 	@Override
-	public User getUser(final Role role) {
+	public User get(final Role role) {
 		if(role.getUserFk() != null) {
 			return userDAOService.getUserByPk(role.getUserFk());
 		}
@@ -285,7 +285,7 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public void exportUsers(final OutputStream out, final UserSearch search, final Actor actor, final List<Role> roles, final String[] languages) throws IOException {
+	public void export(final OutputStream out, final UserSearch search, final Actor actor, final List<Role> roles, final String[] languages) throws IOException {
 		//TODO create a custom jOOQ queries to gather all the details that needs to be exported
 		final var users = search(search, actor, roles).getObjects();
 

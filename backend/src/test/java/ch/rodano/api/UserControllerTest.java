@@ -58,7 +58,7 @@ public class UserControllerTest extends ControllerTest {
 	@DisplayName("A user can change their own email through verification")
 	public void userCanChangeOwnEmail() {
 		authenticate(investigatorOnStudyEmail);
-		final var user = userService.getUserByEmail(investigatorOnStudyEmail);
+		final var user = userService.getByEmail(investigatorOnStudyEmail);
 		final var newEmail = "investigator-new@rodano.ch";
 		final var lastMailPk = getLastMailPk();
 
@@ -121,7 +121,7 @@ public class UserControllerTest extends ControllerTest {
 	public void adminChangesEmailDirectly() {
 		//create a pending email change that the administrator change must discard
 		authenticate(investigatorOnStudyEmail);
-		final var user = userService.getUserByEmail(investigatorOnStudyEmail);
+		final var user = userService.getByEmail(investigatorOnStudyEmail);
 		client.post().uri("/users/{userPk}/email", user.getPk())
 			.body(new ChangeEmailDTO("obsolete@rodano.ch", TEST_USER_PASSWORD))
 			.exchange().expectStatus().isOk();
@@ -134,14 +134,14 @@ public class UserControllerTest extends ControllerTest {
 	@DisplayName("An administrator can change their own email directly")
 	public void adminChangesOwnEmailDirectly() {
 		authenticate(adminOnStudyEmail);
-		assertDirectChange(userService.getUserByEmail(adminOnStudyEmail));
+		assertDirectChange(userService.getByEmail(adminOnStudyEmail));
 	}
 
 	@Test
 	@DisplayName("An administrator must confirm their password to change an email")
 	public void adminMustConfirmPassword() {
 		authenticate(adminOnStudyEmail);
-		final var user = userService.getUserByEmail(investigatorOnStudyEmail);
+		final var user = userService.getByEmail(investigatorOnStudyEmail);
 		final var lastMailPk = getLastMailPk();
 		for(final var password : new String[] { "", "incorrect-password" }) {
 			client.post().uri("/users/{userPk}/email", user.getPk())
@@ -153,7 +153,7 @@ public class UserControllerTest extends ControllerTest {
 			.exchange().expectStatus().isBadRequest();
 
 		unitOfWorkService.clear();
-		assertEquals(investigatorOnStudyEmail, userService.getUserByPk(user.getPk()).getEmail());
+		assertEquals(investigatorOnStudyEmail, userService.getByPk(user.getPk()).getEmail());
 		assertEquals(0, create.fetchCount(MAIL, MAIL.PK.gt(lastMailPk)));
 	}
 
@@ -161,14 +161,14 @@ public class UserControllerTest extends ControllerTest {
 	@DisplayName("Robots cannot change emails, even with administrator rights")
 	public void robotsCannotChangeEmail() {
 		final var robot = createAdminRobot();
-		final var user = userService.getUserByEmail(investigatorOnStudyEmail);
+		final var user = userService.getByEmail(investigatorOnStudyEmail);
 		client.post().uri("/users/{userPk}/email", user.getPk())
 			.headers(headers -> headers.setBasicAuth(robot.getName(), robot.getKey()))
 			.body(new ChangeEmailDTO("robot@rodano.ch", robot.getKey()))
 			.exchange().expectStatus().isUnauthorized();
 
 		unitOfWorkService.clear();
-		assertEquals(investigatorOnStudyEmail, userService.getUserByPk(user.getPk()).getEmail());
+		assertEquals(investigatorOnStudyEmail, userService.getByPk(user.getPk()).getEmail());
 	}
 
 	@Test
@@ -176,14 +176,14 @@ public class UserControllerTest extends ControllerTest {
 	@Tag("ROLE_RIGHTS")
 	public void userCannotChangeAnotherUsersEmail() {
 		authenticate(dataManagerOnStudyEmail);
-		final var user = userService.getUserByEmail(adminOnStudyEmail);
+		final var user = userService.getByEmail(adminOnStudyEmail);
 		final var pendingEmail = user.getPendingEmail();
 		client.post().uri("/users/{userPk}/email", user.getPk())
 			.body(new ChangeEmailDTO("unauthorized@rodano.ch", TEST_USER_PASSWORD))
 			.exchange().expectStatus().isUnauthorized();
 
 		unitOfWorkService.clear();
-		final var unchangedUser = userService.getUserByPk(user.getPk());
+		final var unchangedUser = userService.getByPk(user.getPk());
 		assertEquals(adminOnStudyEmail, unchangedUser.getEmail());
 		assertEquals(pendingEmail, unchangedUser.getPendingEmail());
 	}
@@ -192,7 +192,7 @@ public class UserControllerTest extends ControllerTest {
 	@DisplayName("Self-service email changes require the correct password")
 	public void userMustConfirmPassword() {
 		authenticate(investigatorOnStudyEmail);
-		final var user = userService.getUserByEmail(investigatorOnStudyEmail);
+		final var user = userService.getByEmail(investigatorOnStudyEmail);
 		client.post().uri("/users/{userPk}/email", user.getPk())
 			.body(new ChangeEmailDTO("unconfirmed@rodano.ch", "incorrect-password"))
 			.exchange().expectStatus().isUnauthorized();
@@ -202,7 +202,7 @@ public class UserControllerTest extends ControllerTest {
 	@DisplayName("Administrators cannot assign an invalid or already used email")
 	public void adminEmailMustBeValidAndUnique() {
 		authenticate(adminOnStudyEmail);
-		final var user = userService.getUserByEmail(investigatorOnStudyEmail);
+		final var user = userService.getByEmail(investigatorOnStudyEmail);
 		for(final var email : new String[] { "invalid", adminOnStudyEmail }) {
 			client.post().uri("/users/{userPk}/email", user.getPk())
 				.body(new ChangeEmailDTO(email, TEST_USER_PASSWORD))
@@ -213,8 +213,8 @@ public class UserControllerTest extends ControllerTest {
 	@Test
 	@DisplayName("A user cannot create a role on a user they don't have the right to manage")
 	public void userCannotCreateRoleOnUnmanageableUser() {
-		final var dataManager = userService.getUserByEmail(dataManagerOnStudyEmail);
-		final var admin = userService.getUserByEmail(adminOnStudyEmail);
+		final var dataManager = userService.getByEmail(dataManagerOnStudyEmail);
+		final var admin = userService.getByEmail(adminOnStudyEmail);
 		final var rootScope = scopeDAOService.getScopeByPk(1L);
 		final var investigatorProfile = studyService.getStudy().getProfile("INVESTIGATOR");
 
@@ -238,7 +238,7 @@ public class UserControllerTest extends ControllerTest {
 	@Test
 	@DisplayName("Anonymous callers cannot change a user's email")
 	public void anonymousCannotChangeEmail() {
-		final var user = userService.getUserByEmail(adminOnStudyEmail);
+		final var user = userService.getByEmail(adminOnStudyEmail);
 		client.post().uri("/users/{userPk}/email", user.getPk())
 			.body(new ChangeEmailDTO("anonymous@rodano.ch", TEST_USER_PASSWORD))
 			.exchange().expectStatus().isUnauthorized();
@@ -278,7 +278,7 @@ public class UserControllerTest extends ControllerTest {
 			assertNull(updatedUser.getPendingEmail());
 
 			unitOfWorkService.clear();
-			final var savedUser = userService.getUserByPk(user.getPk());
+			final var savedUser = userService.getByPk(user.getPk());
 			assertEquals(newEmail, savedUser.getEmail());
 			assertNull(savedUser.getPendingEmail());
 			assertNull(savedUser.getEmailVerificationCode());

@@ -55,7 +55,7 @@ public class MailServiceTest extends DatabaseTest {
 	@Test
 	@DisplayName("Mail creation from a defined template works")
 	public void assertDefinedTemplatedMailCreated() {
-		final var user = userService.getUserByPk(1L);
+		final var user = userService.getByPk(1L);
 		final var roles = roleService.getActiveRoles(user);
 		final var templatedMail = new DefinedTemplatedMail(
 			MailTemplate.ROLE_ENABLE_CONFIRMATION, Map.ofEntries(

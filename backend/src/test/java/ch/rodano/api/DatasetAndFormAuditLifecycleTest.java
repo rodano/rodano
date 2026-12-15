@@ -42,7 +42,7 @@ public class DatasetAndFormAuditLifecycleTest extends TransactionalControllerTes
 	@Tag("AUDIT_TRAIL_HISTORY")
 	public void datasetAndFormLifecycleRetainsActorTimeContextAndPreviousStates() {
 		final var before = Instant.now().minusSeconds(1);
-		final var actor = userService.getUserByEmail(adminOnStudyEmail);
+		final var actor = userService.getByEmail(adminOnStudyEmail);
 		final var creation = auditActionService.createAuditActionAndGenerateContext(Optional.of(actor), "Create dataset and form");
 		final var patient = testHelperService.createPatient(testHelperService.createCenter(creation), creation);
 		final var dataset = datasetService.create(patient, studyService.getStudy().getDatasetModel("DMT_GRID"), creation, "Create dataset and form");

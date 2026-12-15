@@ -491,7 +491,7 @@ public class UserSecurityService {
 		if(user.getUserData().isTwoStep()) {
 			userService.disableTwoStep(user);
 
-			userService.saveUser(user, null, "Disable two step as password recovering email has been sent");
+			userService.save(user, null, "Disable two step as password recovering email has been sent");
 		}
 		 */
 
@@ -527,17 +527,17 @@ public class UserSecurityService {
 
 	public void convertToLocalUser(final User user, final DatabaseActionContext context) {
 		user.setExternallyManaged(false);
-		userService.saveUser(user, context, "Convert to a local user");
+		userService.save(user, context, "Convert to a local user");
 	}
 
 	public void convertToExternalUser(final User user, final DatabaseActionContext context) {
 		user.setExternallyManaged(true);
-		userService.saveUser(user, context, "Convert to an external user");
+		userService.save(user, context, "Convert to an external user");
 	}
 
 	public void unblockUser(final User user, final DatabaseActionContext context) {
 		clearBlockingCredentials(user);
-		userService.saveUser(user, context, "Unblock user");
+		userService.save(user, context, "Unblock user");
 	}
 
 	public void recoverUserAccount(final String recoveryCode, final DatabaseActionContext context) {

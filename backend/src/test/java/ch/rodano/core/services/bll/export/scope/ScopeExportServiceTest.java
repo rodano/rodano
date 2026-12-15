@@ -59,7 +59,7 @@ public class ScopeExportServiceTest extends DatabaseTest {
 		candidate.setName("Assigned scope user");
 		candidate.setEmail("scope-export@example.org");
 		candidate.setExternallyManaged(true);
-		final var user = userService.createUser(candidate, profile, parent, "https://example.org", context);
+		final var user = userService.create(candidate, profile, parent, "https://example.org", context);
 		final var search = new ScopeSearch().enforceScopeModelId(parent.getScopeModelId()).setPks(Optional.of(List.of(parent.getPk())));
 		final var rows = export(search);
 		assertEquals(2, rows.size());

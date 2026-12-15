@@ -56,22 +56,22 @@ public class UserServiceTest extends DatabaseTest {
 		candidate.setName("Account transition");
 		candidate.setEmail("account-transition@example.org");
 		candidate.setExternallyManaged(true);
-		final var user = userService.createUser(candidate, studyService.getStudy().getProfile("INVESTIGATOR"), testHelperService.createCenter(context), "https://example.org", context);
+		final var user = userService.create(candidate, studyService.getStudy().getProfile("INVESTIGATOR"), testHelperService.createCenter(context), "https://example.org", context);
 		securityService.convertToLocalUser(user, context);
 		unitOfWorkService.clear();
-		final var local = userService.getUserByPk(user.getPk());
+		final var local = userService.getByPk(user.getPk());
 		assertFalse(local.isExternallyManaged());
 		securityService.convertToExternalUser(local, context);
 		unitOfWorkService.clear();
-		final var external = userService.getUserByPk(user.getPk());
+		final var external = userService.getByPk(user.getPk());
 		assertTrue(external.isExternallyManaged());
 		external.setPasswordAttempts(UserSecurityService.PASSWORD_MAX_ATTEMPTS);
 		external.setRecoveryCode("recovery-code");
-		userService.saveUser(external, context, TEST_RATIONALE);
+		userService.save(external, context, TEST_RATIONALE);
 		unitOfWorkService.clear();
-		securityService.unblockUser(userService.getUserByPk(user.getPk()), context);
+		securityService.unblockUser(userService.getByPk(user.getPk()), context);
 		unitOfWorkService.clear();
-		final var unblocked = userService.getUserByPk(user.getPk());
+		final var unblocked = userService.getByPk(user.getPk());
 		assertEquals(0, unblocked.getPasswordAttempts());
 		assertNull(unblocked.getRecoveryCode());
 	}
@@ -88,7 +88,7 @@ public class UserServiceTest extends DatabaseTest {
 		final var investigatorProfile = studyService.getStudy().getProfile("INVESTIGATOR");
 		final var rootScope = scopeService.getRootScope();
 
-		final var createdUser = userService.createUser(
+		final var createdUser = userService.create(
 			user,
 			investigatorProfile,
 			rootScope,
@@ -125,7 +125,7 @@ public class UserServiceTest extends DatabaseTest {
 		final var investigatorProfile = studyService.getStudy().getProfile("INVESTIGATOR");
 		final var rootScope = scopeService.getRootScope();
 
-		final var createdUser = userService.createUser(
+		final var createdUser = userService.create(
 			user,
 			investigatorProfile,
 			rootScope,
@@ -173,7 +173,7 @@ public class UserServiceTest extends DatabaseTest {
 
 		assertThrows(
 			InvalidEmailException.class,
-			() -> userService.createUser(
+			() -> userService.create(
 				user,
 				adminProfile,
 				scopeService.getRootScope(),

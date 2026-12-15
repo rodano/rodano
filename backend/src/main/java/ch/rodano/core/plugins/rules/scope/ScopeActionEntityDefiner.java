@@ -216,7 +216,7 @@ public class ScopeActionEntityDefiner extends AbstractScopeEntityDefiner {
 					roles.forEach(Role::enable);
 
 					// Other people have new role
-					final Set<User> users = roles.stream().map(userService::getUser).collect(Collectors.toSet());
+					final Set<User> users = roles.stream().map(userService::get).collect(Collectors.toSet());
 
 					for(final var user : users) {
 						final var profiles = actorService.getActiveProfiles(user, scope);

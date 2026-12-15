@@ -58,7 +58,7 @@ public class AuthenticationController extends AbstractSecuredController {
 	public void recover(
 		@RequestParam("email") final String email
 	) {
-		final var user = userService.getUserByEmail(email);
+		final var user = userService.getByEmail(email);
 
 		//user may be null if an unknown address has been filled
 		//in this case, do not crash to prevent users from guessing e-mails

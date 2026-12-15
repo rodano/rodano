@@ -24,35 +24,35 @@ public interface UserService {
 	 * @param userPk the user primary key
 	 * @return the matching user, or {@code null} when no user matches
 	 */
-	User getUserByPk(Long userPk);
+	User getByPk(Long userPk);
 
 	/**
 	 * Find a user by the current email address.
 	 * @param email the current email address
 	 * @return the matching user, or {@code null} when no user matches
 	 */
-	User getUserByEmail(String email);
+	User getByEmail(String email);
 
 	/**
 	 * Find a user by an email address awaiting verification.
 	 * @param pendingEmail the pending email address
 	 * @return the matching user, or {@code null} when no user matches
 	 */
-	User getUserByPendingEmail(String pendingEmail);
+	User getByPendingEmail(String pendingEmail);
 
 	/**
 	 * Find a user by an email verification code.
 	 * @param verificationCode the one-use verification code
 	 * @return the matching user, or {@code null} when no user has this code
 	 */
-	User getUserByVerificationCode(String verificationCode);
+	User getByVerificationCode(String verificationCode);
 
 	/**
 	 * Find a user by an account recovery code.
 	 * @param recoveryCode the recovery code
 	 * @return the matching user, or {@code null} when no user matches
 	 */
-	User getUserByRecoveryCode(String recoveryCode);
+	User getByRecoveryCode(String recoveryCode);
 
 	/**
 	 * Create a new user
@@ -64,7 +64,7 @@ public interface UserService {
 	 * @param context    Database action context
 	 * @return New user
 	 */
-	User createUser(
+	User create(
 		User user,
 		Profile profile,
 		Scope roleScope,
@@ -78,7 +78,7 @@ public interface UserService {
 	 * @param context   Database action context
 	 * @param rationale The rationale for the operation
 	 */
-	void saveUser(User user, DatabaseActionContext context, String rationale);
+	void save(User user, DatabaseActionContext context, String rationale);
 
 	/**
 	 * Deactivate and logically remove a user, revoking all existing sessions.
@@ -86,7 +86,7 @@ public interface UserService {
 	 * @param context the database action context
 	 * @param rationale the reason recorded in the audit trail
 	 */
-	void removeUser(User user, DatabaseActionContext context, String rationale);
+	void remove(User user, DatabaseActionContext context, String rationale);
 
 	/**
 	 * Restore a removed user and activate the account.
@@ -94,7 +94,7 @@ public interface UserService {
 	 * @param context the database action context
 	 * @param rationale the reason recorded in the audit trail
 	 */
-	void restoreUser(User user, DatabaseActionContext context, String rationale);
+	void restore(User user, DatabaseActionContext context, String rationale);
 
 	/**
 	 * Fetch the users to which the current user has rights and using the given predicate
@@ -116,7 +116,7 @@ public interface UserService {
 	 * @param context the database action context
 	 * @throws InvalidOneUseCodeException if no user has the supplied code
 	 */
-	void verifyUserEmail(String verificationCode, DatabaseActionContext context);
+	void verifyEmail(String verificationCode, DatabaseActionContext context);
 
 	// TODO 2FA
 	//void enableTwoStep(User user) throws WrongDataConditionException;
@@ -128,14 +128,14 @@ public interface UserService {
 	 * @param resource the resource to resolve
 	 * @return the associated user
 	 */
-	User getUser(Resource resource);
+	User get(Resource resource);
 
 	/**
 	 * Resolve the user assigned to a role.
 	 * @param role the user role to resolve
 	 * @return the associated user
 	 */
-	User getUser(Role role);
+	User get(Role role);
 
 	/**
 	 * Export the users in a CSV file
@@ -146,5 +146,5 @@ public interface UserService {
 	 * @param roles      The actor roles
 	 * @param languages  The languages
 	 */
-	void exportUsers(OutputStream out, UserSearch search, Actor actor, List<Role> roles, String[] languages) throws IOException;
+	void export(OutputStream out, UserSearch search, Actor actor, List<Role> roles, String[] languages) throws IOException;
 }

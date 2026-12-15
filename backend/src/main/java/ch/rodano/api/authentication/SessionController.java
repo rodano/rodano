@@ -168,7 +168,7 @@ public class SessionController extends AbstractSecuredController {
 	public List<SessionDTO> getSessions() {
 		return sessionService.getSessions()
 			.stream()
-			.map(session -> new SessionDTO(session, userService.getUserByPk(session.getUserFk())))
+			.map(session -> new SessionDTO(session, userService.getByPk(session.getUserFk())))
 			.toList();
 	}
 

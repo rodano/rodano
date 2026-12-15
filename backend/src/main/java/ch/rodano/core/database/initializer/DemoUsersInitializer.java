@@ -47,7 +47,7 @@ public class DemoUsersInitializer {
 		for(final var profile : study.getProfiles()) {
 			final var profileId = profile.getId().toLowerCase();
 			final var email = String.format("%s+%s-%s@%s", emailParts[0], study.getId().toLowerCase(), profileId, emailParts[1]);
-			if(userService.getUserByEmail(email) == null) {
+			if(userService.getByEmail(email) == null) {
 				final var userBuilder = UserBuilder.createUser(profile.getDefaultLocalizedShortname() + " Demo", email)
 					.setHashedPassword(encodedPassword)
 					.addRole(root, profile);

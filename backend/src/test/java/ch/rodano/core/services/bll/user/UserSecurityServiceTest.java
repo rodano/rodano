@@ -36,10 +36,10 @@ public class UserSecurityServiceTest extends DatabaseTest {
 	@DisplayName("Deleted user can not log into the system")
 	@Tag("REMOVED_USER_LOGIN")
 	public void deletedUserCanNotLogin() {
-		final var user = userService.getUserByEmail(TEST_USER_EMAIL);
+		final var user = userService.getByEmail(TEST_USER_EMAIL);
 		assertFalse(login(user, TEST_USER_PASSWORD).isEmpty());
 
-		userService.removeUser(user, context, "Testing");
+		userService.remove(user, context, "Testing");
 
 		final var exception = assertThrows(UserRemovedException.class, () -> login(user, TEST_USER_PASSWORD));
 		assertEquals("The user has been removed", exception.getMessage());
@@ -48,7 +48,7 @@ public class UserSecurityServiceTest extends DatabaseTest {
 	@Test
 	@DisplayName("User who has not activated their account can not log into the system")
 	public void notActivatedUserCanNotLogin() {
-		final var user = userService.getUserByEmail(TEST_USER_EMAIL);
+		final var user = userService.getByEmail(TEST_USER_EMAIL);
 		user.setActivated(false);
 		userDAOService.saveUser(user, context, "Testing");
 
@@ -59,25 +59,25 @@ public class UserSecurityServiceTest extends DatabaseTest {
 	@Test
 	@DisplayName("Removed and not activated accounts get an explicit feedback whatever the password")
 	public void removedAndNotActivatedAccountsGetExplicitFeedback() {
-		final var removedUser = userService.getUserByEmail(TEST_USER_EMAIL);
-		userService.removeUser(removedUser, context, "Testing");
+		final var removedUser = userService.getByEmail(TEST_USER_EMAIL);
+		userService.remove(removedUser, context, "Testing");
 		assertThrows(UserRemovedException.class, () -> login(removedUser, "wrong password"));
 
-		final var notActivatedUser = userService.getUserByEmail("test+test-investigator@rodano.ch");
+		final var notActivatedUser = userService.getByEmail("test+test-investigator@rodano.ch");
 		notActivatedUser.setActivated(false);
 		notActivatedUser.setPassword(null);
 		userDAOService.saveUser(notActivatedUser, context, "Testing");
 		assertThrows(UserNotActivatedException.class, () -> login(notActivatedUser, "wrong password"));
 
 		//these failed attempts must not lock accounts that can not log in anyway
-		assertEquals(0, userService.getUserByPk(removedUser.getPk()).getPasswordAttempts());
-		assertEquals(0, userService.getUserByPk(notActivatedUser.getPk()).getPasswordAttempts());
+		assertEquals(0, userService.getByPk(removedUser.getPk()).getPasswordAttempts());
+		assertEquals(0, userService.getByPk(notActivatedUser.getPk()).getPasswordAttempts());
 	}
 
 	@Test
 	@DisplayName("An activated account without password is reported as wrong credentials")
 	public void accountWithoutPasswordIsReportedAsWrongCredentials() {
-		final var user = userService.getUserByEmail(TEST_USER_EMAIL);
+		final var user = userService.getByEmail(TEST_USER_EMAIL);
 		user.setPassword(null);
 		userDAOService.saveUser(user, context, "Testing");
 		assertThrows(WrongCredentialsException.class, () -> login(user, TEST_USER_PASSWORD));

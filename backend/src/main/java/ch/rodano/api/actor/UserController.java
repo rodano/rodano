@@ -171,7 +171,7 @@ public class UserController extends AbstractSecuredController {
 		final var languages = actorService.getLanguages(currentActor);
 
 		//send response
-		final StreamingResponseBody stream = os -> userService.exportUsers(os, predicate, currentActor, currentRoles, languages);
+		final StreamingResponseBody stream = os -> userService.export(os, predicate, currentActor, currentRoles, languages);
 		final var filename = studyService.getStudy().generateFilename("users", ExportFormat.CSV);
 		return exportResponse(ExportFormat.CSV, stream, filename);
 	}
@@ -183,7 +183,7 @@ public class UserController extends AbstractSecuredController {
 		@PathVariable("userPk") final Long userPk
 	) {
 		//retrieve user
-		final var user = userService.getUserByPk(userPk);
+		final var user = userService.getByPk(userPk);
 		utilsService.checkNotNull(User.class, user, userPk);
 
 		//check rights
@@ -219,7 +219,7 @@ public class UserController extends AbstractSecuredController {
 		final var newUser = actorDTOService.generateUser(userCreationDTO);
 		final var profile = studyService.getStudy().getProfile(userCreationDTO.role().getProfileId());
 		final var roleScope = scopeDAOService.getScopeByPk(userCreationDTO.role().getScopePk());
-		final var createdUser = userService.createUser(
+		final var createdUser = userService.create(
 			newUser,
 			profile,
 			roleScope,
@@ -239,7 +239,7 @@ public class UserController extends AbstractSecuredController {
 		@Valid @RequestBody final UserUpdateDTO userUpdateDTO
 	) {
 		//retrieve user
-		final var user = userService.getUserByPk(userPk);
+		final var user = userService.getByPk(userPk);
 		utilsService.checkNotNull(User.class, user, userPk);
 
 		//check rights
@@ -249,7 +249,7 @@ public class UserController extends AbstractSecuredController {
 
 		//update the existing user with the data from the DTO
 		actorDTOService.updateUser(user, userUpdateDTO);
-		userService.saveUser(user, currentContext(), "Update user");
+		userService.save(user, currentContext(), "Update user");
 
 		return actorDTOService.createUserDTO(user, currentActor, currentRoles);
 	}
@@ -262,7 +262,7 @@ public class UserController extends AbstractSecuredController {
 		@PathVariable("userPk") final Long userPk
 	) {
 		//retrieve user
-		final var user = userService.getUserByPk(userPk);
+		final var user = userService.getByPk(userPk);
 		utilsService.checkNotNull(User.class, user, userPk);
 
 		//check rights
@@ -271,7 +271,7 @@ public class UserController extends AbstractSecuredController {
 		rightsService.checkRight(currentActor, currentRoles, user, Rights.WRITE);
 
 		//delete user
-		userService.removeUser(user, currentContext(), "Remove user");
+		userService.remove(user, currentContext(), "Remove user");
 
 		return actorDTOService.createUserDTO(user, currentActor, currentRoles);
 	}
@@ -284,7 +284,7 @@ public class UserController extends AbstractSecuredController {
 		@PathVariable("userPk") final Long userPk
 	) {
 		//retrieve user
-		final var user = userService.getUserByPk(userPk);
+		final var user = userService.getByPk(userPk);
 		utilsService.checkNotNull(User.class, user, userPk);
 
 		//check rights
@@ -294,7 +294,7 @@ public class UserController extends AbstractSecuredController {
 		rightsService.checkRight(currentActor, currentRoles, FeatureStatic.MANAGE_REMOVED_DATA);
 
 		//restore user
-		userService.restoreUser(user, currentContext(), "Restore user");
+		userService.restore(user, currentContext(), "Restore user");
 
 		return actorDTOService.createUserDTO(user, currentActor, currentRoles);
 	}
@@ -312,7 +312,7 @@ public class UserController extends AbstractSecuredController {
 		@Valid @RequestBody final ChangeEmailDTO emailDTO
 	) {
 		//retrieve user
-		final var user = userService.getUserByPk(userPk);
+		final var user = userService.getByPk(userPk);
 		utilsService.checkNotNull(User.class, user, userPk);
 
 		//check rights
@@ -352,7 +352,7 @@ public class UserController extends AbstractSecuredController {
 		@PathVariable("userPk") final Long userPk
 	) {
 		//retrieve user
-		final var user = userService.getUserByPk(userPk);
+		final var user = userService.getByPk(userPk);
 		utilsService.checkNotNull(User.class, user, userPk);
 
 		//check rights
@@ -373,7 +373,7 @@ public class UserController extends AbstractSecuredController {
 		@PathVariable("userPk") final Long userPk
 	) {
 		//retrieve user
-		final var user = userService.getUserByPk(userPk);
+		final var user = userService.getByPk(userPk);
 		utilsService.checkNotNull(User.class, user, userPk);
 
 		//check rights
@@ -393,7 +393,7 @@ public class UserController extends AbstractSecuredController {
 		@PathVariable("userPk") final Long userPk
 	) {
 		//retrieve user
-		final var user = userService.getUserByPk(userPk);
+		final var user = userService.getByPk(userPk);
 		utilsService.checkNotNull(User.class, user, userPk);
 
 		//check rights
@@ -415,7 +415,7 @@ public class UserController extends AbstractSecuredController {
 	public void verifyUserEmail(
 		@PathVariable("verificationCode") final String verificationCode
 	) {
-		userService.verifyUserEmail(verificationCode, currentContext());
+		userService.verifyEmail(verificationCode, currentContext());
 	}
 
 	@SecurityRequirements
@@ -441,7 +441,7 @@ public class UserController extends AbstractSecuredController {
 	public void resendEmailVerificationEmail(
 		@PathVariable("userPk") final Long userPk
 	) {
-		final var user = userService.getUserByPk(userPk);
+		final var user = userService.getByPk(userPk);
 		utilsService.checkNotNull(User.class, user, userPk);
 
 		final var currentUser = (User) currentActor();
@@ -474,7 +474,7 @@ public class UserController extends AbstractSecuredController {
 	public void resendAccountActivationEmail(
 		@PathVariable("userPk") final Long userPk
 	) {
-		final var user = userService.getUserByPk(userPk);
+		final var user = userService.getByPk(userPk);
 		utilsService.checkNotNull(User.class, user, userPk);
 
 		rightsService.checkRight(currentActor(), currentActiveRoles(), user, Rights.WRITE);

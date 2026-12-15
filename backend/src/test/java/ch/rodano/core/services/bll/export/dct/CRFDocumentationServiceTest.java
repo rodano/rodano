@@ -146,7 +146,7 @@ public class CRFDocumentationServiceTest extends DatabaseTest {
 			"Workflow answered"
 		);
 
-		final var actor = userService.getUserByEmail(TEST_USER_EMAIL);
+		final var actor = userService.getByEmail(TEST_USER_EMAIL);
 		final var output = new ByteArrayOutputStream();
 		crfDocumentationService.generateCRFArchive(actor, patient, true, output);
 

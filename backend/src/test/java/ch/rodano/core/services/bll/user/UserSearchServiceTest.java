@@ -46,7 +46,7 @@ public class UserSearchServiceTest extends DatabaseTest {
 		user.setName("Search user " + email);
 		user.setEmail(email);
 		user.setExternallyManaged(true);
-		return userService.createUser(user, studyService.getStudy().getProfile("INVESTIGATOR"), scope, "https://example.org", context);
+		return userService.create(user, studyService.getStudy().getProfile("INVESTIGATOR"), scope, "https://example.org", context);
 	}
 
 	@Test
@@ -87,7 +87,7 @@ public class UserSearchServiceTest extends DatabaseTest {
 		final var roles = roleService.getActiveRoles(user);
 		final var search = new UserSearch().setEmail(Optional.of(user.getEmail()));
 		final var output = new ByteArrayOutputStream();
-		userService.exportUsers(output, search, user, roles, new String[] { "en" });
+		userService.export(output, search, user, roles, new String[] { "en" });
 		try(final var reader = new CSVReader(new StringReader(output.toString(StandardCharsets.UTF_8)))) {
 			final var rows = reader.readAll();
 			assertEquals(2, rows.size());

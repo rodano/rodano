@@ -67,7 +67,7 @@ public class ScopeExportServiceImpl implements ScopeExportService {
 				for(final var role : roleDAOService.getRolesByProfile(model.getDefaultProfileId())) {
 					//do not consider role link to a robot
 					if(role.getUserFk() != null) {
-						users.put(role.getScopeFk(), userService.getUserByPk(role.getUserFk()).getName());
+						users.put(role.getScopeFk(), userService.getByPk(role.getUserFk()).getName());
 					}
 				}
 

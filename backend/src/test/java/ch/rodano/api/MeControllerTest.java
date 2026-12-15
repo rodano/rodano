@@ -38,7 +38,7 @@ public class MeControllerTest extends TransactionalControllerTest {
 	@Test
 	@DisplayName("Current-user details and root scopes reflect the authenticated account")
 	public void returnsCurrentUserAndRoots() {
-		final var expected = userService.getUserByEmail(adminOnStudyEmail);
+		final var expected = userService.getByEmail(adminOnStudyEmail);
 		final var user = get("/me", UserDTO.class);
 		assertEquals(expected.getPk(), user.getPk());
 		assertEquals(expected.getEmail(), user.getEmail());

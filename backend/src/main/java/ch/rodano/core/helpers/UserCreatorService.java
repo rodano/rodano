@@ -26,7 +26,7 @@ public class UserCreatorService {
 
 	public User createAndEnable(final UserBuilder builder, final DatabaseActionContext context) {
 		final var user = builder.getUser();
-		userService.saveUser(user, context, "Create user");
+		userService.save(user, context, "Create user");
 
 		for(final var role : builder.getRoles()) {
 			final var newRole = roleService.createRole(

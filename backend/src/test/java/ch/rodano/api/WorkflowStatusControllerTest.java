@@ -73,7 +73,7 @@ public class WorkflowStatusControllerTest extends TransactionalControllerTest {
 	@Tag("ELECTRONIC_SIGNATURE")
 	public void signatureRecordsSignerAndTime() {
 		final var fixture = createSignatureFixture();
-		final var user = userService.getUserByEmail(adminOnStudyEmail);
+		final var user = userService.getByEmail(adminOnStudyEmail);
 		final var before = Instant.now();
 
 		client.put()

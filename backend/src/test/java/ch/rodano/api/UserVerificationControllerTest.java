@@ -35,7 +35,7 @@ public class UserVerificationControllerTest extends TransactionalControllerTest 
 		user.setName("Verification account");
 		user.setEmail("verification-account@example.org");
 		user.setExternallyManaged(true);
-		return userService.createUser(user, studyService.getStudy().getProfile("INVESTIGATOR"), testHelperService.createCenter(context), "https://example.org", context);
+		return userService.create(user, studyService.getStudy().getProfile("INVESTIGATOR"), testHelperService.createCenter(context), "https://example.org", context);
 	}
 
 	@Test
@@ -45,11 +45,11 @@ public class UserVerificationControllerTest extends TransactionalControllerTest 
 		user.setPendingEmail("verified-account@example.org");
 		user.setEmailModificationDate(ZonedDateTime.now());
 		user.setEmailVerificationCode("valid-verification-code");
-		userService.saveUser(user, context, TEST_RATIONALE);
+		userService.save(user, context, TEST_RATIONALE);
 		token = Optional.empty();
 		client.post().uri("/users/email-verification/valid-verification-code").exchange().expectStatus().isNoContent();
 		unitOfWorkService.clear();
-		final var verified = userService.getUserByPk(user.getPk());
+		final var verified = userService.getByPk(user.getPk());
 		assertEquals("verified-account@example.org", verified.getEmail());
 		assertNull(verified.getPendingEmail());
 		assertNull(verified.getEmailVerificationCode());
@@ -63,11 +63,11 @@ public class UserVerificationControllerTest extends TransactionalControllerTest 
 		final var user = createUser();
 		user.setPasswordAttempts(UserSecurityService.PASSWORD_MAX_ATTEMPTS);
 		user.setRecoveryCode("valid-recovery-code");
-		userService.saveUser(user, context, TEST_RATIONALE);
+		userService.save(user, context, TEST_RATIONALE);
 		token = Optional.empty();
 		client.post().uri("/users/account-recovery/valid-recovery-code").exchange().expectStatus().isNoContent();
 		unitOfWorkService.clear();
-		final var recovered = userService.getUserByPk(user.getPk());
+		final var recovered = userService.getByPk(user.getPk());
 		assertEquals(0, recovered.getPasswordAttempts());
 		assertNull(recovered.getRecoveryCode());
 		client.post().uri("/users/account-recovery/valid-recovery-code").exchange().expectStatus().isNotFound();
@@ -80,7 +80,7 @@ public class UserVerificationControllerTest extends TransactionalControllerTest 
 		user.setPendingEmail("pending-account@example.org");
 		user.setEmailModificationDate(ZonedDateTime.now());
 		user.setEmailVerificationCode("resend-verification-code");
-		userService.saveUser(user, context, TEST_RATIONALE);
+		userService.save(user, context, TEST_RATIONALE);
 		final var search = new MailSearch().setRecipient(Optional.of(user.getPendingEmail())).setIntent(Optional.of(MailService.EMAIL_VERIFICATION_INTENT));
 		assertTrue(mailService.search(search).getObjects().isEmpty());
 		client.post().uri("/users/{userPk}/resend-email-verification", user.getPk()).exchange().expectStatus().isNoContent();
@@ -96,7 +96,7 @@ public class UserVerificationControllerTest extends TransactionalControllerTest 
 	public void enforcesActivationResendCooldown() {
 		final var user = createUser();
 		user.setActivated(false);
-		userService.saveUser(user, context, TEST_RATIONALE);
+		userService.save(user, context, TEST_RATIONALE);
 		client.post().uri("/users/{userPk}/resend-account-activation", user.getPk()).exchange().expectStatus().isNoContent();
 		client.post().uri("/users/{userPk}/resend-account-activation", user.getPk()).exchange().expectStatus().isEqualTo(429);
 		final var mails = mailService.search(new MailSearch().setRecipient(Optional.of(user.getEmail())).setIntent(Optional.of(MailService.ACCOUNT_ACTIVATION_INTENT))).getObjects();
@@ -116,7 +116,7 @@ public class UserVerificationControllerTest extends TransactionalControllerTest 
 	@Test
 	@DisplayName("Roles without write permission cannot resend verification or activation messages for protected users")
 	public void rejectsUnauthorizedResends() {
-		final var user = userService.getUserByEmail(adminOnStudyEmail);
+		final var user = userService.getByEmail(adminOnStudyEmail);
 		authenticate(investigatorOnStudyEmail);
 		client.post().uri("/users/{userPk}/resend-email-verification", user.getPk()).exchange().expectStatus().isUnauthorized();
 		client.post().uri("/users/{userPk}/resend-account-activation", user.getPk()).exchange().expectStatus().isUnauthorized();

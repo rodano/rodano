@@ -99,7 +99,7 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 	@DisplayName("Scope removal and restoration retain the actor, time, rationale and previous versions")
 	@Tag("AUDIT_TRAIL_REASON")
 	public void scopeRemovalAndRestorationAreAudited() {
-		final var actor = userService.getUserByEmail(adminOnStudyEmail);
+		final var actor = userService.getByEmail(adminOnStudyEmail);
 		final var before = Instant.now();
 		client.put().uri("/scopes/{scopePk}/remove", patient.getPk())
 			.body(new RationaleDTO("Incorrect enrollment"))
@@ -153,7 +153,7 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 		final var history = eventDAOService.getAuditTrails(event, Optional.empty(), Optional.empty());
 		final var removed = history.stream().filter(trail -> "Event removed: Duplicate visit".equals(trail.getAuditContext())).findFirst().orElseThrow();
 		final var restored = history.stream().filter(trail -> "Event restored: Visit confirmed".equals(trail.getAuditContext())).findFirst().orElseThrow();
-		final var actor = userService.getUserByEmail(adminOnStudyEmail);
+		final var actor = userService.getByEmail(adminOnStudyEmail);
 		assertAll(
 			() -> assertTrue(removed.isRemoved()),
 			() -> assertFalse(restored.isRemoved()),
@@ -243,7 +243,7 @@ public class AuditTrailControllerTest extends TransactionalControllerTest {
 	@DisplayName("The user versions endpoint exposes user history")
 	@Tag("AUDIT_TRAIL_HISTORY")
 	public void userVersionsExposeHistory() {
-		final var user = userService.getUserByEmail(adminOnStudyEmail);
+		final var user = userService.getByEmail(adminOnStudyEmail);
 
 		client.get().uri("/users/{userPk}/versions", user.getPk())
 			.exchange().expectStatus().isOk()

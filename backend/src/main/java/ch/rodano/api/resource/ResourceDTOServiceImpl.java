@@ -55,7 +55,7 @@ public class ResourceDTOServiceImpl implements ResourceDTOService {
 
 		dto.canBeManaged = actor.isPresent() && rightsService.hasRight(roles.get(), FeatureStatic.MANAGE_RESOURCE);
 
-		final var author = userService.getUser(resource);
+		final var author = userService.get(resource);
 		dto.userPk = author.getPk();
 		dto.userName = author.getName();
 		dto.userEmail = author.getEmail();

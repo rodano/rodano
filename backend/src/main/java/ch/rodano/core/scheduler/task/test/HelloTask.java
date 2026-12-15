@@ -37,9 +37,9 @@ public class HelloTask implements ScheduledTask {
 		final var context = auditActionService.createAuditActionAndGenerateContext(Actor.SYSTEM, rationale);
 
 		//update something in the database to check that the environment works properly
-		final var user = userService.getUserByPk(1l);
+		final var user = userService.getByPk(1l);
 		user.setUserAgent(RandomStringUtils.insecure().nextAlphanumeric(8));
-		userService.saveUser(user, context, "Updating user from a task");
+		userService.save(user, context, "Updating user from a task");
 		logger.info("Hello from hello task :)");
 	}
 }

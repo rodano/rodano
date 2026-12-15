@@ -65,9 +65,9 @@ public class SessionRevocationTest extends ControllerTest {
 		new TransactionTemplate(transactionManager).executeWithoutResult(_ -> {
 			final var removalContext = createDatabaseActionContext();
 			for(final var createdUser : createdUsers) {
-				final var user = userService.getUserByPk(createdUser.getPk());
+				final var user = userService.getByPk(createdUser.getPk());
 				if(!user.isRemoved()) {
-					userService.removeUser(user, removalContext, "Remove test user");
+					userService.remove(user, removalContext, "Remove test user");
 				}
 			}
 		});

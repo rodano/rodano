@@ -35,7 +35,7 @@ public class UserManagementControllerTest extends TransactionalControllerTest {
 		user.setName(name);
 		user.setEmail(email);
 		user.setExternallyManaged(true);
-		return userService.createUser(user, studyService.getStudy().getProfile("INVESTIGATOR"), scope, "https://example.org", context);
+		return userService.create(user, studyService.getStudy().getProfile("INVESTIGATOR"), scope, "https://example.org", context);
 	}
 
 	@Test
@@ -92,13 +92,13 @@ public class UserManagementControllerTest extends TransactionalControllerTest {
 		final var user = createUser("Blocked account", "blocked-user@example.org", testHelperService.createCenter(context));
 		user.setPasswordAttempts(UserSecurityService.PASSWORD_MAX_ATTEMPTS);
 		user.setRecoveryCode("existing-recovery-code");
-		userService.saveUser(user, context, TEST_RATIONALE);
+		userService.save(user, context, TEST_RATIONALE);
 		assertTrue(get("/users/" + user.getPk(), UserDTO.class).isBlocked());
 		final var result = client.put().uri("/users/{userPk}/unblock", user.getPk()).exchange().expectStatus().isOk()
 			.expectBody(UserDTO.class).returnResult().getResponseBody();
 		assertFalse(result.isBlocked());
 		unitOfWorkService.clear();
-		final var persisted = userService.getUserByPk(user.getPk());
+		final var persisted = userService.getByPk(user.getPk());
 		assertEquals(0, persisted.getPasswordAttempts());
 		assertNull(persisted.getRecoveryCode());
 	}
@@ -106,7 +106,7 @@ public class UserManagementControllerTest extends TransactionalControllerTest {
 	@Test
 	@DisplayName("Roles without user management permissions cannot update protected accounts or convert authentication management")
 	public void rejectsUnauthorizedAccountManagement() {
-		final var target = userService.getUserByEmail(adminOnStudyEmail);
+		final var target = userService.getByEmail(adminOnStudyEmail);
 		final var user = createUser("Protected account", "protected-user@example.org", testHelperService.createCenter(context));
 		authenticate(investigatorOnStudyEmail);
 		client.put().uri("/users/{userPk}", target.getPk()).body(new UserUpdateDTO("Unauthorized name", "en", null)).exchange().expectStatus().isUnauthorized();

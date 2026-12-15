@@ -55,7 +55,7 @@ public class AuditTrailEndpointControlsTest extends TransactionalControllerTest 
 		final var field = fieldService.get(dataset, model.getFieldModel("EYES_COLOR"));
 		final var form = formService.get(patient, studyService.getStudy().getFormModel("MS_HISTORY"));
 		final var workflow = workflowStatusService.getMostRecent(patient, studyService.getStudy().getWorkflow("SIGNATURE")).orElseThrow();
-		final var user = userService.getUserByEmail(adminOnStudyEmail);
+		final var user = userService.getByEmail(adminOnStudyEmail);
 		final var role = new RoleCreationDTO();
 		role.setScopePk(center.getPk());
 		role.setProfileId("DATAMANAGER");

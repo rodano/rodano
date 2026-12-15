@@ -275,7 +275,7 @@ public class ConfigurationControllerTest extends ControllerTest {
 	@DisplayName("Resource categories reflect active role permissions and preserve their metadata")
 	void getResourceCategories() {
 		authenticate(adminOnStudyEmail);
-		final var roles = roleService.getActiveRoles(userService.getUserByEmail(adminOnStudyEmail));
+		final var roles = roleService.getActiveRoles(userService.getByEmail(adminOnStudyEmail));
 		final var expected = roles.stream().flatMap(r -> r.getProfile().getResourceCategories().stream()).distinct().toList();
 		final var categories = get("/config/resource-categories", new ParameterizedTypeReference<List<ResourceCategoryDTO>>() {});
 		assertEquals(expected.stream().map(c -> c.getId()).collect(Collectors.toSet()), categories.stream().map(ResourceCategoryDTO::getId).collect(Collectors.toSet()));
@@ -330,6 +330,6 @@ public class ConfigurationControllerTest extends ControllerTest {
 
 	private ACL authenticateWithPermissions(final String email) {
 		authenticate(email);
-		return rightsService.getACL(userService.getUserByEmail(email));
+		return rightsService.getACL(userService.getByEmail(email));
 	}
 }
