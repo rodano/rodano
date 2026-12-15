@@ -11,19 +11,24 @@ import ch.rodano.core.model.audit.models.DatasetAuditTrail;
 import ch.rodano.core.model.dataset.Dataset;
 import ch.rodano.core.model.event.Timeframe;
 
+/**
+ * Persist datasets and read their audit history. Scope-based queries return only directly attached datasets,
+ * excluding event datasets. Collection queries exclude removed datasets unless named {@code getAll...},
+ * selected by primary key, or explicitly configured to include them. Unordered queries do not promise result order.
+ */
 public interface DatasetDAOService {
 
 	/**
 	 * Get the dataset associated with a given primary key
-	 * @param pk
-	 * @return The dataset associated with the primary key
+	 * @param pk the dataset primary key
+	 * @return the dataset, including removed datasets, or {@code null} if absent
 	 */
 	Dataset getDatasetByPk(Long pk);
 
 	/**
-	 * Get the datasets associated with given primary keys
-	 * @param pks
-	 * @return The datasets associated with the given primary keys
+	 * Find datasets by primary keys, including removed datasets.
+	 * @param pks the primary keys; an empty collection yields an empty list
+	 * @return the matching datasets, without placeholders for missing keys
 	 */
 	List<Dataset> getDatasetsByPks(Collection<Long> pks);
 
@@ -31,7 +36,7 @@ public interface DatasetDAOService {
 	 * Search for datasets matching the provided criteria
 	 * @param scopePk The primary key of the scope
 	 * @param eventPk The primary key of the event. When empty, look for datasets that are directly attached to the scope.
-	 * @param includeDeleted Whether to include deleted datasets
+	 * @param includeDeleted whether to include removed datasets
 	 * @param datasetModelIds The dataset model ids to filter by
 	 * @return The list of datasets matching the criteria
 	 */
@@ -46,7 +51,7 @@ public interface DatasetDAOService {
 	List<Dataset> getAllDatasetsByDatasetModelIds(Collection<String> datasetModelIds);
 
 	/**
-	 * Get the datasets associated with a given scope pk
+	 * Find non-removed datasets attached directly to a scope, excluding event datasets.
 	 *
 	 * @param scopePk The scope pk
 	 * @return The datasets associated with the scope pk
@@ -121,7 +126,7 @@ public interface DatasetDAOService {
 	void removeDataset(Dataset dataset, DatabaseActionContext context, String rationale);
 
 	/**
-	 * Sets the deleted flag to false on a dataset in the database
+	 * Clear a dataset's removal flag in the database and record the restoration in its audit trail.
 	 *
 	 * @param dataset The dataset to restore
 	 * @param context The context of the action
@@ -138,10 +143,31 @@ public interface DatasetDAOService {
 	 */
 	void saveDataset(Dataset dataset, DatabaseActionContext context, String rationale);
 
+	/**
+	 * Read dataset audit snapshots in chronological order.
+	 * @param dataset the audited dataset
+	 * @param timeframe optional exclusive date bounds
+	 * @param actorPk optional primary key matching either the audit user or robot
+	 * @return the ordered snapshots, or an empty set
+	 */
 	NavigableSet<DatasetAuditTrail> getAuditTrails(Dataset dataset, Optional<Timeframe> timeframe, Optional<Long> actorPk);
 
+	/**
+	 * Read snapshots where a property's value differs from the preceding snapshot within the timeframe.
+	 * @param dataset the audited dataset
+	 * @param timeframe optional exclusive date bounds
+	 * @param property the property value extractor
+	 * @return the ordered change snapshots, including the first snapshot
+	 */
 	NavigableSet<DatasetAuditTrail> getAuditTrailsForProperty(Dataset dataset, Optional<Timeframe> timeframe, Function<DatasetAuditTrail, Object> property);
 
+	/**
+	 * Read snapshots where the selected property values differ from the preceding snapshot within the timeframe.
+	 * @param dataset the audited dataset
+	 * @param timeframe optional exclusive date bounds
+	 * @param properties the property value extractors
+	 * @return the ordered change snapshots; an empty set when no properties are selected
+	 */
 	NavigableSet<DatasetAuditTrail> getAuditTrailsForProperties(Dataset dataset, Optional<Timeframe> timeframe, List<Function<DatasetAuditTrail, Object>> properties);
 
 }

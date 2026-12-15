@@ -10,8 +10,17 @@ import ch.rodano.core.model.audit.models.RoleAuditTrail;
 import ch.rodano.core.model.event.Timeframe;
 import ch.rodano.core.model.role.Role;
 
+/**
+ * Persist roles and read assignments regardless of status, except for methods explicitly selecting active roles.
+ * Active-role queries select enabled roles on the scope or an ancestor without filtering hierarchy dates or removal flags.
+ */
 public interface RoleDAOService {
 
+	/**
+	 * Find a role by primary key, regardless of role status.
+	 * @param pk the role primary key
+	 * @return the role, or {@code null} if absent
+	 */
 	Role getRoleByPk(Long pk);
 
 	/**
@@ -33,7 +42,7 @@ public interface RoleDAOService {
 	/**
 	 * Get all roles of a robot
 	 *
-	 * @param robotPk The user pk
+	 * @param robotPk The robot primary key
 	 * @return The roles of a robot
 	 */
 	List<Role> getRolesByRobotPk(Long robotPk);
@@ -41,8 +50,8 @@ public interface RoleDAOService {
 	/**
 	 * Get all roles for a collection of robot pks
 	 *
-	 * @param robotPks The robot pks
-	 * @return The roles of a user
+	 * @param robotPks The robot primary keys; an empty collection yields an empty list
+	 * @return the roles assigned to the matching robots, regardless of role status
 	 */
 	List<Role> getRolesByRobotPks(Collection<Long> robotPks);
 
@@ -90,6 +99,13 @@ public interface RoleDAOService {
 	 */
 	void saveRole(Role role, DatabaseActionContext context, String rationale);
 
+	/**
+	 * Read role audit snapshots in chronological order.
+	 * @param role the audited role
+	 * @param timeframe optional exclusive date bounds
+	 * @param actorPk optional primary key matching either the audit user or robot
+	 * @return the ordered snapshots, or an empty set
+	 */
 	NavigableSet<RoleAuditTrail> getAuditTrails(Role role, Optional<Timeframe> timeframe, Optional<Long> actorPk);
 
 }

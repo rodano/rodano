@@ -26,6 +26,10 @@ public interface ResourceDAOService {
 	 */
 	void saveResource(Resource resource, DatabaseActionContext context, String rationale);
 
+	/**
+	 * Read all resource metadata, including removed resources.
+	 * @return the resources, or an empty list
+	 */
 	List<Resource> getAllResources();
 
 	/**
@@ -50,7 +54,7 @@ public interface ResourceDAOService {
 	 * Get a resource by its pk
 	 *
 	 * @param pk The pk of the resource
-	 * @return The wanted resource or null if doesn't exist
+	 * @return the resource, including removed resources, or {@code null} if absent
 	 */
 	Resource getResourceByPk(Long pk);
 }

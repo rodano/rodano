@@ -12,6 +12,10 @@ import ch.rodano.core.model.event.Timeframe;
 import ch.rodano.core.model.robot.Robot;
 import ch.rodano.core.model.robot.RobotSearch;
 
+/**
+ * Persist robots and read their audit history. Direct lookups include removed robots;
+ * name and key combinations must match at most one row.
+ */
 public interface RobotDAOService {
 
 	/**
@@ -90,5 +94,12 @@ public interface RobotDAOService {
 	 */
 	PagedResult<Robot> search(RobotSearch predicate);
 
+	/**
+	 * Read robot audit snapshots in chronological order.
+	 * @param robot the audited robot
+	 * @param timeframe optional exclusive date bounds
+	 * @param actorPk optional primary key matching either the audit user or robot
+	 * @return the ordered snapshots, or an empty set
+	 */
 	NavigableSet<RobotAuditTrail> getAuditTrails(Robot robot, Optional<Timeframe> timeframe, Optional<Long> actorPk);
 }

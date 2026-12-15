@@ -16,10 +16,9 @@ public interface SessionDAOService {
 	Session insertSession(Session session);
 
 	/**
-	 * Save a session
+	 * Update an existing session row.
 	 *
-	 * @param session The session to save
-	 * @return The saved session
+	 * @param session the session to update
 	 */
 	void saveSession(Session session);
 
@@ -49,7 +48,7 @@ public interface SessionDAOService {
 	 * Get a session by its token
 	 *
 	 * @param token The token
-	 * @return The session with the given token
+	 * @return the session, or {@code null} if the token is unknown
 	 */
 	Session getSessionByToken(String token);
 
@@ -57,7 +56,7 @@ public interface SessionDAOService {
 	 * Get a session by its pk
 	 *
 	 * @param pk The pk
-	 * @return The session with the given pk
+	 * @return the session, or {@code null} if the primary key is unknown
 	 */
 	Session getSessionByPk(Long pk);
 
@@ -69,9 +68,9 @@ public interface SessionDAOService {
 	List<Session> getSessions();
 
 	/**
-	 * Delete expired sessions
+	 * Permanently delete sessions whose last access time is at or before the cutoff.
 	 *
-	 * @param expiryDate The upper date limit
+	 * @param expiryDate the inclusive last-access cutoff
 	 */
 	void deleteExpiredSessions(ZonedDateTime expiryDate);
 

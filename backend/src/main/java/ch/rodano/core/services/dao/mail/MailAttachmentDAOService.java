@@ -12,7 +12,7 @@ public interface MailAttachmentDAOService {
 	 * Get a mail attachment by its pk
 	 *
 	 * @param pk The mail attachment pk
-	 * @return A mail attachment
+	 * @return the mail attachment, or {@code null} if absent
 	 */
 	MailAttachment getMailAttachmentByPk(Long pk);
 

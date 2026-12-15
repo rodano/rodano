@@ -40,10 +40,26 @@ public abstract class AuditableDAOService<U extends AuditableObject, V extends A
 		super(create, strategy, studyService);
 	}
 
+	/**
+	 * Identify the class used to map audit snapshots.
+	 * @return the audit snapshot class
+	 */
 	protected abstract Class<V> getEntityAuditClass();
 
+	/**
+	 * Identify the table storing audit snapshots for the entity.
+	 * @param <T> the table type exposing audit columns
+	 * @return the audit table
+	 */
 	protected abstract <T extends Table<S> & AuditTable> T getAuditTable();
 
+	/**
+	 * Read audit snapshots in chronological order, breaking timestamp ties by audit primary key.
+	 * @param o the audited object
+	 * @param timeframe optional exclusive date bounds
+	 * @param actorPk optional primary key matching either the audit user or robot
+	 * @return the ordered snapshots, or an empty set
+	 */
 	public NavigableSet<V> getAuditTrails(final U o, final Optional<Timeframe> timeframe, final Optional<Long> actorPk) {
 		final var table = getAuditTable();
 
@@ -72,11 +88,11 @@ public abstract class AuditableDAOService<U extends AuditableObject, V extends A
 	}
 
 	/**
-	 * Batched version of getAuditTrails: fetches audit trails for several objects in a single query
+	 * Fetch audit snapshots for several objects in a single query.
 	 *
-	 * @param os        The objects to fetch audit trails for
-	 * @param timeframe The timeframe to restrict the audit trails to
-	 * @return A map of audit trails, grouped by object pk
+	 * @param os the objects to audit; an empty collection yields an empty map
+	 * @param timeframe optional exclusive date bounds
+	 * @return chronologically ordered snapshots by object primary key, omitting objects with no snapshots
 	 */
 	public Map<Long, NavigableSet<V>> getAuditTrails(final Collection<U> os, final Optional<Timeframe> timeframe) {
 		if(os.isEmpty()) {
@@ -104,6 +120,14 @@ public abstract class AuditableDAOService<U extends AuditableObject, V extends A
 		return auditTrails.stream().collect(Collectors.groupingBy(AuditTrail::getAuditObjectFk, Collectors.toCollection(TreeSet::new)));
 	}
 
+	/**
+	 * Retain snapshots where the selected property values change within the requested timeframe.
+	 * The first snapshot is retained when at least one property is selected, even when its values are null.
+	 * @param o the audited object
+	 * @param timeframe optional exclusive date bounds, applied before detecting changes
+	 * @param properties the property value extractors
+	 * @return the ordered change snapshots; an empty set when no properties are selected
+	 */
 	public NavigableSet<V> getAuditTrailsForProperties(
 		final U o,
 		final Optional<Timeframe> timeframe,
@@ -114,12 +138,12 @@ public abstract class AuditableDAOService<U extends AuditableObject, V extends A
 	}
 
 	/**
-	 * Batched version of getAuditTrailsForProperty: fetches audit trails for several objects in a single query
+	 * Fetch property-change snapshots for several objects in one query, retaining each object's first snapshot.
 	 *
-	 * @param os        The objects to fetch audit trails for
-	 * @param timeframe The timeframe to restrict the audit trails to
-	 * @param property  The property to detect changes on
-	 * @return A map of audit trails, grouped by object pk
+	 * @param os the objects to audit; an empty collection yields an empty map
+	 * @param timeframe optional exclusive date bounds, applied before detecting changes
+	 * @param property the property value extractor
+	 * @return ordered change snapshots by object primary key, omitting objects with no snapshots
 	 */
 	public Map<Long, NavigableSet<V>> getAuditTrailsForProperty(
 		final Collection<U> os,
@@ -149,6 +173,13 @@ public abstract class AuditableDAOService<U extends AuditableObject, V extends A
 		return filterAuditTrails;
 	}
 
+	/**
+	 * Read snapshots where a property's value differs from the preceding snapshot within the timeframe.
+	 * @param o the audited object
+	 * @param timeframe optional exclusive date bounds, applied before detecting changes
+	 * @param property the property value extractor
+	 * @return the ordered change snapshots, including the first snapshot
+	 */
 	public NavigableSet<V> getAuditTrailsForProperty(final U o, final Optional<Timeframe> timeframe, final Function<V, Object> property) {
 		return getAuditTrailsForProperties(o, timeframe, Collections.singletonList(property));
 	}

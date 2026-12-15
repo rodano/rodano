@@ -37,10 +37,25 @@ public abstract class AbstractDAOService<U extends IdentifiableObject, V extends
 		this.studyService = studyService;
 	}
 
+	/**
+	 * Identify the class used to map and cache query results.
+	 * @return the persisted object class
+	 */
 	protected abstract Class<U> getDAOClass();
 
+	/**
+	 * Identify the database table used for persistence and record caching.
+	 * @return the object's table
+	 */
 	protected abstract Table<V> getTable();
 
+	/**
+	 * Record an audit snapshot; auditable DAO subclasses supply the implementation.
+	 * @param o the object to audit
+	 * @param context the database action context
+	 * @param rationale the reason recorded in the audit trail
+	 * @throws UnsupportedOperationException if the DAO does not support auditing
+	 */
 	@SuppressWarnings("unused")
 	protected void audit(
 		final U o,
@@ -56,7 +71,8 @@ public abstract class AbstractDAOService<U extends IdentifiableObject, V extends
 	 * @param o         The object to persist
 	 * @param context   The context in which this action takes place
 	 * @param rationale The rationale for the operation
-	 * @return True if the object has actually been saved, false if the save was not necessary because the object has not been modified
+	 * @return true if the object was inserted or updated; false if its mapped values match the cached record
+	 * @throws UnsupportedOperationException if the action timestamp precedes the object's creation or last update
 	 */
 	protected boolean save(final U o, final DatabaseActionContext context, final String rationale) {
 		final var table = getTable();
@@ -113,9 +129,10 @@ public abstract class AbstractDAOService<U extends IdentifiableObject, V extends
 	}
 
 	/**
-	 * Hard delete an object
+	 * Permanently delete an object's row and evict its cached record and object.
 	 *
-	 * @param o       The object to delete
+	 * @param o the hard-deletable object to delete
+	 * @throws UnsupportedOperationException if the object does not implement {@link HardDeletableObject}
 	 */
 	protected void delete(final U o) {
 		//TODO find a solution to enforce this check at compile time
@@ -138,9 +155,10 @@ public abstract class AbstractDAOService<U extends IdentifiableObject, V extends
 	/**
 	 * Mark an object as removed within the database
 	 *
-	 * @param o       The object to flag as removed
-	 * @param context The context in which this action takes place
-	 * @param rationale The rationale for the operation
+	 * @param o the removable object to flag as removed
+	 * @param context the context supplying the timestamp and audit attribution
+	 * @param rationale the reason recorded for auditable objects
+	 * @throws UnsupportedOperationException if the object does not implement {@link RemovableObject}
 	 */
 	protected void remove(final U o, final DatabaseActionContext context, final String rationale) {
 		//TODO find a solution to enforce this check at compile time
@@ -178,9 +196,10 @@ public abstract class AbstractDAOService<U extends IdentifiableObject, V extends
 	/**
 	 * Restore an object in the database
 	 *
-	 * @param o       The object to restore
-	 * @param context The context in which this action takes place
-	 * @param rationale The rationale for the operation
+	 * @param o the removable object whose removal flag is cleared
+	 * @param context the context supplying the timestamp and audit attribution
+	 * @param rationale the reason recorded for auditable objects
+	 * @throws UnsupportedOperationException if the object does not implement {@link RemovableObject}
 	 */
 	protected void restore(final U o, final DatabaseActionContext context, final String rationale) {
 		//TODO find a solution to enforce this check at compile time
@@ -216,10 +235,10 @@ public abstract class AbstractDAOService<U extends IdentifiableObject, V extends
 	}
 
 	/**
-	 * Find all result for the given query
+	 * Execute a query using the current unit-of-work record and object cache.
 	 *
-	 * @param query The query to use
-	 * @return A list of found object
+	 * @param query the query to execute
+	 * @return the matching objects, or an empty list
 	 */
 	protected List<U> find(final ResultQuery<V> query) {
 		logger.debug("Search database for {} using a find query", getDAOClass().getSimpleName());
@@ -227,10 +246,11 @@ public abstract class AbstractDAOService<U extends IdentifiableObject, V extends
 	}
 
 	/**
-	 * Find a unique result for the given query
+	 * Execute a query that must match at most one object.
 	 *
-	 * @param query The query to use
-	 * @return A unique object or null if no object have been found
+	 * @param query the query to execute
+	 * @return the matching object, or {@code null} if absent
+	 * @throws NotUniqueResultException if more than one object matches
 	 */
 	protected U findUnique(final ResultQuery<V> query) {
 		final var results = find(query);

@@ -25,6 +25,14 @@ public class AuditActionService {
 		this.create = create;
 	}
 
+	/**
+	 * Persist an audit action and return a context attributed to its actor and date.
+	 * This context is not automatically bound to the current transaction.
+	 * @param actor the responsible actor, or empty for a system action
+	 * @param rationale the audit action rationale
+	 * @param date the action timestamp
+	 * @return the context referencing the newly inserted audit action
+	 */
 	public DatabaseActionContext createAuditActionAndGenerateContext(final Optional<Actor> actor, final String rationale, final ZonedDateTime date) {
 		final var action = new AuditAction(actor, rationale, date);
 		final var record = create.newRecord(AUDIT_ACTION, action);
@@ -33,6 +41,12 @@ public class AuditActionService {
 		return new DatabaseActionContext(action, actor);
 	}
 
+	/**
+	 * Persist an audit action at the current time without binding its context to the transaction.
+	 * @param actor the responsible actor, or empty for a system action
+	 * @param rationale the audit action rationale
+	 * @return the context referencing the newly inserted audit action
+	 */
 	public DatabaseActionContext createAuditActionAndGenerateContext(final Optional<Actor> actor, final String rationale) {
 		return createAuditActionAndGenerateContext(actor, rationale, ZonedDateTime.now());
 	}
@@ -43,6 +57,10 @@ public class AuditActionService {
 	 * is known by the time it is actually needed, instead of requiring the actor to be resolved up front.
 	 * The audit action row and the audit trail rows referencing it must commit or roll back together, which is why the
 	 * context is bound to the transaction and not to the wider unit of work.
+	 * @param actor the actor used when creating the context; ignored when a context is already bound
+	 * @param rationale the rationale used when creating the context; ignored when a context is already bound
+	 * @return the existing transaction context, or a newly created and bound context
+	 * @throws IllegalStateException if no context is bound and transaction synchronization is inactive
 	 */
 	public DatabaseActionContext getContext(final Optional<Actor> actor, final String rationale) {
 		if(TransactionSynchronizationManager.hasResource(this)) {

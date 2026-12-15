@@ -11,86 +11,105 @@ import org.jooq.UpdatableRecord;
 import ch.rodano.core.model.common.HardDeletableObject;
 import ch.rodano.core.model.common.IdentifiableObject;
 
+/**
+ * Execute persistence operations and maintain object identity within the current unit of work.
+ */
 public interface DAOStrategy {
-
 	/**
-	 * Execute the given result query, and returns a list of the resulting objects, without using the cache
-	 * Records and objects fetched from this query are NOT added to the cache and should therefore not be modified
+	 * Execute a query without caching records or objects, applying post-load hooks to persistent objects.
 	 *
-	 * It's dangerous to fetch objects without caching them, except if these objects are not modified
-	 * The code of the application relies on this cache, for example, in this code:
-	 * <pre>
-	 * var status = workflowStatusService.get(field, "ENROLLMENT");
+	 * <p>The unit-of-work cache preserves object identity, not just query results. Service operations rely on
+	 * receiving the same Java instance for a persisted object throughout that unit of work, so a change made
+	 * through one service is visible through references already held by its callers. For example, when a field
+	 * update triggers a configured workflow transition, the previously fetched status reflects that transition:</p>
+	 * <pre>{@code
+	 * final var status = workflowStatusService.get(field, "ENROLLMENT");
 	 * assertEquals("REGISTERED", status.getStateId());
 	 * fieldService.saveValue(scope, Optional.of(event), dataset, field, "Y", context, TEST_RATIONALE);
 	 * assertEquals("WITHDRAWN", status.getStateId());
-	 * </pre>
-	 * the status object must be unique in the whole application so the one instance updated by the field service is the same as the one that exists in the snippet
+	 * }</pre>
+	 * <p>The workflow service must update the same cached status instance that the caller holds; this identity
+	 * guarantee is scoped to the current unit of work, not shared across independent requests or units of work.
+	 * This method bypasses that cache and returns independently mapped instances. If the caller fetched
+	 * {@code status} through this method, it would not observe a transition applied to the cached instance.</p>
 	 *
-	 * @param query The result query to execute
-	 * @param clazz The class to transform the resulting records into
-	 * @return A list of result or null
+	 * <p>Use this method only for read-only processing that does not depend on observing subsequent changes
+	 * through other services. Use {@link #find(Table, ResultQuery, Class)} when objects participate in such operations.</p>
+	 * @param <R> the query record type
+	 * @param <T> the mapped object type
+	 * @param query the query to execute
+	 * @param clazz the class used to map records
+	 * @return the mapped objects, or an empty list
 	 */
 	<R extends org.jooq.Record, T extends IdentifiableObject> List<T> executeQuery(ResultQuery<R> query, Class<T> clazz);
 
 	/**
-	 * Execute the given result query, and returns a list of the resulting objects, with use of the cache
-	 * Records and objects fetched from this query are added to the cache
-	 *
-	 * @param table The table
-	 * @param query The result query to execute
-	 * @param clazz The class to transform the resulting records into
-	 * @return A list of result or null
+	 * Execute a query, cache its records and reuse object instances already present in the current unit of work.
+	 * Post-load hooks are applied to newly mapped persistent objects before resolving cached instances.
+	 * @param <R> the table record type
+	 * @param <T> the mapped object type
+	 * @param table the table used as the record cache key
+	 * @param query the query to execute
+	 * @param clazz the class used to map records
+	 * @return the matching object instances, or an empty list
 	 */
 	<R extends org.jooq.Record, T extends IdentifiableObject> List<T> find(Table<R> table, ResultQuery<R> query, Class<T> clazz);
 
 	/**
-	 * Execute the given query
-	 *
-	 * @param query The query to execute
+	 * Execute a permanent-deletion query without evicting cached records or objects.
+	 * @param query the deletion query
+	 * @throws IllegalStateException if the current unit of work forbids writes
 	 */
 	void executeHardDeleteQuery(Query query);
 
 	/**
-	 * Insert the object o into the database
-	 *
-	 * @param table   The table where the object must be inserted into
-	 * @param o       The object to insert
-	 * @return The inserted object
+	 * Insert an object, assign its generated primary key and cache the inserted record and object.
+	 * @param <R> the table record type
+	 * @param <T> the object type
+	 * @param table the destination table
+	 * @param o the object to insert
+	 * @return the object instance resolved through the current unit-of-work cache
+	 * @throws IllegalStateException if the current unit of work forbids writes
 	 */
 	<R extends Record, T extends IdentifiableObject> T insert(Table<R> table, T o);
 
 	/**
-	 * Insert a jOOQ record into the database
-	 *
-	 * @param record       The record to insert
+	 * Insert record values other than the primary key without updating the supplied record or cache.
+	 * @param <R> the updatable record type
+	 * @param table the destination table
+	 * @param record the record values to insert
+	 * @throws IllegalStateException if the current unit of work forbids writes
 	 */
 	<R extends UpdatableRecord<R>> void insert(Table<R> table, R record);
 
 	/**
-	 * Save the object o to the database
-	 *
-	 * @param o       The object to save
-	 * @return The saved object
+	 * Update an existing row by primary key using the object's mapped values.
+	 * The supplied object is returned without refreshing the cached record snapshot.
+	 * @param <R> the table record type
+	 * @param <T> the object type
+	 * @param table the destination table
+	 * @param o the object to persist
+	 * @return the supplied object
+	 * @throws IllegalStateException if the current unit of work forbids writes
 	 */
 	<R extends Record, T extends IdentifiableObject> T save(Table<R> table, T o);
 
 	/**
-	 * Delete the object o from the database
-	 *
-	 * @param o   The object to delete
-	 * @param <T> A hard deletable persistent object
+	 * Permanently delete an object's row and evict its record and object from the current unit-of-work cache.
+	 * @param <R> the table record type
+	 * @param <T> the hard-deletable object type
+	 * @param table the table containing the row
+	 * @param o the object to delete
+	 * @throws IllegalStateException if the current unit of work forbids writes
 	 */
 	<R extends Record, T extends HardDeletableObject> void delete(Table<R> table, T o);
 
 	/**
-	 * Retrieve a cached record
-	 * This method must only be used to check if a record is in the cache (to display a log when an object is fetched twice)
-	 * @param <R>           Class extending the JOOQ Record class
-	 * @param table         JOOQ table to query
-	 * @param recordPk      The record's PK
-	 * @return              Cached record
+	 * Read a cached record snapshot without querying the database.
+	 * @param <R> the table record type
+	 * @param table the record's table
+	 * @param recordPk the record primary key
+	 * @return the cached snapshot, or {@code null} if no snapshot is cached
 	 */
 	<R extends Record> Record retrieveCachedRecord(Table<R> table, Long recordPk);
-
 }
