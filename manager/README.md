@@ -59,3 +59,13 @@ Backup working files are stored under `TMPDIR` (default: `/tmp`). Only the ZIP a
 `restore.sh <backup.zip>` restores the database and/or user content included in the archive and preserves the input file. For a user-content restore, keep the input archive and `TMPDIR` outside `USER_CONTENT`. Restoration replaces the corresponding existing database and user content. Both scripts use unique working directories and clean them up on exit. The manager stages its own restore copy and removes that copy after the task finishes, including failures; stored backups remain untouched.
 
 The backups table of the web interface uses [basic-table](https://github.com/matco/basic-table), whose sources are copied in `website/static/js/basic-table`.
+
+## Tests
+
+After installing the Python dependencies as described in [Local use](#local-use), run from the `manager` folder:
+
+```bash
+website/.venv/bin/python -m unittest discover -s tests -v
+```
+
+The tests use temporary directories and Python subprocess fixtures; they do not run the backup or restore Bash scripts or require MariaDB.

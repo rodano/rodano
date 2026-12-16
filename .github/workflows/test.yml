@@ -40,6 +40,29 @@ jobs:
       - name: Lint
         run: ansible-lint *
 
+  manager:
+    name: Test manager
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./manager
+    steps:
+      - name: Checkout the project
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+          cache: 'pip'
+          cache-dependency-path: manager/website/requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r website/requirements.txt
+
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+
   backend:
     name: Test backend
     runs-on: ubuntu-latest
@@ -346,7 +369,7 @@ jobs:
   docker-images:
     name: Docker images
     if: github.ref_type == 'tag' || github.ref_name == 'dev' || github.ref_name == 'main'
-    needs: [ansible, backend, frontend-main, frontend-configurator, frontend-epro, modules-dm-reporter, documentation]
+    needs: [ansible, manager, backend, frontend-main, frontend-configurator, frontend-epro, modules-dm-reporter, documentation]
     permissions:
       contents: read
       packages: write
