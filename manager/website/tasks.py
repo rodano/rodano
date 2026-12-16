@@ -1,5 +1,8 @@
 import logging
 import asyncio
+import os
+import signal
+from collections import deque
 import messaging
 import helpers
 import config
@@ -14,91 +17,96 @@ tasks = {
 	"restore" : None
 }
 
-def quote_argument(argument):
-	if argument is None or not argument:
-		return "''"
-	if argument is not None and " " in argument:
-		return f"'{argument}'"
-	return argument
+def terminate_process(process):
+	#scripts and their child commands share a dedicated process group
+	os.killpg(process.pid, signal.SIGTERM)
 
 #execute task relying on an external bash script
-async def do_task(task, steps, *args):
-	global tasks
-	messaging.broadcast_task_message({"task" : task, "id" : tasks[task]["id"], "begin" : True})
-
-	#launch process
-	parameters = []
-	parameters.append(config.get_script_path(task))
-	#protect arguments
-	arguments = map(quote_argument, args)
-	parameters.extend(arguments)
-	#prepare command
-	command = " ".join(parameters)
-	logger.info(f"Executing command {command}")
-	process = await asyncio.create_subprocess_shell(
-		command,
-		stdout=asyncio.subprocess.PIPE,
-		stderr=asyncio.subprocess.PIPE,
-		close_fds=True
-	)
-
-	#link process to task
-	tasks[task]["process"] = process
-
+async def do_task(task, steps, *args, cleanup=None):
+	task_state = tasks[task]
+	task_id = task_state["id"]
+	process = None
+	stderr_reader = None
+	errors = deque(maxlen=100)
 	success = False
+	message = {"task" : task, "id" : task_id, "end" : True}
 
-	#report to connected clients
-	while process.returncode is None:
-		try:
-			#if process has been killed, readline will never return, hence the timeout
-			#if process is still alive and no line has been returned, process.returncode will still be None and the while loop will continue
-			line = await asyncio.wait_for(process.stdout.readline(), 3)
-		except asyncio.TimeoutError:
-			pass
-		else:
-			line = line.strip().decode("utf-8")
-			if line:
-				logger.info(line)
-				data = {"task" : task, "id" : tasks[task]["id"], "message" : line}
-				for index, step in enumerate(steps):
-					if step in line:
-						data["step"] = index + 1
-						if data["step"] == len(steps):
-							success = True
-						break
-				messaging.broadcast_task_message(data)
+	async def read_errors():
+		#drain stderr concurrently so verbose commands cannot block the process
+		while chunk := await process.stderr.read(4096):
+			errors.append(chunk.decode("utf-8", errors="replace"))
 
-	if process.returncode == 0:
-		#retrieve all content of stdout in case we missed some bits
-		streams = await process.communicate()
-		out = streams[0].decode("utf-8")
+	try:
+		messaging.broadcast_task_message({"task" : task, "id" : task_id, "begin" : True})
+		#launch process
+		logger.info(f"Executing {task} script")
+		process = await asyncio.create_subprocess_exec(
+			config.get_script_path(task),
+			*("" if argument is None else str(argument) for argument in args),
+			stdout=asyncio.subprocess.PIPE,
+			stderr=asyncio.subprocess.PIPE,
+			close_fds=True,
+			start_new_session=True
+		)
+		#link process to task
+		task_state["process"] = process
+		stderr_reader = asyncio.create_task(read_errors())
 
-		#check if success message appears in last chunk of stdout
-		if steps[-1] in out:
-			success = True
-			messaging.broadcast_task_message({"task" : task, "id" : tasks[task]["id"], "message" : out, "step" : len(steps)})
+		#report to connected clients
+		async for raw_line in process.stdout:
+			line = raw_line.decode("utf-8", errors="replace").strip()
+			if not line:
+				continue
+			logger.info(line)
+			data = {"task" : task, "id" : task_id, "message" : line}
+			for index, step in enumerate(steps):
+				if step in line:
+					data["step"] = index + 1
+					if index == len(steps) - 1:
+						success = True
+					break
+			messaging.broadcast_task_message(data)
 
+		await process.wait()
+		await stderr_reader
+		success = success and process.returncode == 0
 		if success:
-			messaging.broadcast_task_message({"task" : task, "id" : tasks[task]["id"], "end" : True, "message" : f"End of {task}."})
+			message["message"] = f"End of {task}."
 		else:
-			#return error and send last message from stderr if any
-			message = {"task" : task, "id" : tasks[task]["id"], "end" : True, "error" : f"Error while executing {task}."}
-			error = streams[1].decode("utf-8")
-			if error:
-				message["details"] = error
-			messaging.broadcast_task_message(message)
-	else:
-		message = {"task" : task, "id" : tasks[task]["id"], "end" : True, "error" : f"Failed to execute {task}. Process exit code is {process.returncode}."}
-		streams = await process.communicate()
-		error = streams[1].decode("utf-8")
-		logger.error(f"Failed to execute {task}. Process exit code is {process.returncode}. Error: {error}")
-		if error:
-			message["details"] = error
-		messaging.broadcast_task_message(message)
-
-	#free task process
-	tasks[task] = None
-
+			message["error"] = f"Failed to execute {task}. Process exit code is {process.returncode}."
+			if errors:
+				message["details"] = "".join(errors)
+			logger.error(message["error"])
+	except asyncio.CancelledError:
+		message["error"] = f"Task {task} cancelled."
+		raise
+	except Exception as error:
+		success = False
+		logger.exception(f"Unable to execute {task}")
+		message["error"] = f"Unable to execute {task}: {error}"
+	finally:
+		try:
+			if process is not None and process.returncode is None:
+				try:
+					terminate_process(process)
+				except ProcessLookupError:
+					pass
+				await process.wait()
+			if stderr_reader is not None:
+				await stderr_reader
+		finally:
+			try:
+				if cleanup is not None:
+					cleanup()
+			except Exception as error:
+				success = False
+				logger.exception(f"Unable to clean up {task}")
+				message["error"] = f"Unable to clean up {task}: {error}"
+			finally:
+				#free task process
+				if tasks[task] is task_state:
+					tasks[task] = None
+				messaging.broadcast_task_message(message)
 	#return success
 	return success
 
@@ -111,20 +119,16 @@ class TaskCancel(helpers.AuthenticatedRequestHandler):
 				#terminate task if it is linked to a process
 				if "process" in task:
 					try:
-						#this sends a SIGTERM to the process
-						task["process"].terminate()
+						terminate_process(task["process"])
 						#do not remove task from task list
 						#this will be handled by the code that started the task
 						messaging.broadcast_task_message({"task" : task_type, "id" : id, "cancelled" : True, "message" : "Task cancelled."})
 						self.write({"message" : "Task cancelled.", "terminated" : False})
 					except OSError:
-						tasks[task_type] = None
-						messaging.broadcast_task_message({"task" : task_type, "id" : id, "end" : True, "error" : "Task died."})
-						self.write({"message" : "Task died.", "terminated" : True})
+						self.write({"message" : "Task is finishing.", "terminated" : False})
 				else:
-					tasks[task_type] = None
-					messaging.broadcast_task_message({"task" : task_type, "id" : id, "end" : True, "error" : "Task terminated."})
-					self.write({"error" : "Task terminated.", "terminated" : True})
+					self.set_status(409)
+					self.write({"error" : "Task is starting. Please retry in a moment."})
 				return
 		#no task has been found
 		self.set_status(404)

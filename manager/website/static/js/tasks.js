@@ -12,11 +12,19 @@ function cancel_task_listener(event) {
 	event.stop();
 	//update ui
 	const parent = this.parentNode;
-	parent.removeChild(this);
-	parent.textContent = 'Asking to cancel task.';
+	const message = parent.firstChild;
+	const previous_message = message.textContent;
+	this.disabled = true;
+	message.textContent = 'Asking to cancel task.';
 	//execute request
 	Fetch(`${api_base_url}/task/${this.dataset.taskId}`, {'method': 'DELETE', 'managed-error': [404]})
 		.then(result => {
+			//fetch has already displayed the error, so let the user retry
+			if(!result) {
+				message.textContent = previous_message;
+				this.disabled = false;
+				return;
+			}
 			//task may be terminated by the request
 			//in this case, remove notification
 			if(result.terminated) {
@@ -28,9 +36,14 @@ function cancel_task_listener(event) {
 				parent.textContent = 'Task is being cancelled.';
 			}
 		})
-		.catch(() => {
-			//the task may have already been terminated
-			parent.remove();
+		.catch(error => {
+			if(error.status === 404) {
+				parent.remove();
+			}
+			else {
+				message.textContent = 'Unable to cancel task. Please retry.';
+				this.disabled = false;
+			}
 		});
 }
 
@@ -53,7 +66,7 @@ export const Tasks = {
 						}
 					}
 					else if(message.end) {
-						tasks.removeChild(tasks.querySelector(`div[data-task-id="${message.id}"]`));
+						tasks.querySelector(`div[data-task-id="${message.id}"]`)?.remove();
 					}
 				}
 			}
