@@ -163,6 +163,10 @@ services:
       USER_CONTENT: /user_content
       BACKUPS_STORAGE_PATH: /backups
       BACKUP_CRON_EXPRESSION: "0 3 * * *"
+      BACKUP_CLEANUP_CRON_EXPRESSION:
+      BACKUP_MAX_AGE:
+      BACKUP_ROLLOVER_AGE:
+      BACKUP_ROLLOVER_DAY:
     restart: on-failure
 
 volumes:

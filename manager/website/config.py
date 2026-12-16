@@ -40,6 +40,10 @@ DATABASE_PASSWORD = os.getenv("DATABASE_PASSWORD", "root")
 
 BACKUPS_STORAGE_PATH = os.getenv("BACKUPS_STORAGE_PATH", "/tmp/backups")
 BACKUP_CRON_EXPRESSION = os.getenv("BACKUP_CRON_EXPRESSION", "0 3 * * *")
+BACKUP_CLEANUP_CRON_EXPRESSION = os.getenv("BACKUP_CLEANUP_CRON_EXPRESSION", "0 2 * * *")
+BACKUP_MAX_AGE = int(os.getenv("BACKUP_MAX_AGE", "7776000"))
+BACKUP_ROLLOVER_AGE = int(os.getenv("BACKUP_ROLLOVER_AGE", "604800"))
+BACKUP_ROLLOVER_DAY = os.getenv("BACKUP_ROLLOVER_DAY", "Wed")
 RESTORE_STEPS = [
 	"Deleting current database...",
 	"Creating new database...",

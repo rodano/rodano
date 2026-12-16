@@ -41,7 +41,16 @@ python server.py
 
 ## Backups
 
-Backups are zip files stored in `BACKUPS_STORAGE_PATH`. Automatic backups are made according to `BACKUP_CRON_EXPRESSION` and are removed by a daily cleanup task once expired, according to the `[backups]` section of `website/config.ini`: by default, they are kept for 7 days, except the ones made on Wednesday, which are kept for 90 days. Manual backups are never removed automatically.
+Backups are ZIP files stored in `BACKUPS_STORAGE_PATH`. Automatic backups are made according to `BACKUP_CRON_EXPRESSION`. By default, they are kept for 7 days, except those made on Wednesday, which are kept for 90 days. Manual backups are never removed automatically.
+
+To override retention and cleanup, set these variables in the Docker Compose env file or export them before starting the manager directly:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `BACKUP_CLEANUP_CRON_EXPRESSION` | `0 2 * * *` | Cron schedule for removing expired backups. |
+| `BACKUP_MAX_AGE` | `7776000` (90 days) | Maximum age in seconds for any automatic backup. |
+| `BACKUP_ROLLOVER_AGE` | `604800` (7 days) | Age in seconds for automatic backups made on other days, capped by the maximum age. |
+| `BACKUP_ROLLOVER_DAY` | `Wed` | Weekday whose automatic backups are kept for the maximum age, using a three-letter abbreviation. |
 
 ### Standalone scripts
 

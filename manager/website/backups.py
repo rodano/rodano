@@ -82,12 +82,9 @@ def read_description(path):
 def get_expiration_date(backup_type, backup_date):
 	if backup_type != "automatic" or backup_date is None:
 		return None
-	max_age = int(config.config.get("backups", "max_age"))
-	rollover_age = int(config.config.get("backups", "rollover_age"))
-	rollover_day = config.config.get("backups", "rollover_day")
 	#backups made on the rollover day are kept until they reach the maximum age, others until they reach the rollover age
 	#the day is computed on the date recorded in the backup (in UTC) so the result does not depend on the server timezone
-	age = max_age if backup_date.strftime("%a") == rollover_day else min(rollover_age, max_age)
+	age = config.BACKUP_MAX_AGE if backup_date.strftime("%a") == config.BACKUP_ROLLOVER_DAY else min(config.BACKUP_ROLLOVER_AGE, config.BACKUP_MAX_AGE)
 	return backup_date + datetime.timedelta(seconds=age)
 
 #list all backups with their information
@@ -136,7 +133,7 @@ async def cleanup():
 
 #start the backup cleanup scheduler
 def start_backups_cleanup():
-	cron = config.config.get("backups", "cleanup_cron_expression")
+	cron = config.BACKUP_CLEANUP_CRON_EXPRESSION
 	scheduler = AsyncIOScheduler()
 	trigger = CronTrigger.from_crontab(cron)
 
