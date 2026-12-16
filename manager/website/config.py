@@ -40,15 +40,12 @@ DATABASE_PASSWORD = os.getenv("DATABASE_PASSWORD", "root")
 
 BACKUPS_STORAGE_PATH = os.getenv("BACKUPS_STORAGE_PATH", "/tmp/backups")
 BACKUP_CRON_EXPRESSION = os.getenv("BACKUP_CRON_EXPRESSION", "0 3 * * *")
-TEMPORARY_BACKUP_FILE_PATH = "/tmp/restore.zip"
-
 RESTORE_STEPS = [
 	"Deleting current database...",
 	"Creating new database...",
 	"Importing database...",
 	"Deleting current data...",
 	"Importing data...",
-	"Deleting temporary file...",
 	"Application restored successfully"
 ]
 

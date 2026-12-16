@@ -4,6 +4,8 @@ import logging
 import re
 import uuid
 import asyncio
+import shutil
+import tempfile
 import pymysql
 import helpers
 import aiodocker
@@ -184,34 +186,43 @@ class ApplicationRestore(helpers.AuthenticatedRequestHandler):
 		restore_file = self.get_argument("file", "")
 
 		if tasks.tasks["restore"] is None:
+			#validate before reserving the task or staging an archive
+			if restore_type not in ("file", "backup"):
+				self.set_status(400)
+				self.write({"error": "Invalid restore type"})
+				return
+			if restore_type == "backup" and not regexp_backup_id.fullmatch(restore_file):
+				self.set_status(400)
+				self.write({"error": "Invalid characters in backup file name"})
+				return
+			if restore_type == "file" and not self.request.files.get("file"):
+				self.set_status(400)
+				self.write({"error": "A backup archive is required"})
+				return
+
 			#create task
 			tasks.tasks["restore"] = {"id" : id}
-			#optional backup data sha1
-			with open(config.TEMPORARY_BACKUP_FILE_PATH, "wb") as backup_file:
-				#for database file, store file in temporary folder
+			staging = None
+			try:
+				staging = tempfile.TemporaryDirectory(prefix="restore-")
+				staged_file = os.path.join(staging.name, "backup.zip")
 				if restore_type == "file":
-					backup_file.write(self.request.files["file"][0]["body"])
-				#for backup file, retrieve file on backup server
-				if restore_type == "backup":
-					if not regexp_backup_id.match(restore_file):
-						self.set_status(400)
-						self.write({"error" : "Invalid characters in backup file name"})
-						self.finish()
-						return
-					with open(f"{config.BACKUPS_STORAGE_PATH}/{restore_file}", "rb") as source_backup:
-						backup_file.write(source_backup.read())
-
+					with open(staged_file, "wb") as backup_file:
+						backup_file.write(self.request.files["file"][0]["body"])
+				else:
+					shutil.copyfile(os.path.join(config.BACKUPS_STORAGE_PATH, restore_file), staged_file)
 				#terminate http request
-				self.write({"message" : "Restoration started. Watch tasks to get progression of restoration.", "id" : tasks.tasks["restore"]["id"], "steps" : len(config.RESTORE_STEPS)})
+				self.write({"message" : "Restoration started. Watch tasks to get progression of restoration.", "id" : id, "steps" : len(config.RESTORE_STEPS)})
 				self.finish()
 				#run task
 				asyncio.create_task(
-					tasks.do_task(
-						"restore",
-						config.RESTORE_STEPS,
-						config.TEMPORARY_BACKUP_FILE_PATH
-					)
+					tasks.do_task("restore", config.RESTORE_STEPS, staged_file, cleanup=staging.cleanup)
 				)
+			except Exception:
+				if staging is not None:
+					staging.cleanup()
+				tasks.tasks["restore"] = None
+				raise
 		else:
 			self.set_status(403)
 			self.write({"error" : "There is already one application database being restored right now. Please retry in a moment."})
@@ -289,12 +300,7 @@ class ApplicationBackup(helpers.AuthenticatedRequestHandler):
 			self.finish()
 			#run task
 			asyncio.create_task(
-				tasks.do_task(
-					"backup",
-					config.BACKUP_STEPS,
-					"manual",
-					rationale
-				)
+				backups.create_backup("manual", rationale)
 			)
 		else:
 			self.set_status(403)

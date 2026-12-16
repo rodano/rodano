@@ -12,6 +12,12 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 logger = logging.getLogger(__name__)
 
+#run a backup using the same output naming for manual and scheduled tasks
+async def create_backup(backup_type, rationale):
+	date_file = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d-%H-%M-%S-%f")
+	output_file = os.path.abspath(os.path.join(config.BACKUPS_STORAGE_PATH, f"backup_{date_file}.zip"))
+	return await tasks.do_task("backup", config.BACKUP_STEPS, output_file, backup_type, rationale)
+
 #perform a backup
 async def backup():
 	#check if a backup task is already running
@@ -26,12 +32,7 @@ async def backup():
 
 	#run task
 	asyncio.create_task(
-		tasks.do_task(
-			"backup",
-			config.BACKUP_STEPS,
-			"automatic",
-			"Scheduled backup"
-		)
+		create_backup("automatic", "Scheduled backup")
 	)
 
 #start the periodic backup scheduler

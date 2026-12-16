@@ -43,4 +43,19 @@ python server.py
 
 Backups are zip files stored in `BACKUPS_STORAGE_PATH`. Automatic backups are made according to `BACKUP_CRON_EXPRESSION` and are removed by a daily cleanup task once expired, according to the `[backups]` section of `website/config.ini`: by default, they are kept for 7 days, except the ones made on Wednesday, which are kept for 90 days. Manual backups are never removed automatically.
 
+### Standalone scripts
+
+The scripts require Bash, MariaDB client tools, and the standard `tar`, `gzip`, `zip`, and `unzip` utilities. Set the database and `USER_CONTENT` environment variables listed above, then run from the `manager` folder:
+
+```bash
+./scripts/backup.sh /path/to/backup.zip manual "Before maintenance"
+./scripts/restore.sh /path/to/backup.zip
+```
+
+`backup.sh <backup.zip> <type> [rationale]` creates the archive at the exact requested path. Its parent directory must exist and be writable; an existing destination is never overwritten. The archive ID is the output filename without `.zip`. The script does not use `BACKUPS_STORAGE_PATH`: the Python manager chooses that destination for manual and scheduled backups.
+
+Backup working files are stored under `TMPDIR` (default: `/tmp`). Only the ZIP archive is staged in the destination directory.
+
+`restore.sh <backup.zip>` restores the database and/or user content included in the archive and preserves the input file. For a user-content restore, keep the input archive and `TMPDIR` outside `USER_CONTENT`. Restoration replaces the corresponding existing database and user content. Both scripts use unique working directories and clean them up on exit. The manager stages its own restore copy and removes that copy after the task finishes, including failures; stored backups remain untouched.
+
 The backups table of the web interface uses [basic-table](https://github.com/matco/basic-table), whose sources are copied in `website/static/js/basic-table`.
