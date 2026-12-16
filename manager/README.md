@@ -31,8 +31,9 @@ Set the required environment variables:
 - `DATABASE_NAME`: database name (default: `rodano`)
 - `DATABASE_USER`: database user (default: `root`)
 - `DATABASE_PASSWORD`: database password (default: `root`)
-- `BACKUPS_STORAGE_PATH`: backup storage path (default: `/tmp/backups`)
 - `USER_CONTENT`: application user content directory (default: `/tmp/user_content`)
+
+The manager defaults to a local repository at `/tmp/backups`. To use another directory, export `BACKUP_REPOSITORIES=local`, `BACKUP_REPOSITORY_LOCAL_TYPE=local`, and `BACKUP_REPOSITORY_LOCAL_PATH` with the desired path.
 
 Then start the server:
 ```
@@ -41,7 +42,7 @@ python server.py
 
 ## Backups
 
-Backups are ZIP files stored in `BACKUPS_STORAGE_PATH`. Automatic backups are made according to `BACKUP_CRON_EXPRESSION`. By default, they are kept for 7 days, except those made on Wednesday, which are kept for 90 days. Manual backups are never removed automatically.
+Backups are ZIP files stored in the configured repositories. Automatic backups are made according to `BACKUP_CRON_EXPRESSION`. By default, they are kept for 7 days, except those made on Wednesday, which are kept for 90 days. Manual backups are never removed automatically.
 
 To override retention and cleanup, set these variables in the Docker Compose env file or export them before starting the manager directly:
 
@@ -52,6 +53,41 @@ To override retention and cleanup, set these variables in the Docker Compose env
 | `BACKUP_ROLLOVER_AGE` | `604800` (7 days) | Age in seconds for automatic backups made on other days, capped by the maximum age. |
 | `BACKUP_ROLLOVER_DAY` | `Wed` | Weekday whose automatic backups are kept for the maximum age, using a three-letter abbreviation. |
 
+### Backup repositories
+
+Backups can be stored in one local repository, one S3-compatible repository, or both. The **Storage** column shows `Local`, `S3`, or both, and marks unavailable copies or failed transfers. Configure repositories through environment variables passed to the manager container by Docker Compose:
+
+**Local repository (default)**
+- `BACKUP_REPOSITORY_LOCAL_TYPE`: `local` — identifies repository type
+- `BACKUP_REPOSITORY_LOCAL_NAME`: Display name (e.g., "Local storage")
+- `BACKUP_REPOSITORY_LOCAL_PATH`: Path where backups are stored (e.g., `/backups`)
+
+**S3 repository (optional)**
+- `BACKUP_REPOSITORY_OFFSITE_TYPE`: `s3` — identifies repository type
+- `BACKUP_REPOSITORY_OFFSITE_NAME`: Display name (e.g., "Off-site storage")
+- `BACKUP_REPOSITORY_OFFSITE_ENDPOINT_URL`: S3 endpoint URL (leave empty for AWS S3)
+- `BACKUP_REPOSITORY_OFFSITE_REGION`: AWS region (e.g., `us-east-1`)
+- `BACKUP_REPOSITORY_OFFSITE_BUCKET`: S3 bucket name
+- `BACKUP_REPOSITORY_OFFSITE_PREFIX`: Required instance-specific prefix (e.g., `my-study/production/`); use a separate prefix or bucket for each instance
+- `BACKUP_REPOSITORY_OFFSITE_ACCESS_KEY_ID`: AWS access key (optional; SDK chain if absent)
+- `BACKUP_REPOSITORY_OFFSITE_SECRET_ACCESS_KEY`: AWS secret key
+- `BACKUP_REPOSITORY_OFFSITE_SESSION_TOKEN`: Optional session token
+
+Specify active repositories via `BACKUP_REPOSITORIES` (comma-separated IDs). The tracked `.env` enables `local` with `/backups`; set `BACKUP_REPOSITORIES=local,offsite` and fill in the S3 connection settings to enable both. Use `offsite` alone for S3-only storage. Repository IDs are stable lowercase identifiers; names are display labels. Different IDs require matching environment entries in a Compose override.
+
+The tracked `.env` contains empty credential placeholders. Supply production secrets through the hosting environment, an untracked Compose `--env-file`, or Ansible's `rodano_environment` overrides, rather than committing them. Compose explicitly forwards the documented variables; arbitrary host variables are not automatically passed into the container. Both access key and secret key must be provided together. When omitted, boto3 uses its standard credential chain, such as IAM roles; standard AWS environment variables or credential-file mounts require a Compose override to reach the container. Invalid repository configuration prevents startup; credentials are not returned by the backup API.
+
+Grant the S3 identity `s3:ListBucket` scoped to the instance prefix and `s3:GetObject`, `s3:PutObject`, and `s3:DeleteObject` for its objects. Allow `s3:AbortMultipartUpload` for failed multipart transfers. Buckets must already exist. Prefer HTTPS endpoints.
+
+**Repository operations**
+
+1. **Creation and copying**: Create the ZIP locally, then copy it to S3 after a successful backup. In S3-only mode, create the ZIP in a temporary folder, upload it to S3, then remove it; if the upload fails, the backup fails. Archive creation and repository-copy status are reported separately.
+2. **Reconciliation**: At startup and according to `BACKUP_SYNC_CRON_EXPRESSION` (default: `*/15 * * * *`), copy missing local archives to S3. This includes backups created outside the manager. Remote-only archives are preserved, not automatically downloaded.
+3. **Retrieval**: Download and restore prefer the local repository and fall back to S3. Retrieved archives use temporary storage that is cleaned after the operation.
+4. **Outages**: Repository errors appear in the table; unavailable storage is shown as unknown, not empty. Local backups remain usable. Copy failures are retried on the next reconciliation.
+5. **Deletion and retention**: The manager deletes the local ZIP first, then its S3 copy. If a manual deletion fails, the manager reports the error; retry deletion when the repository is available. Automatic expiry uses current metadata, not cached metadata from an unavailable repository. A missing local file alone never deletes its S3 counterpart.
+6. **S3 metadata**: Uploaded objects retain backup type, date, and rationale as object metadata. Remote objects without known backup type/date are preserved from automatic expiry. S3 versioning may retain older versions after deletion; configure bucket lifecycle rules separately to remove noncurrent versions and incomplete multipart uploads.
+
 ### Standalone scripts
 
 The scripts require Bash, MariaDB client tools, and the standard `tar`, `gzip`, `zip`, and `unzip` utilities. Set the database and `USER_CONTENT` environment variables listed above, then run from the `manager` folder:
@@ -61,7 +97,7 @@ The scripts require Bash, MariaDB client tools, and the standard `tar`, `gzip`, 
 ./scripts/restore.sh /path/to/backup.zip
 ```
 
-`backup.sh <backup.zip> <type> [rationale]` creates the archive at the exact requested path. Its parent directory must exist and be writable; an existing destination is never overwritten. The archive ID is the output filename without `.zip`. The script does not use `BACKUPS_STORAGE_PATH`: the Python manager chooses that destination for manual and scheduled backups.
+`backup.sh <backup.zip> <type> [rationale]` creates the archive at the exact requested path. Its parent directory must exist and be writable; an existing destination is never overwritten. The archive ID is the output filename without `.zip`. The Python manager chooses the destination for manual and scheduled backups.
 
 Backup working files are stored under `TMPDIR` (default: `/tmp`). Only the ZIP archive is staged in the destination directory.
 

@@ -2,21 +2,82 @@ import logging
 import uuid
 import asyncio
 import tasks
+import messaging
 import config
 import os
 import datetime
-import configparser
-import zipfile
+import tempfile
+from backup_configuration import load_repositories
+from backup_repositories import RepositoryError
+from backup_storage import BackupStorage
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 logger = logging.getLogger(__name__)
+_storage = None
+_initialization_lock = asyncio.Lock()
+
+async def get_storage():
+	global _storage
+	async with _initialization_lock:
+		if _storage is None:
+			storage = BackupStorage(load_repositories(), get_expiration_date)
+			await storage.initialize()
+			_storage = storage
+	return _storage
+
+async def reconcile():
+	try:
+		await (await get_storage()).reconcile()
+	except Exception:
+		logger.error("Backup repository reconciliation failed; it will be retried")
+
+async def list_backups():
+	return await (await get_storage()).inventory()
+
+async def retrieve(backup_id, destination_path):
+	await (await get_storage()).retrieve(backup_id, destination_path)
+
+async def delete(backup_id):
+	await (await get_storage()).delete(backup_id)
+
+async def start_repository_sync():
+	await get_storage()
+	asyncio.create_task(reconcile())
+	if config.BACKUP_SYNC_CRON_EXPRESSION:
+		scheduler = AsyncIOScheduler()
+		scheduler.add_job(reconcile, CronTrigger.from_crontab(config.BACKUP_SYNC_CRON_EXPRESSION), id="backup_sync", max_instances=1)
+		scheduler.start()
 
 #run a backup using the same output naming for manual and scheduled tasks
 async def create_backup(backup_type, rationale):
 	date_file = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d-%H-%M-%S-%f")
-	output_file = os.path.abspath(os.path.join(config.BACKUPS_STORAGE_PATH, f"backup_{date_file}.zip"))
-	return await tasks.do_task("backup", config.BACKUP_STEPS, output_file, backup_type, rationale)
+	try:
+		storage = await get_storage()
+	except Exception:
+		logger.error("Unable to prepare backup repository storage")
+		task_state = tasks.tasks["backup"]
+		tasks.tasks["backup"] = None
+		if task_state:
+			messaging.broadcast_task_message({"task": "backup", "id": task_state["id"], "end": True, "error": "Unable to prepare backup repository storage."})
+		return False
+	file_name = f"backup_{date_file}.zip"
+	if storage.local:
+		success = await tasks.do_task("backup", config.BACKUP_STEPS, os.path.join(storage.local.path, file_name), backup_type, rationale)
+		if success:
+			await reconcile()
+		return success
+	#without a local repository, the archive only lives in a temporary folder until it is uploaded
+	with tempfile.TemporaryDirectory(prefix="backup-") as directory:
+		output_file = os.path.join(directory, file_name)
+		if not await tasks.do_task("backup", config.BACKUP_STEPS, output_file, backup_type, rationale):
+			return False
+		try:
+			await storage.upload(output_file)
+		except RepositoryError as error:
+			logger.error(f"Unable to upload backup {file_name}: {error}")
+			return False
+	return True
 
 #perform a backup
 async def backup():
@@ -56,27 +117,6 @@ def start_periodic_backups():
 		scheduler.start()
 		logger.info(f"Periodic backup scheduler started with cron expression {cron}")
 
-#read the description file embedded in a backup archive
-#return None if the archive does not contain a valid description
-def read_description(path):
-	with zipfile.ZipFile(path, "r") as zip_file:
-		if "description.ini" not in zip_file.namelist():
-			return None
-		with zip_file.open("description.ini") as description_file:
-			description_content = description_file.read().decode("utf-8")
-
-	#parse ini content, adding a fake DEFAULT section header
-	description = configparser.ConfigParser(interpolation=None)
-	description.read_string("[DEFAULT]\n" + description_content)
-	values = description["DEFAULT"]
-
-	backup_date = values.get("backup.date")
-	return {
-		"type": values.get("backup.type"),
-		"date": datetime.datetime.fromisoformat(backup_date) if backup_date else None,
-		"rationale": values.get("backup.rationale", "").strip('"') or None
-	}
-
 #return the date after which a backup will be deleted by the cleanup task, or None if it is kept forever
 #only automatic backups expire, manual backups are kept forever
 def get_expiration_date(backup_type, backup_date):
@@ -87,49 +127,9 @@ def get_expiration_date(backup_type, backup_date):
 	age = config.BACKUP_MAX_AGE if backup_date.strftime("%a") == config.BACKUP_ROLLOVER_DAY else min(config.BACKUP_ROLLOVER_AGE, config.BACKUP_MAX_AGE)
 	return backup_date + datetime.timedelta(seconds=age)
 
-#list all backups with their information
-def list_backups():
-	backups = []
-	with os.scandir(config.BACKUPS_STORAGE_PATH) as it:
-		for entry in it:
-			if not entry.is_file():
-				continue
-			stat = entry.stat()
-			backup = {
-				"id": entry.name,
-				"size": stat.st_size,
-				"date": datetime.datetime.fromtimestamp(stat.st_mtime, datetime.timezone.utc),
-				"type": None,
-				"rationale": None,
-				"expiration_date": None
-			}
-			if entry.name.endswith(".zip"):
-				try:
-					description = read_description(entry.path)
-				except Exception as e:
-					logger.warning(f"Unable to read description of backup {entry.name}: {e}")
-					description = None
-				if description:
-					backup["type"] = description["type"]
-					backup["rationale"] = description["rationale"]
-					if description["date"]:
-						backup["date"] = description["date"]
-					backup["expiration_date"] = get_expiration_date(description["type"], description["date"])
-			backups.append(backup)
-	backups.sort(key=lambda b: b["date"], reverse=True)
-	return backups
-
 #cleanup expired backups
 async def cleanup():
-	now = datetime.datetime.now(datetime.timezone.utc)
-	for backup in list_backups():
-		expiration_date = backup["expiration_date"]
-		if expiration_date is not None and expiration_date <= now:
-			logger.info(f"Removing expired backup file {backup['id']}")
-			try:
-				os.unlink(os.path.join(config.BACKUPS_STORAGE_PATH, backup["id"]))
-			except Exception:
-				logger.exception(f"Unable to remove expired backup file {backup['id']}")
+	await (await get_storage()).cleanup()
 
 #start the backup cleanup scheduler
 def start_backups_cleanup():

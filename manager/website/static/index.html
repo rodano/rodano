@@ -247,7 +247,14 @@
 
 			<section>
 				<h3>Backup & Restore</h3>
-				<div id="application_backups"></div>
+				<p id="backup_repository_status" role="status" aria-live="polite"></p>
+				<div
+					id="application_backups"
+					role="region"
+					aria-label="Backups"
+					tabindex="0"
+					style="overflow-x: auto;"
+				></div>
 				<p id="application_running_warning" class="warning">The application must be stopped to restore a backup</p>
 				<a id="application_backup" href="#action=backup" class="button">Backup</a>
 				<a id="application_reset" href="#action=reset" class="button" style="display: none;">Reset</a>

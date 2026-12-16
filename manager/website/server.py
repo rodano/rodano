@@ -29,6 +29,7 @@ url_pattern.extend([
 application = tornado.web.Application(url_pattern, debug=config.DEBUG)
 
 async def main():
+	await backups.start_repository_sync()
 	await config.discover_compose_environment()
 
 	#allow files of 500M to be uploaded

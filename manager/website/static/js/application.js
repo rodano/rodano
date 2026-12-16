@@ -15,6 +15,15 @@ const UNKNOWN_APPLICATION = Object.freeze({
 const application = Object.assign({}, UNKNOWN_APPLICATION);
 
 let backups_table;
+let backups_loading = false;
+let previous_backup_rows;
+
+function backup_status(message) {
+	const status = document.getElementById('backup_repository_status');
+	if(status.textContent !== message) {
+		status.textContent = message;
+	}
+}
 
 function update_application() {
 	document.querySelector('main').style.display = 'block';
@@ -89,7 +98,8 @@ function download_backup(event) {
 			else {
 				location.href = url;
 			}
-		});
+		})
+		.catch(error => backup_status(error.message));
 }
 
 function format_size(size) {
@@ -104,18 +114,28 @@ function format_size(size) {
 }
 
 //the table does not support null values, and its filter only works on string values
-function backup_to_row(backup) {
+function backup_to_row(backup, repositories) {
+	const storage = repositories.flatMap(repository => {
+		const state = backup.repositories[repository.id];
+		if(state === 'missing') {
+			return [];
+		}
+		const label = repository.type === 's3' ? 'S3' : 'Local';
+		const detail = {unknown: 'unknown', copying: 'copying', error: 'copy failed'}[state] ?? 'unknown';
+		return [state === 'present' ? label : `${label} (${detail})`];
+	});
 	return {
 		id: backup.id,
 		date: backup.date,
 		type: backup.type ?? '',
 		rationale: backup.rationale ?? '',
 		size: backup.size,
-		expiration_date: backup.expiration_date ?? ''
+		available: backup.available,
+		storage: storage.join(', ') || 'Unavailable'
 	};
 }
 
-function update_backups(rows) {
+function update_backups(rows, refresh) {
 	if(!backups_table) {
 		backups_table = new Table({
 			container: document.getElementById('application_backups'),
@@ -124,7 +144,10 @@ function update_backups(rows) {
 					label: 'Backup',
 					data: 'id',
 					type: Table.DataType.STRING,
-					render: value => {
+					render: (value, record) => {
+						if(!record.available) {
+							return document.createTextNode(value);
+						}
 						const link = document.createFullElement('a', {href: `${api_base_url}/backups/${encodeURIComponent(value)}`}, value);
 						link.addEventListener('click', download_backup);
 						return link;
@@ -134,14 +157,14 @@ function update_backups(rows) {
 				{label: 'Type', data: 'type', type: Table.DataType.STRING, width: 110},
 				{label: 'Rationale', data: 'rationale', type: Table.DataType.STRING},
 				{label: 'Size', data: 'size', type: Table.DataType.NUMBER, render: format_size, width: 90},
-				{label: 'Expiration', data: 'expiration_date', type: Table.DataType.DATE, render: value => value ? value.toFullDisplay() : 'Never', width: 170},
+				{label: 'Storage', data: 'storage', type: Table.DataType.STRING, width: 170},
 				{
 					label: 'Actions',
 					unsortable: true,
 					render: (_, record) => {
 						const container = document.createElement('span');
 						const restore_button = document.createFullElement('button', {title: 'The application must be stopped to restore a backup'}, 'Restore');
-						if(application.running) {
+						if(application.running || !record.available) {
 							restore_button.setAttribute('disabled', 'disabled');
 						}
 						else {
@@ -155,11 +178,17 @@ function update_backups(rows) {
 						const button = document.createFullElement('button', {style: 'margin-left: 0.3rem;'}, 'Delete');
 						button.addEventListener('click', event => {
 							event.stop();
-							UI.Confirm(`Delete backup "${record.id}"? This action cannot be undone.`, 'Delete', 'Cancel')
+							UI.Confirm(`Delete backup "${record.id}" from all repositories? This action cannot be undone.`, 'Delete', 'Cancel')
 								.then(confirmed => {
 									if(confirmed) {
 										Fetch(`${api_base_url}/backups/${encodeURIComponent(record.id)}`, {method: 'DELETE'})
-											.then(() => update_backups(backups_table.datasource.data.filter(r => r.id !== record.id)));
+											.then(result => {
+												refresh();
+												if(result) {
+													backup_status(result.message);
+												}
+											})
+											.catch(() => backup_status('Unable to confirm backup deletion. Try again.'));
 									}
 								});
 						});
@@ -179,9 +208,25 @@ function update_backups(rows) {
 
 const ApplicationManager = {
 	UpdateBackups: function() {
-		Fetch(`${api_base_url}/backups`)
-			.then(backups => update_backups(backups.map(backup_to_row)))
-			.catch(() => update_backups([]));
+		if(backups_loading) {
+			return;
+		}
+		backups_loading = true;
+		Fetch(`${api_base_url}/backups`, {'managed-error': [503]})
+			.then(result => {
+				if(!result) {
+					return;
+				}
+				const rows = result.backups.map(backup => backup_to_row(backup, result.repositories));
+				const snapshot = JSON.stringify(rows);
+				if(!backups_table || snapshot !== previous_backup_rows) {
+					update_backups(rows, ApplicationManager.UpdateBackups);
+					previous_backup_rows = snapshot;
+				}
+				backup_status(result.errors.join(' '));
+			})
+			.catch(() => backup_status('Unable to refresh backup availability. Previous results may be outdated.'))
+			.finally(() => backups_loading = false);
 	},
 	Update: function() {
 		Fetch(`${api_base_url}/info`, {'managed-error': [500, 503]})
@@ -211,6 +256,11 @@ const ApplicationManager = {
 		});
 
 		ApplicationManager.Update();
+		setInterval(() => {
+			if(!document.hidden && !document.getElementById('token').open) {
+				ApplicationManager.UpdateBackups();
+			}
+		}, 15000);
 	}
 };
 
