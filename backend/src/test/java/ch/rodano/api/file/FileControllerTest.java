@@ -73,7 +73,7 @@ public class FileControllerTest {
 	private final byte[] content = { 0, 1, -1, 42 };
 
 	@BeforeEach
-	public void setupController() throws Exception {
+	public void setupController() {
 		fileService = mock(FileService.class);
 		rightsService = mock(RightsService.class);
 		final var scopeDAO = mock(ScopeDAOService.class);
