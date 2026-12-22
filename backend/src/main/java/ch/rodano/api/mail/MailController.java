@@ -14,6 +14,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -57,6 +58,7 @@ import ch.rodano.core.utils.UtilsService;
 @Transactional(readOnly = true)
 public class MailController extends AbstractSecuredController {
 	private final MailService mailService;
+	private final JavaMailSenderImpl mailSender;
 	private final MailAttachmentService mailAttachmentService;
 	private final MailAttachmentDAOService mailAttachmentDAOService;
 	private final MailDTOService mailDTOService;
@@ -71,6 +73,7 @@ public class MailController extends AbstractSecuredController {
 		final RoleService roleService,
 		final RightsService rightsService,
 		final MailService mailService,
+		final JavaMailSenderImpl mailSender,
 		final MailAttachmentService mailAttachmentService,
 		final MailAttachmentDAOService mailAttachmentDAOService,
 		final MailDTOService mailDTOService,
@@ -79,11 +82,28 @@ public class MailController extends AbstractSecuredController {
 	) {
 		super(requestContextService, studyService, actorService, roleService, rightsService);
 		this.mailService = mailService;
+		this.mailSender = mailSender;
 		this.mailAttachmentService = mailAttachmentService;
 		this.mailAttachmentDAOService = mailAttachmentDAOService;
 		this.mailDTOService = mailDTOService;
 		this.utilsService = utilsService;
 		this.defaultPageSize = defaultPageSize;
+	}
+
+	@Operation(summary = "Get SMTP configuration", description = "Non-secret SMTP settings, available only to administrators")
+	@GetMapping("smtp-configuration")
+	@ResponseStatus(HttpStatus.OK)
+	public SmtpConfigurationDTO getSmtpConfiguration() {
+		rightsService.checkRightAdmin(currentActor(), currentActiveRoles());
+
+		final var properties = mailSender.getJavaMailProperties();
+		return new SmtpConfigurationDTO(
+			mailSender.getHost(),
+			mailSender.getPort(),
+			Optional.ofNullable(mailSender.getUsername()).orElse(""),
+			Boolean.parseBoolean(String.valueOf(properties.get("mail.smtp.auth"))),
+			Boolean.parseBoolean(String.valueOf(properties.get("mail.smtp.starttls.enable")))
+		);
 	}
 
 	@Operation(summary = "Send mail")

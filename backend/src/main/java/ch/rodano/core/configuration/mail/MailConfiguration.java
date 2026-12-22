@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 /**
@@ -50,7 +49,7 @@ public class MailConfiguration {
 	}
 
 	@Bean
-	public JavaMailSender getJavaMailSender() {
+	public JavaMailSenderImpl getJavaMailSender() {
 		final var sender = new JavaMailSenderImpl();
 
 		sender.setHost(smtpServer);

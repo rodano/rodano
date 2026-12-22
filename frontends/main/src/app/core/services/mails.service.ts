@@ -8,6 +8,7 @@ import {MailSearch} from '../utilities/search/mail-search';
 import {PagedResultMail} from '../model/paged-result-mail';
 import {reviveDates} from '../decorators/revive-dates.decorator';
 import {MailCreation} from '../model/mail-creation';
+import {SmtpConfiguration} from '../model/smtp-configuration';
 import {REQUEST_TIMEOUT} from '../../interceptors/auth.interceptor';
 
 //the backend sends the e-mail synchronously, so this must remain higher than the cumulated SMTP timeouts of the backend
@@ -49,6 +50,10 @@ export class MailsService {
 
 	getAttachmentByPk(mailPk: number, attPk: number): string {
 		return `${this.serviceUrl}/${mailPk}/attachments/${attPk}`;
+	}
+
+	getSmtpConfiguration(): Observable<SmtpConfiguration> {
+		return this.http.get<SmtpConfiguration>(`${this.serviceUrl}/smtp-configuration`);
 	}
 
 	getOrigins(): Observable<string[]> {

@@ -11,6 +11,7 @@ import {NotificationService} from '../services/notification.service';
 import {MailCreation} from '@core/model/mail-creation';
 import {MeService} from '@core/services/me.service';
 import {MailStatus} from '@core/model/mail-status';
+import {SmtpConfiguration} from '@core/model/smtp-configuration';
 
 @Component({
 	templateUrl: './send-test-mail.component.html',
@@ -26,6 +27,7 @@ import {MailStatus} from '@core/model/mail-status';
 export class SendTestMailComponent implements OnInit {
 	readonly error = signal<string | undefined>(undefined);
 	readonly loading = signal(false);
+	readonly smtpConfiguration = signal<SmtpConfiguration | undefined>(undefined);
 	mailForm = new FormGroup({
 		recipient: new FormControl('', [Validators.required]),
 		subject: new FormControl('Test email', [Validators.required]),
@@ -40,7 +42,10 @@ export class SendTestMailComponent implements OnInit {
 	) { }
 
 	ngOnInit() {
-		this.meService.get().subscribe(user => this.mailForm.controls.recipient.setValue(user.email));
+		this.meService.get().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(user => this.mailForm.controls.recipient.setValue(user.email));
+		this.mailService.getSmtpConfiguration().pipe(
+			takeUntilDestroyed(this.destroyRef)
+		).subscribe(configuration => this.smtpConfiguration.set(configuration));
 	}
 
 	sendMail() {
