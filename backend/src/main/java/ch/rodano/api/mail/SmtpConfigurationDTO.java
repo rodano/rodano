@@ -5,6 +5,7 @@ public record SmtpConfigurationDTO(
 	int port,
 	String username,
 	boolean authenticationEnabled,
-	boolean startTlsEnabled
+	boolean startTlsEnabled,
+	String senderEmail
 ) {
 }

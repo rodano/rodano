@@ -11,7 +11,8 @@ import {SendTestMailComponent} from './send-test-mail.component';
 describe('SendTestMailComponent SMTP configuration', () => {
 	let fixture: ComponentFixture<SendTestMailComponent>;
 	const configuration: SmtpConfiguration = {
-		host: 'smtp.example.org', port: 587, username: 'mailer', authenticationEnabled: true, startTlsEnabled: true
+		host: 'smtp.example.org', port: 587, username: 'mailer', authenticationEnabled: true, startTlsEnabled: true,
+		senderEmail: 'sender@example.org'
 	};
 	const getSmtpConfiguration = vi.fn();
 	const send = vi.fn();
@@ -42,7 +43,7 @@ describe('SendTestMailComponent SMTP configuration', () => {
 		const settings = element.querySelector('dl')!;
 		const form = element.querySelector('form')!;
 		expect(Array.from(settings.querySelectorAll('dd'), value => value.textContent?.trim())).toEqual([
-			'smtp.example.org', '587', 'mailer', 'Enabled', 'Enabled'
+			'smtp.example.org', '587', 'mailer', 'Enabled', 'Enabled', 'sender@example.org'
 		]);
 		expect(settings.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 		expect(settings.textContent).not.toContain('Password');

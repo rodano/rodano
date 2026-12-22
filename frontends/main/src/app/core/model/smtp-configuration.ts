@@ -14,4 +14,5 @@ export interface SmtpConfiguration {
 	username?: string;
 	authenticationEnabled?: boolean;
 	startTlsEnabled?: boolean;
+	senderEmail?: string;
 }

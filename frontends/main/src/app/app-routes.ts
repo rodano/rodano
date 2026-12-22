@@ -103,7 +103,7 @@ export default [
 	},
 	{
 		path: 'send-test-mail',
-		title: 'Send test mail',
+		title: 'Email configuration and testing',
 		canActivate: [adminGuard],
 		loadComponent: () => import('./send-test-mail/send-test-mail.component').then(m => m.SendTestMailComponent)
 	},

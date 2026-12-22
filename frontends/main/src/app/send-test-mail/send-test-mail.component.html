@@ -1,5 +1,5 @@
 <div class="centered">
-	<h1>Email management</h1>
+	<h1>Email configuration and testing</h1>
 	<h2>SMTP configuration</h2>
 	@if (smtpConfiguration(); as smtp) {
 		<dl>
@@ -13,6 +13,8 @@
 			<dd>{{ smtp.authenticationEnabled ? 'Enabled' : 'Disabled' }}</dd>
 			<dt>STARTTLS</dt>
 			<dd>{{ smtp.startTlsEnabled ? 'Enabled' : 'Disabled' }}</dd>
+			<dt>Sender email</dt>
+			<dd>{{ smtp.senderEmail }}</dd>
 		</dl>
 	}
 	<h2>Send test email</h2>

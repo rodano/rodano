@@ -102,7 +102,8 @@ public class MailController extends AbstractSecuredController {
 			mailSender.getPort(),
 			Optional.ofNullable(mailSender.getUsername()).orElse(""),
 			Boolean.parseBoolean(String.valueOf(properties.get("mail.smtp.auth"))),
-			Boolean.parseBoolean(String.valueOf(properties.get("mail.smtp.starttls.enable")))
+			Boolean.parseBoolean(String.valueOf(properties.get("mail.smtp.starttls.enable"))),
+			studyService.getStudy().getEmail()
 		);
 	}
 
