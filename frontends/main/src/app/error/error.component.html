@@ -5,8 +5,8 @@
 	<h1>Not found</h1>
 	<p>Unable to find the requested page. <a href="/">Please click here to go back home.</a></p>
 } @else if (context() === ErrorContext.FORBIDDEN) {
-	<h1>Forbidden</h1>
-	<p>You do not have the right to access this content. <a href="/">Please click here to go back home.</a></p>
+	<h1>Access denied</h1>
+	<p>You don’t have permission to access this page. <a href="/">Go back home</a></p>
 } @else {
 	<h1>Error</h1>
 	<p>Unexpected error. <a href="/">Please click here to go back home.</a></p>

@@ -4,6 +4,7 @@ import {ChangePasswordContext} from './change-password/change-password-context';
 import {CRF_PATH} from './crf/crf-routes';
 import {ErrorContext} from './error/error-context';
 import {AuthGuard} from './guards/authentication.guard';
+import {adminGuard} from './guards/admin.guard';
 import {EproEnabledGuard} from './guards/epro-enabled.guard';
 import {LoginGuard} from './guards/login.guard';
 import {CMSLayoutResolver} from './resolvers/cms-layout-resolver';
@@ -66,7 +67,8 @@ export default [
 	{
 		path: 'robots',
 		title: 'Robots',
-		canActivate: [AuthGuard],
+		canActivate: [adminGuard],
+		canActivateChild: [adminGuard],
 		loadChildren: () => import('./robot/robot-routes')
 	},
 	{
@@ -102,7 +104,7 @@ export default [
 	{
 		path: 'send-test-mail',
 		title: 'Send test mail',
-		canActivate: [AuthGuard],
+		canActivate: [adminGuard],
 		loadComponent: () => import('./send-test-mail/send-test-mail.component').then(m => m.SendTestMailComponent)
 	},
 	{
@@ -153,7 +155,8 @@ export default [
 	{
 		path: 'administration',
 		title: 'Administration',
-		canActivate: [AuthGuard],
+		canActivate: [adminGuard],
+		canActivateChild: [adminGuard],
 		loadChildren: () => import('./administration/administration-routes')
 	},
 	{
