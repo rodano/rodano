@@ -162,11 +162,12 @@ services:
       MAGIC_TOKEN: ${MANAGER_MAGIC_TOKEN}
       DEBUG: ${DEBUG:-false}
       USER_CONTENT: /user_content
-      BACKUP_CRON_EXPRESSION: "0 3 * * *"
+      BACKUP_CRON_EXPRESSION:
       BACKUP_CLEANUP_CRON_EXPRESSION:
       BACKUP_MAX_AGE:
       BACKUP_ROLLOVER_AGE:
       BACKUP_ROLLOVER_DAY:
+      #the local repository is the backups volume, set an empty value to store backups in S3 only
       BACKUP_LOCAL_PATH: ${BACKUP_LOCAL_PATH-/backups}
       BACKUP_S3_ENDPOINT_URL:
       BACKUP_S3_REGION:

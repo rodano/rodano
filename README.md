@@ -26,6 +26,8 @@ Then, edit the file `.env` at the root of this repository to configure the follo
 
 The `.env` file is tracked by Git; do not commit your study path or secrets.
 
+Optional settings, such as the SMTP server or the S3 backup storage, appear as commented examples in `.env`: uncomment them to override their default value. The applications define these defaults, except for the values that depend on the Docker Compose services (e.g. the bundled `smtp` service or the `backups` volume), which are defined in `docker-compose.yml`.
+
 ### Quick test with the embedded test configuration
 
 The default values of the `.env` file run the test study embedded in this repository (`STUDY_PATH=./backend/src/main/resources/config`) with the `dev` images. No configuration is required: just follow the steps in [Use](#use).

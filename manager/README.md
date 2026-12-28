@@ -57,11 +57,11 @@ To override retention and cleanup, set these variables in the Docker Compose env
 
 Backups are stored in a local repository, an S3-compatible repository, or both. The **Storage** column of the backups table shows where each backup is available.
 
-The local repository is enabled when `BACKUP_LOCAL_PATH` is set, and the S3 repository when `BACKUP_S3_BUCKET` is set. The tracked `.env` enables only the local repository. Leave `BACKUP_LOCAL_PATH` empty to store backups in S3 only.
+The local repository is enabled when `BACKUP_LOCAL_PATH` is set, and the S3 repository when `BACKUP_S3_BUCKET` is set. By default, Docker Compose enables only the local repository. To also copy backups to S3, uncomment the `BACKUP_S3_*` examples in `.env`; to store backups in S3 only, also set an empty `BACKUP_LOCAL_PATH`.
 
 | Variable | Description |
 |---|---|
-| `BACKUP_LOCAL_PATH` | Storage path in the container (default: `/backups`, the `backups` volume) |
+| `BACKUP_LOCAL_PATH` | Storage path in the container (default with Docker Compose: `/backups`, the `backups` volume) |
 | `BACKUP_S3_ENDPOINT_URL` | S3 endpoint URL; leave empty for AWS S3 |
 | `BACKUP_S3_REGION` | Region, e.g. `eu-central-1` |
 | `BACKUP_S3_BUCKET` | Existing bucket name |
