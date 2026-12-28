@@ -4,7 +4,6 @@ import logging
 import re
 import uuid
 import asyncio
-import shutil
 import tempfile
 import pymysql
 import helpers
@@ -14,12 +13,12 @@ import tasks
 import tornado
 import config
 import backups
+from backup_repositories import BACKUP_ID
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 logger = logging.getLogger(__name__)
 regexp_backup_rationale = re.compile(r'^[A-Za-z0-9-_ ]+$')
-regexp_backup_id = re.compile(r'^[A-Za-z0-9-_]+\.zip$')
 
 async def get_container_image_info(docker_client, container_name):
 	#return a dict with the image "digest" (as published on the registry, without the "sha256:" prefix)
@@ -101,18 +100,12 @@ class ApplicationInfo(helpers.AuthenticatedRequestHandler):
 		self.write(json.dumps(application, cls=helpers.JSONCustomEncoder))
 
 class ApplicationBackups(helpers.AuthenticatedRequestHandler):
-	def get(self):
+	async def get(self):
 		try:
-			#ensure the backup path exists
-			if not os.path.exists(config.BACKUPS_STORAGE_PATH):
-				self.set_status(500)
-				self.write({"error" : f"Backup path {config.BACKUPS_STORAGE_PATH} does not exist."})
-				return
-
-			self.write(json.dumps(backups.list_backups(), cls=helpers.JSONCustomEncoder))
-		except Exception as e:
-			self.set_status(500)
-			self.write({"error" : f"Unable to retrieve backups: {str(e)}."})
+			self.write(json.dumps(await backups.list_backups(), cls=helpers.JSONCustomEncoder))
+		except Exception:
+			self.set_status(503)
+			self.write({"error" : "Unable to retrieve backup repository inventory."})
 
 class ApplicationUsers(helpers.AuthenticatedRequestHandler):
 	def get(self):
@@ -179,7 +172,7 @@ class ApplicationReset(helpers.AuthenticatedRequestHandler):
 
 #application restore
 class ApplicationRestore(helpers.AuthenticatedRequestHandler):
-	def post(self):
+	async def post(self):
 		#retrieve parameters
 		id = self.get_argument("id", str(uuid.uuid1()))
 		restore_type = self.get_argument("type", "")
@@ -191,7 +184,7 @@ class ApplicationRestore(helpers.AuthenticatedRequestHandler):
 				self.set_status(400)
 				self.write({"error": "Invalid restore type"})
 				return
-			if restore_type == "backup" and not regexp_backup_id.fullmatch(restore_file):
+			if restore_type == "backup" and not BACKUP_ID.fullmatch(restore_file):
 				self.set_status(400)
 				self.write({"error": "Invalid characters in backup file name"})
 				return
@@ -203,6 +196,7 @@ class ApplicationRestore(helpers.AuthenticatedRequestHandler):
 			#create task
 			tasks.tasks["restore"] = {"id" : id}
 			staging = None
+			started = False
 			try:
 				staging = tempfile.TemporaryDirectory(prefix="restore-")
 				staged_file = os.path.join(staging.name, "backup.zip")
@@ -210,7 +204,7 @@ class ApplicationRestore(helpers.AuthenticatedRequestHandler):
 					with open(staged_file, "wb") as backup_file:
 						backup_file.write(self.request.files["file"][0]["body"])
 				else:
-					shutil.copyfile(os.path.join(config.BACKUPS_STORAGE_PATH, restore_file), staged_file)
+					await backups.retrieve(restore_file, staged_file)
 				#terminate http request
 				self.write({"message" : "Restoration started. Watch tasks to get progression of restoration.", "id" : id, "steps" : len(config.RESTORE_STEPS)})
 				self.finish()
@@ -218,11 +212,15 @@ class ApplicationRestore(helpers.AuthenticatedRequestHandler):
 				asyncio.create_task(
 					tasks.do_task("restore", config.RESTORE_STEPS, staged_file, cleanup=staging.cleanup)
 				)
-			except Exception:
-				if staging is not None:
-					staging.cleanup()
-				tasks.tasks["restore"] = None
-				raise
+				started = True
+			except backups.RepositoryError:
+				self.set_status(503)
+				self.write({"error": "Unable to prepare restore archive; its repositories may be unavailable."})
+			finally:
+				if not started:
+					tasks.tasks["restore"] = None
+					if staging is not None:
+						staging.cleanup()
 		else:
 			self.set_status(403)
 			self.write({"error" : "There is already one application database being restored right now. Please retry in a moment."})
@@ -257,33 +255,26 @@ class ApplicationControl(helpers.AuthenticatedRequestHandler):
 
 #application backup
 class ApplicationBackup(helpers.AuthenticatedRequestHandler):
-	def get(self, backup_id):
+	async def get(self, backup_id):
+		if not BACKUP_ID.fullmatch(backup_id):
+			self.set_status(400)
+			self.write({"error": "Invalid backup ID"})
+			return
 		try:
-			#ensure the backup path exists
-			if not os.path.exists(config.BACKUPS_STORAGE_PATH):
-				self.set_status(500)
-				self.write({"error" : f"Backup path {config.BACKUPS_STORAGE_PATH} does not exist."})
-				return
-
-			backup_file_path = os.path.join(config.BACKUPS_STORAGE_PATH, backup_id)
-			if not os.path.isfile(backup_file_path):
-				self.set_status(404)
-				self.write({"error" : f"Backup file {backup_id} does not exist."})
-				return
-
-			#send the backup file
-			self.set_header("Content-Type", "application/zip")
-			self.set_header("Content-Disposition", f'attachment; filename="{backup_id}"')
-			with open(backup_file_path, "rb") as backup_file:
-				while True:
-					data = backup_file.read(4096)
-					if not data:
-						break
-					self.write(data)
-			self.finish()
-		except Exception as e:
-			self.set_status(500)
-			self.write({"error" : f"Unable to retrieve backups: {str(e)}."})
+			with tempfile.TemporaryDirectory(prefix="download-") as staging:
+				backup_file_path = os.path.join(staging, "backup.zip")
+				await backups.retrieve(backup_id, backup_file_path)
+				#send the backup file
+				self.set_header("Content-Type", "application/zip")
+				self.set_header("Content-Disposition", f'attachment; filename="{backup_id}"')
+				with open(backup_file_path, "rb") as backup_file:
+					while data := await asyncio.to_thread(backup_file.read, 256 * 1024):
+						self.write(data)
+						await self.flush()
+				self.finish()
+		except backups.RepositoryError:
+			self.set_status(503)
+			self.write({"error" : "Backup is absent or its repositories are unavailable."})
 
 	def post(self):
 		#retrieve and check parameters
@@ -307,25 +298,18 @@ class ApplicationBackup(helpers.AuthenticatedRequestHandler):
 			self.write({"error" : "There is already one backup launched on one application right now. Please retry in a moment."})
 			self.finish()
 
-	def delete(self, backup_id):
+	async def delete(self, backup_id):
+		if not BACKUP_ID.fullmatch(backup_id):
+			self.set_status(400)
+			self.write({"error": "Invalid backup ID"})
+			return
 		try:
-			#ensure the backup path exists
-			if not os.path.exists(config.BACKUPS_STORAGE_PATH):
-				self.set_status(500)
-				self.write({"error" : f"Backup path {config.BACKUPS_STORAGE_PATH} does not exist."})
-				return
-
-			backup_file_path = os.path.join(config.BACKUPS_STORAGE_PATH, backup_id)
-			if not os.path.isfile(backup_file_path):
-				self.set_status(404)
-				self.write({"error" : f"Backup file {backup_id} does not exist."})
-				return
-
-			os.remove(backup_file_path)
-			self.write({"message" : f"Backup file {backup_id} deleted successfully."})
-		except Exception as e:
-			self.set_status(500)
-			self.write({"error" : f"Unable to delete backup: {str(e)}."})
+			await backups.delete(backup_id)
+		except backups.RepositoryError as error:
+			self.set_status(503)
+			self.write({"error": f"{error}. Some copies may remain. Try deleting again."})
+		else:
+			self.write({"message": "Backup deleted from all repositories."})
 
 #send log in web socket
 async def stream_logs():
