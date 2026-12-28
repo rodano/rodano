@@ -89,7 +89,8 @@ function download_backup(event) {
 			else {
 				location.href = url;
 			}
-		});
+		})
+		.catch(error => UI.Notify(error.message, {tag: 'error', icon: 'images/notifications/error.png'}));
 }
 
 function format_size(size) {

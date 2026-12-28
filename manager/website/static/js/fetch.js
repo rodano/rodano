@@ -10,6 +10,9 @@ async function FetchFile(resource, options = {}) {
 	options.headers = {...build_authorization_header(), ...options.headers};
 
 	const response = await fetch(resource, options);
+	if(!response.ok) {
+		throw new Error('Unable to download file');
+	}
 	let filename = response.headers.get('Content-Disposition')?.split('filename=')[1] ?? 'download';
 	filename = filename.replaceAll(/["']+/g, '');
 	return new File([await response.blob()], filename);

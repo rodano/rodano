@@ -44,8 +44,11 @@ export const Restore = {
 			body.append('type', type);
 			body.append('file', file);
 			//send data
-			Fetch(`${api_base_url}/restore`, {'method': 'POST', body, 'managed-error': [500]})
+			Fetch(`${api_base_url}/restore`, {'method': 'POST', body, 'managed-error': [400, 403, 413, 500]})
 				.then(response => {
+					if(!response) {
+						throw new Error('Unable to start restoration.');
+					}
 					restore_progress.max = response.steps;
 				})
 				.catch(response => {
@@ -53,7 +56,7 @@ export const Restore = {
 						restore_error.textContent = 'File is too large';
 					}
 					else {
-						restore_error.textContent = response.body.error;
+						restore_error.textContent = response.body?.error ?? 'Unable to start restoration.';
 					}
 					//restore form ui
 					restore_storage.enable();
@@ -126,12 +129,15 @@ export const Restore = {
 		document.getElementById('restore_prod_warning').style.display = application.environment === 'PROD' ? 'block' : 'none';
 		Fetch(`${api_base_url}/backups`, {'managed-error': [500]})
 			.then(response => {
+				if(!response) {
+					return;
+				}
 				const select = document.getElementById('restore_storage')['file'];
 				select.fill(response.map(backup => backup.id), true);
 				select.value = backup ?? '';
 			})
 			.catch(response => {
-				restore_error.textContent = response.body.error;
+				restore_error.textContent = response.body?.error ?? 'Unable to load available backups.';
 			})
 			.finally(() => restore_storage_loading.style.visibility = 'hidden');
 		restore_storage_loading.style.visibility = 'visible';
