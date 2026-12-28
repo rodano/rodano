@@ -160,6 +160,7 @@ services:
       DATABASE_NAME: rodano
       BASE_URL_PATH: /manager/
       MAGIC_TOKEN: ${MANAGER_MAGIC_TOKEN}
+      DEBUG: ${DEBUG:-false}
       USER_CONTENT: /user_content
       BACKUPS_STORAGE_PATH: /backups
       BACKUP_CRON_EXPRESSION: "0 3 * * *"
