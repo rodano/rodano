@@ -2,6 +2,7 @@ import asyncio
 import configparser
 import datetime
 import json
+import logging
 import os
 import re
 import shutil
@@ -11,9 +12,18 @@ from abc import ABC, abstractmethod
 
 BACKUP_ID = re.compile(r"[A-Za-z0-9_-]+\.zip")
 
+logger = logging.getLogger(__name__)
+
 
 class RepositoryError(Exception):
 	"""A repository failure safe to display without exposing connection details."""
+
+
+def describe_error(error):
+	"""Return the error type, and the S3 error code if any, without connection details."""
+	response = getattr(error, "response", None)
+	code = response.get("Error", {}).get("Code") if isinstance(response, dict) else None
+	return f"{type(error).__name__} {code}" if code else type(error).__name__
 
 
 def validate_id(backup_id):
@@ -60,8 +70,9 @@ class BackupRepository(ABC):
 					raise
 		except RepositoryError:
 			raise
-		except Exception:
-			raise RepositoryError(f"Unable to {operation} backups in repository {self.id}") from None
+		except Exception as error:
+			logger.exception("Unable to %s backups in repository %s", operation, self.id)
+			raise RepositoryError(f"Unable to {operation} backups in repository {self.id} ({describe_error(error)})") from error
 
 	@abstractmethod
 	async def list(self):

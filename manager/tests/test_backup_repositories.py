@@ -7,6 +7,8 @@ import unittest
 from unittest.mock import Mock
 import zipfile
 
+from botocore.exceptions import ClientError
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "website"))
 from backup_configuration import load_repositories
 from backup_repositories import LocalRepository, RepositoryError, S3Repository
@@ -116,6 +118,15 @@ class RepositoryTests(unittest.IsolatedAsyncioTestCase):
 
 	async def test_s3_errors_are_not_reported_as_empty_inventory_or_leaked(self):
 		self.client.get_paginator.side_effect = RuntimeError("credentials-secret")
-		with self.assertRaises(RepositoryError) as error:
+		with self.assertRaises(RepositoryError) as error, self.assertLogs("backup_repositories", "ERROR") as logs:
 			await self.remote.list()
 		self.assertNotIn("credentials-secret", str(error.exception))
+		self.assertIn("(RuntimeError)", str(error.exception))
+		self.assertIn("credentials-secret", "\n".join(logs.output))
+
+	async def test_s3_error_code_is_reported(self):
+		self.client.get_paginator.side_effect = ClientError({"Error": {"Code": "AccessDenied", "Message": "https://s3.example.com"}}, "ListObjectsV2")
+		with self.assertRaises(RepositoryError) as error, self.assertLogs("backup_repositories", "ERROR"):
+			await self.remote.list()
+		self.assertIn("(ClientError AccessDenied)", str(error.exception))
+		self.assertNotIn("s3.example.com", str(error.exception))
