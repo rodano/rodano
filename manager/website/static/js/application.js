@@ -111,8 +111,7 @@ function backup_to_row(backup) {
 		date: backup.date,
 		type: backup.type ?? '',
 		rationale: backup.rationale ?? '',
-		size: backup.size,
-		expiration_date: backup.expiration_date ?? ''
+		size: backup.size
 	};
 }
 
@@ -135,7 +134,6 @@ function update_backups(rows) {
 				{label: 'Type', data: 'type', type: Table.DataType.STRING, width: 110},
 				{label: 'Rationale', data: 'rationale', type: Table.DataType.STRING},
 				{label: 'Size', data: 'size', type: Table.DataType.NUMBER, render: format_size, width: 90},
-				{label: 'Expiration', data: 'expiration_date', type: Table.DataType.DATE, render: value => value ? value.toFullDisplay() : 'Never', width: 170},
 				{
 					label: 'Actions',
 					unsortable: true,
