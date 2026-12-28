@@ -48,6 +48,18 @@ class TaskTests(unittest.IsolatedAsyncioTestCase):
 		self.assertFalse(await tasks.do_task("backup", ["Done"]))
 		self.assertIn("exit code is 1", self.messages[-1]["error"])
 
+	async def test_finalization_failure_is_reported_before_task_release(self):
+		self.write_script("print('Done')\n")
+		states = []
+		async def finalize():
+			states.append((tasks.tasks["backup"] is not None, any(message.get("end") for message in self.messages)))
+			raise RuntimeError("upload failed")
+		self.assertFalse(await tasks.do_task("backup", ["Done"], finalize=finalize))
+		self.assertEqual(states, [(True, False)])
+		self.assertIsNone(tasks.tasks["backup"])
+		self.assertTrue(self.messages[-1]["end"])
+		self.assertIn("upload failed", self.messages[-1]["error"])
+
 	async def test_verbose_stderr_is_drained_without_deadlock(self):
 		self.write_script("import sys\nsys.stderr.write('x' * 200000)\nprint('Done')\n")
 		self.assertTrue(await asyncio.wait_for(tasks.do_task("backup", ["Done"]), 5))

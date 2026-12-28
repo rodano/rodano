@@ -147,7 +147,7 @@
 					<label>
 						Please enter a rationale for the backup:
 						<br/>
-						<input name="rationale" required="required" style="box-sizing: border-box; width: 100%;"/>
+						<input name="rationale" required="required" maxlength="200" style="box-sizing: border-box; width: 100%;"/>
 					</label>
 				</p>
 
@@ -247,7 +247,8 @@
 
 			<section>
 				<h3>Backup & Restore</h3>
-				<div id="application_backups"></div>
+				<p id="backup_repository_status"></p>
+				<div id="application_backups" style="overflow-x: auto;"></div>
 				<p id="application_running_warning" class="warning">The application must be stopped to restore a backup</p>
 				<a id="application_backup" href="#action=backup" class="button">Backup</a>
 				<a id="application_reset" href="#action=reset" class="button" style="display: none;">Reset</a>

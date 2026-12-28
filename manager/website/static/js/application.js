@@ -16,6 +16,10 @@ const application = Object.assign({}, UNKNOWN_APPLICATION);
 
 let backups_table;
 
+function backup_status(message) {
+	document.getElementById('backup_repository_status').textContent = message;
+}
+
 function update_application() {
 	document.querySelector('main').style.display = 'block';
 	document.getElementById('application_name').textContent = application.name;
@@ -90,7 +94,7 @@ function download_backup(event) {
 				location.href = url;
 			}
 		})
-		.catch(error => UI.Notify(error.message, {tag: 'error', icon: 'images/notifications/error.png'}));
+		.catch(error => backup_status(error.message));
 }
 
 function format_size(size) {
@@ -105,17 +109,27 @@ function format_size(size) {
 }
 
 //the table does not support null values, and its filter only works on string values
-function backup_to_row(backup) {
+function backup_to_row(backup, repositories) {
+	const storage = repositories.flatMap(repository => {
+		const state = backup.repositories[repository.id];
+		if(state === 'missing') {
+			return [];
+		}
+		const label = repository.type === 's3' ? 'S3' : 'Local';
+		return [state === 'present' ? label : `${label} (unknown)`];
+	});
 	return {
 		id: backup.id,
 		date: backup.date,
 		type: backup.type ?? '',
 		rationale: backup.rationale ?? '',
-		size: backup.size
+		size: backup.size,
+		available: backup.available,
+		storage: storage.join(', ') || 'Unavailable'
 	};
 }
 
-function update_backups(rows) {
+function update_backups(rows, refresh) {
 	if(!backups_table) {
 		backups_table = new Table({
 			container: document.getElementById('application_backups'),
@@ -124,7 +138,10 @@ function update_backups(rows) {
 					label: 'Backup',
 					data: 'id',
 					type: Table.DataType.STRING,
-					render: value => {
+					render: (value, record) => {
+						if(!record.available) {
+							return document.createTextNode(value);
+						}
 						const link = document.createFullElement('a', {href: `${api_base_url}/backups/${encodeURIComponent(value)}`}, value);
 						link.addEventListener('click', download_backup);
 						return link;
@@ -134,13 +151,14 @@ function update_backups(rows) {
 				{label: 'Type', data: 'type', type: Table.DataType.STRING, width: 110},
 				{label: 'Rationale', data: 'rationale', type: Table.DataType.STRING},
 				{label: 'Size', data: 'size', type: Table.DataType.NUMBER, render: format_size, width: 90},
+				{label: 'Storage', data: 'storage', type: Table.DataType.STRING, width: 170},
 				{
 					label: 'Actions',
 					unsortable: true,
 					render: (_, record) => {
 						const container = document.createElement('span');
 						const restore_button = document.createFullElement('button', {title: 'The application must be stopped to restore a backup'}, 'Restore');
-						if(application.running) {
+						if(application.running || !record.available) {
 							restore_button.setAttribute('disabled', 'disabled');
 						}
 						else {
@@ -154,11 +172,17 @@ function update_backups(rows) {
 						const button = document.createFullElement('button', {style: 'margin-left: 0.3rem;'}, 'Delete');
 						button.addEventListener('click', event => {
 							event.stop();
-							UI.Confirm(`Delete backup "${record.id}"? This action cannot be undone.`, 'Delete', 'Cancel')
+							UI.Confirm(`Delete backup "${record.id}" from all repositories? This action cannot be undone.`, 'Delete', 'Cancel')
 								.then(confirmed => {
 									if(confirmed) {
 										Fetch(`${api_base_url}/backups/${encodeURIComponent(record.id)}`, {method: 'DELETE'})
-											.then(() => update_backups(backups_table.datasource.data.filter(r => r.id !== record.id)));
+											.then(result => {
+												refresh();
+												if(result) {
+													backup_status(result.message);
+												}
+											})
+											.catch(() => backup_status('Unable to confirm backup deletion. Try again.'));
 									}
 								});
 						});
@@ -178,9 +202,15 @@ function update_backups(rows) {
 
 const ApplicationManager = {
 	UpdateBackups: function() {
-		Fetch(`${api_base_url}/backups`)
-			.then(backups => update_backups(backups.map(backup_to_row)))
-			.catch(() => update_backups([]));
+		Fetch(`${api_base_url}/backups`, {'managed-error': [503]})
+			.then(result => {
+				if(!result) {
+					return;
+				}
+				update_backups(result.backups.map(backup => backup_to_row(backup, result.repositories)), ApplicationManager.UpdateBackups);
+				backup_status(result.errors.join(' '));
+			})
+			.catch(() => backup_status('Unable to refresh backup availability. Previous results may be outdated.'));
 	},
 	Update: function() {
 		Fetch(`${api_base_url}/info`, {'managed-error': [500, 503]})

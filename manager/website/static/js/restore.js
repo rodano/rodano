@@ -44,7 +44,7 @@ export const Restore = {
 			body.append('type', type);
 			body.append('file', file);
 			//send data
-			Fetch(`${api_base_url}/restore`, {'method': 'POST', body, 'managed-error': [400, 403, 413, 500]})
+			Fetch(`${api_base_url}/restore`, {'method': 'POST', body, 'managed-error': [400, 403, 413, 500, 503]})
 				.then(response => {
 					if(!response) {
 						throw new Error('Unable to start restoration.');
@@ -127,13 +127,15 @@ export const Restore = {
 		selected_task_id = undefined;
 		//update application ui
 		document.getElementById('restore_prod_warning').style.display = application.environment === 'PROD' ? 'block' : 'none';
-		Fetch(`${api_base_url}/backups`, {'managed-error': [500]})
+		const select = restore_storage['file'];
+		select.fill([], true);
+		Fetch(`${api_base_url}/backups`, {'managed-error': [500, 503]})
 			.then(response => {
 				if(!response) {
 					return;
 				}
-				const select = document.getElementById('restore_storage')['file'];
-				select.fill(response.map(backup => backup.id), true);
+				select.fill(response.backups.filter(backup => backup.available).map(backup => backup.id), true);
+				restore_error.textContent = response.errors.join(' ');
 				select.value = backup ?? '';
 			})
 			.catch(response => {

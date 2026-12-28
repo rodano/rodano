@@ -23,7 +23,7 @@ pip3 install -r requirements.txt
 
 Set the required environment variables:
 - `MAGIC_TOKEN`: authentication token (required)
-- `DEBUG`: enable the debug mode, that allows to perform backup on non production instances (default `false`)
+- `DEBUG`: enable debug mode to allow backups on non-production instances (default `false`)
 - `BACKEND_HOST`: backend host (default: `localhost`)
 - `BACKEND_PORT`: backend port (default: `8080`)
 - `DATABASE_HOST`: database host (default: `localhost`)
@@ -31,8 +31,9 @@ Set the required environment variables:
 - `DATABASE_NAME`: database name (default: `rodano`)
 - `DATABASE_USER`: database user (default: `root`)
 - `DATABASE_PASSWORD`: database password (default: `root`)
-- `BACKUPS_STORAGE_PATH`: backup storage path (default: `/tmp/backups`)
 - `USER_CONTENT`: application user content directory (default: `/tmp/user_content`)
+
+The manager stores backups in `/tmp/backups`. To use another directory, export `BACKUP_LOCAL_PATH` with the desired path.
 
 Then start the server:
 ```
@@ -41,7 +42,7 @@ python server.py
 
 ## Backups
 
-Backups are ZIP files stored in `BACKUPS_STORAGE_PATH`. Automatic backups are made according to `BACKUP_CRON_EXPRESSION`. By default, they are kept for 7 days, except those made on Wednesday, which are kept for 90 days. Manual backups are never removed automatically.
+Backups are ZIP files stored in the configured repositories. Automatic backups are made according to `BACKUP_CRON_EXPRESSION`. By default, they are kept for 7 days, except those made on Wednesday, which are kept for 90 days. Manual backups are never removed automatically.
 
 To override retention and cleanup, set these variables in the Docker Compose env file or export them before starting the manager directly:
 
@@ -52,6 +53,32 @@ To override retention and cleanup, set these variables in the Docker Compose env
 | `BACKUP_ROLLOVER_AGE` | `604800` (7 days) | Age in seconds for automatic backups made on other days, capped by the maximum age. |
 | `BACKUP_ROLLOVER_DAY` | `Wed` | Weekday whose automatic backups are kept for the maximum age, using a three-letter abbreviation. |
 
+### Backup repositories
+
+Backups are stored in a local repository, an S3-compatible repository, or both. The **Storage** column of the backups table shows where each backup is available.
+
+The local repository is enabled when `BACKUP_LOCAL_PATH` is set, and the S3 repository when `BACKUP_S3_BUCKET` is set. The tracked `.env` enables only the local repository. Leave `BACKUP_LOCAL_PATH` empty to store backups in S3 only.
+
+| Variable | Description |
+|---|---|
+| `BACKUP_LOCAL_PATH` | Storage path in the container (default: `/backups`, the `backups` volume) |
+| `BACKUP_S3_ENDPOINT_URL` | S3 endpoint URL; leave empty for AWS S3 |
+| `BACKUP_S3_REGION` | Region, e.g. `eu-central-1` |
+| `BACKUP_S3_BUCKET` | Existing bucket name |
+| `BACKUP_S3_PREFIX` | Required prefix specific to the instance, e.g. `my-study/production/` |
+| `BACKUP_S3_ACCESS_KEY_ID` | Access key; leave empty with the secret key to use the boto3 credential chain (e.g. IAM role) |
+| `BACKUP_S3_SECRET_ACCESS_KEY` | Secret key, required with the access key |
+
+Grant the S3 identity `s3:ListBucket` scoped to the instance prefix and `s3:GetObject`, `s3:PutObject`, and `s3:DeleteObject` for its objects. Allow `s3:AbortMultipartUpload` for failed multipart transfers. Buckets must already exist.
+
+**Repository operations**
+
+- **Creation and copying**: The backup creates the ZIP in the local repository, then copies it to S3 before reporting its result. If the copy fails, the backup reports an error and the ZIP remains available locally; the next backup is copied normally. In S3-only mode, the ZIP is created in a temporary folder, uploaded to S3, then removed. Backups created outside the manager, or before S3 was enabled, are not copied to S3.
+- **Retrieval**: Download and restore prefer the local repository and fall back to S3. Retrieved archives use temporary storage that is cleaned after the operation.
+- **Outages**: Repository errors appear in the table; unavailable storage is shown as unknown, not empty. Local backups remain usable.
+- **Deletion and retention**: The manager deletes the local ZIP first, then its S3 copy. If a manual deletion fails, the manager reports the error; retry deletion when the repository is available. Automatic expiry uses current metadata, not cached metadata from an unavailable repository. A missing local file alone never deletes its S3 counterpart.
+- **S3 metadata**: Uploaded objects retain backup type, date, and rationale as object metadata. Remote objects without known backup type/date are preserved from automatic expiry. S3 versioning may retain older versions after deletion; configure bucket lifecycle rules separately to remove noncurrent versions and incomplete multipart uploads.
+
 ### Standalone scripts
 
 The scripts require Bash, MariaDB client tools, and the standard `tar`, `gzip`, `zip`, and `unzip` utilities. Set the database and `USER_CONTENT` environment variables listed above, then run from the `manager` folder:
@@ -61,7 +88,7 @@ The scripts require Bash, MariaDB client tools, and the standard `tar`, `gzip`, 
 ./scripts/restore.sh /path/to/backup.zip
 ```
 
-`backup.sh <backup.zip> <type> [rationale]` creates the archive at the exact requested path. Its parent directory must exist and be writable; an existing destination is never overwritten. The archive ID is the output filename without `.zip`. The script does not use `BACKUPS_STORAGE_PATH`: the Python manager chooses that destination for manual and scheduled backups.
+`backup.sh <backup.zip> <type> [rationale]` creates the archive at the exact requested path. Its parent directory must exist and be writable; an existing destination is never overwritten. The archive ID is the output filename without `.zip`. The Python manager chooses the destination for manual and scheduled backups.
 
 Backup working files are stored under `TMPDIR` (default: `/tmp`). Only the ZIP archive is staged in the destination directory.
 

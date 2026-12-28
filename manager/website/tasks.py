@@ -22,7 +22,8 @@ def terminate_process(process):
 	os.killpg(process.pid, signal.SIGTERM)
 
 #execute task relying on an external bash script
-async def do_task(task, steps, *args, cleanup=None):
+#finalize runs after a successful script, while the task is still reserved, so its failure is reported as the task result
+async def do_task(task, steps, *args, cleanup=None, finalize=None):
 	task_state = tasks[task]
 	task_id = task_state["id"]
 	process = None
@@ -70,9 +71,16 @@ async def do_task(task, steps, *args, cleanup=None):
 		await process.wait()
 		await stderr_reader
 		success = success and process.returncode == 0
+		if success and finalize is not None:
+			try:
+				await finalize()
+			except Exception as error:
+				success = False
+				message["error"] = f"Unable to complete {task}: {error}"
+				logger.error(message["error"])
 		if success:
 			message["message"] = f"End of {task}."
-		else:
+		elif "error" not in message:
 			message["error"] = f"Failed to execute {task}. Process exit code is {process.returncode}."
 			if errors:
 				message["details"] = "".join(errors)

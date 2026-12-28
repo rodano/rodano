@@ -2,27 +2,52 @@ import logging
 import uuid
 import asyncio
 import tasks
+import messaging
 import config
-import os
 import datetime
-from backup_repositories import LocalRepository, RepositoryError
+from backup_configuration import load_repositories
+from backup_repositories import RepositoryError
+from backup_storage import BackupStorage
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 logger = logging.getLogger(__name__)
-repository = LocalRepository("local", "Local storage", config.BACKUPS_STORAGE_PATH)
+_storage = None
+_initialization_lock = asyncio.Lock()
+
+async def get_storage():
+	global _storage
+	async with _initialization_lock:
+		if _storage is None:
+			storage = BackupStorage(load_repositories(), get_expiration_date)
+			await storage.initialize()
+			_storage = storage
+	return _storage
+
+async def list_backups():
+	return await (await get_storage()).inventory()
 
 async def retrieve(backup_id, destination_path):
-	await repository.retrieve(backup_id, destination_path)
+	await (await get_storage()).retrieve(backup_id, destination_path)
 
 async def delete(backup_id):
-	await repository.delete(backup_id)
+	await (await get_storage()).delete(backup_id)
 
 #run a backup using the same output naming for manual and scheduled tasks
 async def create_backup(backup_type, rationale):
 	date_file = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d-%H-%M-%S-%f")
-	output_file = os.path.join(repository.path, f"backup_{date_file}.zip")
-	return await tasks.do_task("backup", config.BACKUP_STEPS, output_file, backup_type, rationale)
+	try:
+		storage = await get_storage()
+	except Exception:
+		logger.error("Unable to prepare backup repository storage")
+		task_state = tasks.tasks["backup"]
+		tasks.tasks["backup"] = None
+		if task_state:
+			messaging.broadcast_task_message({"task": "backup", "id": task_state["id"], "end": True, "error": "Unable to prepare backup repository storage."})
+		return False
+	#the archive is copied to the remote repositories before the task ends, so a failed copy is reported as the backup result
+	with storage.staging_path(f"backup_{date_file}.zip") as output_file:
+		return await tasks.do_task("backup", config.BACKUP_STEPS, output_file, backup_type, rationale, finalize=lambda: storage.upload(output_file))
 
 #perform a backup
 async def backup():
@@ -72,25 +97,9 @@ def get_expiration_date(backup_type, backup_date):
 	age = config.BACKUP_MAX_AGE if backup_date.strftime("%a") == config.BACKUP_ROLLOVER_DAY else min(config.BACKUP_ROLLOVER_AGE, config.BACKUP_MAX_AGE)
 	return backup_date + datetime.timedelta(seconds=age)
 
-#list all backups with their information
-async def list_backups():
-	backups = await repository.list()
-	for backup in backups:
-		backup["expiration_date"] = get_expiration_date(backup["type"], backup["date"]) if backup["metadata_date_known"] else None
-	backups.sort(key=lambda b: b["date"], reverse=True)
-	return backups
-
 #cleanup expired backups
 async def cleanup():
-	now = datetime.datetime.now(datetime.timezone.utc)
-	for backup in await list_backups():
-		expiration_date = backup["expiration_date"]
-		if expiration_date is not None and expiration_date <= now:
-			logger.info(f"Removing expired backup file {backup['id']}")
-			try:
-				await repository.delete(backup["id"])
-			except RepositoryError as error:
-				logger.warning(f"Unable to remove expired backup file {backup['id']}: {error}")
+	await (await get_storage()).cleanup()
 
 #start the backup cleanup scheduler
 def start_backups_cleanup():

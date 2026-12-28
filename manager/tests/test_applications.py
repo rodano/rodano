@@ -16,6 +16,7 @@ import config
 import tasks
 import backups
 from backup_repositories import LocalRepository
+from backup_storage import BackupStorage
 
 
 class BackupEndpointTests(AsyncHTTPTestCase):
@@ -28,10 +29,18 @@ class BackupEndpointTests(AsyncHTTPTestCase):
 		self.staging = self.root / "staging"
 		self.staging.mkdir()
 		self.enterContext(patch.object(config, "MAGIC_TOKEN", "test-token"))
-		self.enterContext(patch.object(backups, "repository", LocalRepository("local", "Local", self.root)))
+		storage = BackupStorage([LocalRepository("local", "Local", self.root)], backups.get_expiration_date)
+		self.io_loop.run_sync(storage.initialize)
+		self.enterContext(patch.object(backups, "_storage", storage))
 		self.enterContext(patch.dict(tasks.tasks, restore=None))
 		restore_tempfile = self.enterContext(patch.object(applications, "tempfile"))
 		restore_tempfile.TemporaryDirectory.side_effect = lambda **kwargs: tempfile.TemporaryDirectory(dir=self.staging, **kwargs)
+
+	@gen_test
+	async def test_inventory_exposes_repository_columns_without_credentials(self):
+		response = await self.http_client.fetch(self.get_url("/api/backups"), headers={"Authorization": "Bearer test-token"})
+		inventory = json.loads(response.body)
+		self.assertEqual(inventory["repositories"], [{"id": "local", "name": "Local", "type": "local", "error": None}])
 
 	@gen_test
 	async def test_remote_download_streams_archive_and_cleans_temporary_copy(self):
@@ -54,6 +63,14 @@ class BackupEndpointTests(AsyncHTTPTestCase):
 				repository_operation.assert_not_called()
 
 	@gen_test
+	async def test_too_long_rationale_is_rejected_before_backup(self):
+		with patch.dict(tasks.tasks, backup=None), patch.object(backups, "create_backup") as create_backup:
+			response = await self.http_client.fetch(self.get_url("/api/backup"), method="POST", body=urlencode({"rationale": "a" * 201}), headers={"Authorization": "Bearer test-token"}, raise_error=False)
+			self.assertNotEqual(response.code, 200)
+			self.assertIsNone(tasks.tasks["backup"])
+			create_backup.assert_not_called()
+
+	@gen_test
 	async def test_failed_delete_reports_that_copies_may_remain(self):
 		with patch.object(backups, "delete", side_effect=backups.RepositoryError("Repository unavailable")):
 			response = await self.http_client.fetch(self.get_url("/api/backups/remote.zip"), method="DELETE", headers={"Authorization": "Bearer test-token"}, raise_error=False)
@@ -68,6 +85,30 @@ class BackupEndpointTests(AsyncHTTPTestCase):
 		self.assertIsNone(tasks.tasks["restore"])
 		self.assertEqual(list(self.staging.iterdir()), [])
 		execute.assert_not_awaited()
+
+	@gen_test
+	async def test_s3_only_restore_retrieves_archive_before_running_script(self):
+		async def retrieve(identifier, destination):
+			Path(destination).write_bytes(b"remote backup")
+
+		script = self.root / "remote-restore.sh"
+		script.write_text(
+			f"#!{sys.executable}\n"
+			"from pathlib import Path\n"
+			"import sys\n"
+			"if Path(sys.argv[1]).read_bytes() != b'remote backup':\n"
+			"    sys.exit(1)\n"
+			"print('Application restored successfully')\n"
+		)
+		script.chmod(0o755)
+		with patch.object(backups, "retrieve", side_effect=retrieve), patch.object(config, "get_script_path", return_value=str(script)), patch("tasks.messaging.broadcast_task_message") as broadcast:
+			response = await self.post_restore("remote.zip")
+			self.assertEqual(response.code, 200)
+			async with asyncio.timeout(5):
+				while tasks.tasks["restore"] is not None:
+					await asyncio.sleep(0.01)
+			self.assertNotIn("error", broadcast.call_args.args[0])
+		self.assertEqual(list(self.staging.iterdir()), [])
 
 	async def post_restore(self, file):
 		return await self.http_client.fetch(

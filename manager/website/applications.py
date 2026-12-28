@@ -18,7 +18,8 @@ from apscheduler.triggers.cron import CronTrigger
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 logger = logging.getLogger(__name__)
-regexp_backup_rationale = re.compile(r'^[A-Za-z0-9-_ ]+$')
+#the rationale is stored in the S3 object metadata, which is limited to 2 KiB
+regexp_backup_rationale = re.compile(r'^[A-Za-z0-9-_ ]{1,200}$')
 
 async def get_container_image_info(docker_client, container_name):
 	#return a dict with the image "digest" (as published on the registry, without the "sha256:" prefix)
@@ -281,7 +282,7 @@ class ApplicationBackup(helpers.AuthenticatedRequestHandler):
 		id = self.get_argument("id", str(uuid.uuid1()))
 		rationale = self.get_argument("rationale")
 		if not regexp_backup_rationale.match(rationale):
-			raise Exception("Invalid characters in rationale")
+			raise Exception("Invalid rationale")
 
 		if tasks.tasks["backup"] is None:
 			#create task
