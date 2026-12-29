@@ -1,6 +1,6 @@
 Package: dm-reporter
 Title: Rodano Data Reporting Tool
-Version: 7.0.0.9001
+Version: 7.0.0.9000
 Description: An RShiny data reporting tool for custom reports in the Rodano EDCsystem.
 Authors@R: c(
     person("Jonathan", "Salfati", email = "jonathan.salfati@usb.ch", role = c("aut", "cre")),
