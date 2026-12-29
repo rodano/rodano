@@ -9,7 +9,8 @@ Maven and npm artifacts.
 
 Procedures:
     branch  X.Y.Z   Cut releases/vX.Y.Z from dev and bump files to X.Y.Z-SNAPSHOT.
-    rc      X.Y.Z   Bump files to the next X.Y.Z-rc.N and tag vX.Y.Z-rcN.
+    rc      X.Y.Z   Bump files to the next X.Y.Z-rc.N, tag vX.Y.Z-rcN, then reset
+                    the release branch files to X.Y.Z-SNAPSHOT.
     release X.Y.Z   Bump files to X.Y.Z, merge into main, tag vX.Y.Z, back-merge
                     into dev and delete the release branch.
     cleanup X.Y.Z   Delete the release branch and the RC tags for X.Y.Z.
@@ -384,10 +385,12 @@ def procedure_rc(version, assume_yes):
 	if tag_exists(tag):
 		raise ReleaseError(f'Tag "{tag}" already exists.')
 
+	snapshot = f'{version}-SNAPSHOT'
 	summary('Create release candidate', [
 		f'{"Release branch":<16} : {branch}',
 		f'{"Version":<16} : {rc_version}',
 		f'{"Tag":<16} : {tag} (triggers a CI prerelease and Docker image)',
+		f'{"Then reset to":<16} : {snapshot} on {branch}',
 	])
 	if not confirm(assume_yes):
 		logger.info('Aborted.')
@@ -396,16 +399,18 @@ def procedure_rc(version, assume_yes):
 	git('checkout', branch, mutating=True)
 	git('pull', '--ff-only', REMOTE, branch, mutating=True)
 	require_up_to_date(branch)
-	bump_all_versions(rc_version)
-	commit_version_files(f'Release candidate {rc_version}')
-	git('push', REMOTE, branch, mutating=True)
 	try:
+		bump_all_versions(rc_version)
+		commit_version_files(f'Release candidate {rc_version}')
 		git('tag', '-a', tag, '-m', f'Release candidate {rc_version}', mutating=True)
-		git('push', REMOTE, tag, mutating=True)
+		# Only the tag carries the RC version, so branch builds never publish an artifact with the same version as the tag.
+		bump_all_versions(snapshot)
+		commit_version_files(f'Prepare release {version}')
+		git('push', '--atomic', REMOTE, branch, tag, mutating=True)
 	except ReleaseError:
-		recovery([f'git tag -d {tag}'])
+		recovery([f'git tag -d {tag}', f'git reset --hard {REMOTE}/{branch}'])
 		raise
-	logger.info(f'Release candidate "{tag}" created and pushed.')
+	logger.info(f'Release candidate "{tag}" created and pushed; "{branch}" reset to {snapshot}.')
 
 
 def procedure_release(version, assume_yes):

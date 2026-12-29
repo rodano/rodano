@@ -93,7 +93,8 @@ The script runs from a clean working tree and expects the standard `dev` and `ma
 ./release.py branch X.Y.Z
 
 # 2. (optional, repeatable) Publish a release candidate: bumps files to
-#    X.Y.Z-rc.N and pushes the tag vX.Y.Z-rcN (a CI prerelease)
+#    X.Y.Z-rc.N, tags this commit vX.Y.Z-rcN (a CI prerelease), resets the
+#    release branch files to X.Y.Z-SNAPSHOT and pushes the branch and the tag
 ./release.py rc X.Y.Z
 
 # 3. Publish the final release: bumps files to X.Y.Z, merges the release
