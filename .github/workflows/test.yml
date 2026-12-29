@@ -77,6 +77,7 @@ jobs:
 
   backend:
     name: Test backend
+    needs: release-ref
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -167,8 +168,9 @@ jobs:
             backend/test-output/results.pdf
             backend/target/site/jacoco/jacoco.csv
 
-      # publish module to the Maven repository
+      # publish module to the Maven repository; release versions are published only from their tag, since a fixed version cannot be published twice
       - name: Publish to GitHub Packages
+        if: needs.release-ref.outputs.is-release == 'true' || (github.ref_type == 'branch' && (github.ref_name == 'dev' || startsWith(github.ref_name, 'releases/')))
         run: mvn -B deploy -DskipTests #no need to re-run tests that have already been run when packaging the application
         env:
           GITHUB_MAVEN_USERNAME: rodano
