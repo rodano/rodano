@@ -26,6 +26,7 @@ import ch.rodano.api.config.DatasetModelDTO;
 import ch.rodano.api.controller.AbstractSecuredController;
 import ch.rodano.api.exception.http.BadArgumentException;
 import ch.rodano.api.request.context.RequestContextService;
+import ch.rodano.configuration.exceptions.NoNodeException;
 import ch.rodano.configuration.model.dataset.DatasetModel;
 import ch.rodano.configuration.model.export.ExportFormat;
 import ch.rodano.configuration.model.feature.FeatureStatic;
@@ -98,6 +99,15 @@ public class ExtractController extends AbstractSecuredController {
 		return datasetModels.stream().map(d -> configDTOService.createDatasetModelDTO(d, acl)).toList();
 	}
 
+	private DatasetModel getDatasetModel(final String datasetModelId) {
+		try {
+			return studyService.getStudy().getDatasetModel(datasetModelId);
+		}
+		catch(final NoNodeException e) {
+			throw new BadArgumentException(String.format("Unknown dataset model: %s", datasetModelId));
+		}
+	}
+
 	@Operation(summary = "Export dataset specifications to CSV or ZIP")
 	@GetMapping(value = "specifications")
 	@ResponseStatus(HttpStatus.OK)
@@ -117,7 +127,7 @@ public class ExtractController extends AbstractSecuredController {
 
 		// Check document id
 		final var datasetModels = datasetModelIds.stream()
-			.map(datasetModelId -> studyService.getStudy().getDatasetModel(datasetModelId))
+			.map(this::getDatasetModel)
 			.toList();
 
 		for(final var datasetModel : datasetModels) {
@@ -167,7 +177,7 @@ public class ExtractController extends AbstractSecuredController {
 
 		// Check document id
 		final var datasetModels = datasetModelIds.stream()
-			.map(datasetModelId -> studyService.getStudy().getDatasetModel(datasetModelId))
+			.map(this::getDatasetModel)
 			.toList();
 
 		for(final var document : datasetModels) {

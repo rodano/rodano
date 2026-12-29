@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Stream;
 import java.util.zip.ZipInputStream;
 
@@ -19,6 +20,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvException;
@@ -26,7 +30,10 @@ import com.opencsv.exceptions.CsvException;
 import ch.rodano.api.config.DatasetModelDTO;
 import ch.rodano.configuration.model.dataset.DatasetModel;
 import ch.rodano.configuration.model.rights.Rights;
+import ch.rodano.core.helpers.UserCreatorService;
+import ch.rodano.core.helpers.builder.UserBuilder;
 import ch.rodano.core.services.bll.user.UserService;
+import ch.rodano.core.services.bll.user.UserSecurityService;
 import ch.rodano.core.services.dao.scope.ScopeDAOService;
 import ch.rodano.core.utils.RightsService;
 import ch.rodano.test.ControllerTest;
@@ -47,6 +54,12 @@ public class ExtractControllerTest extends ControllerTest {
 
 	@Autowired
 	private RightsService rightsService;
+
+	@Autowired
+	private UserCreatorService userCreatorService;
+
+	@Autowired
+	private PlatformTransactionManager transactionManager;
 
 	@Test
 	@DisplayName("Exportable dataset selection combines scope and event models without duplicates and follows read permissions")
@@ -87,6 +100,24 @@ public class ExtractControllerTest extends ControllerTest {
 		authenticate(adminOnStudyEmail);
 		client.get().uri(path + "?datasetModelIds=ADDRESS").exchange().expectStatus().isBadRequest();
 		client.get().uri(path).exchange().expectStatus().isBadRequest();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "/extracts", "/extracts/specifications" })
+	@DisplayName("Data and specification exports reject unknown dataset models before starting a download")
+	void rejectsUnknownDatasetModels(final String path) {
+		authenticate(adminOnStudyEmail);
+		for(final var selection : List.of("UNKNOWN_DATASET", "PATIENT_DOCUMENTATION,UNKNOWN_DATASET", "UNKNOWN_DATASET,PATIENT_DOCUMENTATION")) {
+			client.get().uri(path + "?datasetModelIds=" + selection).exchange()
+				.expectStatus().isBadRequest()
+				.expectHeader().contentTypeCompatibleWith("application/json")
+				.expectHeader().doesNotExist(HttpHeaders.CONTENT_DISPOSITION)
+				.expectBody()
+				.jsonPath("$.status").isEqualTo(400)
+				.jsonPath("$.error").isEqualTo("Bad Request")
+				.jsonPath("$.message").isEqualTo("Unknown dataset model: UNKNOWN_DATASET")
+				.jsonPath("$.path").isEqualTo("uri=" + path);
+		}
 	}
 
 	@ParameterizedTest
@@ -153,6 +184,40 @@ public class ExtractControllerTest extends ControllerTest {
 		final var explicit = readCsv(download("/extracts?datasetModelIds=PATIENT_DOCUMENTATION&scopePk=" + root.getPk(), "text/csv", "PATIENT_DOCUMENTATION.csv"));
 		assertTrue(implicit.size() > 1);
 		assertEquals(explicit.stream().map(Arrays::asList).toList(), implicit.stream().map(Arrays::asList).toList());
+	}
+
+	@Test
+	@DisplayName("A scoped export role limits implicit and explicit exports to its scope hierarchy")
+	void limitsExportsToScopedRoleHierarchy() throws Exception {
+		final var scope = scopeDAOService.getScopeByCode("FR-01");
+		final var builder = UserBuilder.createUser("Scoped export user", "test+scoped-export-" + UUID.randomUUID() + "@rodano.ch")
+			.setHashedPassword(new BCryptPasswordEncoder(UserSecurityService.BCRYPT_STRENGTH).encode(TEST_USER_PASSWORD))
+			.addRole(scope, studyService.getStudy().getProfile("DATAMANAGER"));
+		final var transaction = new TransactionTemplate(transactionManager);
+		final var user = transaction.execute(_ -> userCreatorService.createAndEnable(builder, createDatabaseActionContext()));
+		try {
+			authenticate(user.getEmail());
+			final var implicit = readCsv(download("/extracts?datasetModelIds=PATIENT_DOCUMENTATION", "text/csv", "PATIENT_DOCUMENTATION.csv"));
+			final var explicit = readCsv(download("/extracts?datasetModelIds=PATIENT_DOCUMENTATION&scopePk=" + scope.getPk(), "text/csv", "PATIENT_DOCUMENTATION.csv"));
+			assertEquals(explicit.stream().map(Arrays::asList).toList(), implicit.stream().map(Arrays::asList).toList());
+			final var header = Arrays.asList(implicit.getFirst());
+			assertTrue(implicit.size() > 1);
+			assertTrue(implicit.stream().skip(1).allMatch(row -> scope.getCode().equals(row[header.indexOf("CENTER")])));
+			authenticate(adminOnStudyEmail);
+			final var studyExport = readCsv(download("/extracts?datasetModelIds=PATIENT_DOCUMENTATION", "text/csv", "PATIENT_DOCUMENTATION.csv"));
+			assertTrue(implicit.size() < studyExport.size());
+			authenticate(user.getEmail());
+			for(final var excludedScope : List.of(scopeDAOService.getRootScope(), scopeDAOService.getScopeByCode("FR-02"))) {
+				client.get().uri("/extracts?datasetModelIds=PATIENT_DOCUMENTATION&scopePk=" + excludedScope.getPk())
+					.exchange().expectStatus().isUnauthorized();
+			}
+		}
+		finally {
+			transaction.executeWithoutResult(_ -> {
+				unitOfWorkService.clear();
+				userService.remove(userService.getByPk(user.getPk()), createDatabaseActionContext(), TEST_RATIONALE);
+			});
+		}
 	}
 
 	@Test
