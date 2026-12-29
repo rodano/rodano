@@ -180,10 +180,11 @@
 			<section id="menu">
 				<h4>Menu</h4>
 				<p>Menus are used to navigate through the Rodano application. Configured menus will appear in the menu bar, on top of every page. There are two levels of menus. A top level menu can contain one or several sub-menus.</p>
+				<p>Rights on menus are granted to <a href="#profile">profiles</a>, and each user sees the menus and sub-menus of their profiles. For example, an application can offer the menus Dashboard, Centers, Patients, Reports, Statistics, Export, Contact and Help, of which investigators see Dashboard, Patients, Reports, Contact and Help.</p>
 			</section>
 			<section id="feature">
 				<h4>Feature</h4>
-				<p>A feature grants access to information or permission to perform an action. There is a list of pre-configured features in the product. It is possible to define new features dynamically and to use these new features in other parts of the configuration.</p>
+				<p>A feature is the basic unit of authorization: it grants access to information or permission to perform an action. There is a list of pre-configured features in the product, which relies on them, for example to allow exporting data or viewing the audit trail. It is possible to define new features dynamically and to use these new features in other parts of the configuration. For example, a dashboard section or widget can require a feature of the study, so that it is displayed only to the users whose profile has this feature.</p>
 				<p>Here is the list of pre-configured features:</p>
 				<table>
 					<thead>
@@ -238,7 +239,52 @@
 			</section>
 			<section id="profile">
 				<h4>Profile</h4>
-				<p>A profile defines features and access rights. It is assigned to a user or robot through a role on a scope.</p>
+				<p>A profile is a job or professional activity, such as nurse or physician in a clinic, or investigator, data manager or sponsor in a clinical study. It defines features and access rights. It is assigned to a user or robot through a role on a scope.</p>
+				<p>The configuration defines the rights of profiles with matrices between profiles and other configuration entities:</p>
+				<ul>
+					<li>some matrices grant an entity to a profile, such as a feature, menu, report, resource category or timeline graph;</li>
+					<li>other matrices grant the right to <em>READ</em> or <em>WRITE</em> an entity, such as a scope model, event model, dataset model, form model or another profile. For example, the profiles/event models matrix determines which profiles can read or write each event model;</li>
+					<li>the workflow rights of a profile list the workflow actions its users can execute.</li>
+				</ul>
+				<p>For example, the profiles/features matrix of a study could be:</p>
+				<table>
+					<thead>
+						<tr class="header">
+							<th style="text-align: left"><strong>Feature</strong></th>
+							<th style="text-align: left"><strong>Investigator</strong></th>
+							<th style="text-align: left"><strong>Data manager</strong></th>
+							<th style="text-align: left"><strong>CRA</strong></th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td style="text-align: left">MANAGE_CONFIGURATION</td>
+							<td style="text-align: left">No</td>
+							<td style="text-align: left">Yes</td>
+							<td style="text-align: left">No</td>
+						</tr>
+						<tr>
+							<td style="text-align: left">VIEW_AUDIT_TRAIL</td>
+							<td style="text-align: left">No</td>
+							<td style="text-align: left">Yes</td>
+							<td style="text-align: left">No</td>
+						</tr>
+						<tr>
+							<td style="text-align: left">EXPORT</td>
+							<td style="text-align: left">No</td>
+							<td style="text-align: left">Yes</td>
+							<td style="text-align: left">No</td>
+						</tr>
+						<tr>
+							<td style="text-align: left">MANAGE_RESOURCE</td>
+							<td style="text-align: left">No</td>
+							<td style="text-align: left">No</td>
+							<td style="text-align: left">Yes</td>
+						</tr>
+					</tbody>
+				</table>
+				<p>The profiles/profiles matrix defines which profiles can be managed by the users of a profile. For example, if the investigator profile can manage the assistant investigator profile, an investigator can give assistant investigator roles on their center.</p>
+				<p>Granting rights through profiles allows changing the rights of a whole professional activity at once. Profiles also describe what users do, which helps identify groups such as all the investigators in Germany, all the nurses of center CH-001 or all the users who can read the biochemistry dataset in center DE-005.</p>
 			</section>
 			<section id="scope-model">
 				<h4>Scope model</h4>
@@ -273,7 +319,7 @@
 			</section>
 			<section id="dataset-model">
 				<h4>Dataset model</h4>
-				<p>A dataset model is a group of field models.</p>
+				<p>A dataset model is a group of field models with a common meaning, such as "Vital signs" or "Biochemistry".</p>
 				<p>Here are notable settings of a dataset model:</p>
 				<ul>
 					<li>"multiple" means that several datasets of this model can be created in the same scope or event (see <a href="#single-and-multiple-datasets">single and multiple datasets</a>).</li>
@@ -288,7 +334,7 @@
 			</section>
 			<section id="field-model">
 				<h4>Field model</h4>
-				<p>A field model is a configuration entity of a field in the eCRF. There are different types of field
+				<p>A field model is a configuration entity of a field in the eCRF. It describes the data collected, how it is displayed and how it is validated. There are different types of field
 					models:</p>
 				<table>
 					<thead>
@@ -361,6 +407,8 @@
 				<h4>Workflow</h4>
 				<p>A workflow is the description of a process that can be attached to scope, event, form or a field. A
 					workflow contains one or more states which have one or more actions.</p>
+				<p>A scope, event, form or field can follow several workflows. It holds a single status of a workflow marked as <em>unique</em>, and can hold several statuses of the other workflows.</p>
+				<p>Actions manage the transitions between states, and each action can have <a href="#rules">rules</a> which define what happens when it is executed. For example, an event can follow a validation workflow, in which an investigator submits it and a data manager then reviews and locks it, and a verification workflow, in which a CRA reviews the submitted event to ensure that its data is correct.</p>
 			</section>
 			<section id="privacy-policy">
 				<h4>Privacy policy</h4>
@@ -399,6 +447,7 @@
 			<h3>Description</h3>
 			<p>Scope is the main data container object of the application. A scope’s configuration is defined by its <a href="#scope-model">scope model</a>. Through the use of a scope model, a scope can represent any study entity: patient, centre, country, study, sub-study, etc. Data that is directly related to the scope entity can be represented using the one or more <a href="#dataset">datasets</a> attached directly to the scope (e.g. patient record, medical history, family history, etc.). <a href="#event">Events</a> can also be attached to scope to represent specific events through time (e.g.medical visit, termination event, etc.).</p>
 			<p>Scopes are arranged in a tree-like hierarchy with the scope representing the study usually acting as the root node of the tree, this scope is referred to as the <em>root scope</em>. All the scopes must have at least one parent relation except for the <em>root scope</em>.</p>
+			<p>A scope can have several parents, for example a patient who belongs to a center and to cohorts, so the scopes form a graph which generally looks like a tree. Data can therefore be consulted following the geographical breakdown or arbitrary groups. <a href="#scope-relation">Relations</a> are dated: when a patient moves from one center to another, the relation with the former center is ended and kept. Scopes are also the basis of <a href="#user-rights-on-scopes">user rights</a>.</p>
 			<section id="root-scope">
 				<h4>Root scope</h4>
 				<p><em>Root scope</em> serves as the root node of the scope tree hierarchy. Thus one and only one <em>root scope</em> can be present in the system at any given moment. The <em>root scope</em> can not be created by a user and is usually created at the database initialization of a new deployment.</p>
@@ -649,6 +698,7 @@
 		<section id="field-description">
 			<h3>Description</h3>
 			<p>A field represents a singular value in a dataset. They are used for value transmission (for example, when a user sends new data to the system), field validation and value storage. A field contains a unique identifier, a reference to its dataset, the ID of the <a href="#field-model">field model</a> and a value. A field can not be deleted nor restored. Field’s model is defined by a <a href="#field-model">field model</a> in the configuration.</p>
+			<p>Each study has its own set of fields, so the values of all fields are stored in a single key-value table of the database. Each row holds one field: its dataset, the IDs of its dataset model and field model, and its value. This gives all studies the same database structure.</p>
 		</section>
 		<section id="field-value">
 			<h3>Field value</h3>
@@ -989,6 +1039,7 @@
 	<section id="roles">
 		<h2>Roles</h2>
 		<p>A role associates a user with a scope and grants the rights and features defined by its <a href="#profile">profile</a>. A user can have pending, enabled or disabled roles. The following diagram shows the lifecycle of a role.</p>
+		<p>A user can hold several roles, for example investigator on the center CH-001 and manager for Switzerland. From the profiles of the enabled roles, Rodano determines the features and rights of a user on a given scope. It can then answer questions such as whether Dr. Joe can view the audit trail of a patient of center FR-010, or whether Ms. Smith can enter visit data for a patient of center DE-001.</p>
 		<figure>
 			<mermaid-diagram src="/RoleStatusDiagram.mmd" label="Role lifecycle"></mermaid-diagram>
 			<figcaption>Role lifecycle</figcaption>
