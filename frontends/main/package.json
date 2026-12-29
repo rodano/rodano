@@ -1,7 +1,7 @@
 {
 	"name": "@rodano/rodano-frontend",
 	"description": "Main frontend for Rodano",
-	"version": "7.0.0-SNAPSHOT",
+	"version": "7.0.0-rc.1",
 	"repository": "git://github.com/rodano/rodano.git",
 	"license": "AGPL-3.0-only",
 	"type": "module",
