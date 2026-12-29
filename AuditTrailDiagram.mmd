@@ -1,0 +1,10 @@
+flowchart TD
+	requested("An object is saved") --> newObject{"Is the object new?"}
+	newObject -->|No| compare{"Does the object differ from the record loaded from the database?"}
+	compare -->|No| nothing("Nothing is saved")
+	compare -->|Yes| timestamps
+	newObject -->|Yes| timestamps("Set the creation and last update times from the audit action date")
+	timestamps --> saveObject("Insert or update the object in the database")
+	saveObject --> auditable{"Is the object audit trailable?"}
+	auditable -->|No| done("Done")
+	auditable -->|Yes| createAudit("Save a copy of the object in its audit table, with the audit action, date, actor and rationale")

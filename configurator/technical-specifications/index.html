@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="description" content="Documentation of Rodano, the EDC platform for all types of clinical trials">
+		<link rel="icon" href="/images/favicon.ico">
+		<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+		<link href="/css/global.css" rel="stylesheet" type="text/css" title="default">
+		<script type="module" src="/js/global.js"></script>
+		<script type="module" src="/js/diagrams.js"></script>
+		<title>Rodano documentation</title>
+	</head>
+	<body>
+		<header>
+			<a href="/">Rodano documentation</a>
+			<span class="version">v7.0.0-rc.1</span>
+		</header>
+		<div class="content">
+			<aside>
+				<nav aria-label="Documentation">
+					<ul>
+						<li>
+							<span class="navigation-group-label">Overview</span>
+							<ul>
+								<li><a href="/vision/">Vision</a></li>
+								<li><a href="/system-description/">System description</a></li>
+							</ul>
+						</li>
+						<li>
+							<span class="navigation-group-label">Product specifications</span>
+							<ul>
+								<li><a href="/technical-specifications/">Technical specifications</a></li>
+								<li>
+									<span class="navigation-group-label navigation-subgroup-label">Configurator</span>
+									<ul>
+										<li><a aria-current="page" href="/configurator/technical-specifications/">Technical specifications</a></li>
+										<li><a href="/configurator/node-templates-specifications/">Node templates specifications</a></li>
+									</ul>
+								</li>
+							</ul>
+						</li>
+						<li>
+							<span class="navigation-group-label">Requirements and evidence</span>
+							<ul>
+								<li><a href="/requirements/">Requirement inventory</a></li>
+								<li><a href="/traceability-matrix/">Traceability matrix</a></li>
+							</ul>
+						</li>
+						<li>
+							<span class="navigation-group-label">Architecture</span>
+							<ul>
+								<li><a href="/configuration-class-diagram/">Configuration diagram</a></li>
+								<li><a href="/domain-class-diagram/">Domain diagram</a></li>
+							</ul>
+						</li>
+						<li>
+							<span class="navigation-group-label">Development</span>
+							<ul>
+								<li><a href="/design-conventions/">Design conventions</a></li>
+							</ul>
+						</li>
+					</ul>
+				</nav>
+			</aside>
+			<main>
+				<article>
+	<h1>Configurator - Technical specifications</h1>
+	<nav id="table-of-contents"></nav>
+	<section id="introduction">
+		<h2>Introduction</h2>
+		<p>The configurator is a Javascript application that allows to configure with ease all aspects of a clinical study built with Rodano. The configurator can run in two different modes:</p>
+		<ul>
+			<li>Stand-alone, used to create a new study.</li>
+			<li>Hosted by a Rodano server, used to edit an existing configuration.</li>
+		</ul>
+	</section>
+	<section id="functional-requirements">
+		<h2>Functional requirements</h2>
+		<section id="study">
+			<h3>Study</h3>
+			<p>In stand-alone mode, the configurator offers to create a study from scratch.</p>
+		</section>
+		<section id="language">
+			<h3>Language</h3>
+			<section id="add-a-language">
+				<h4>Add a language</h4>
+				<p>It should be possible to add a language.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Language" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates language settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new language must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_LANGUAGE" id="ADD_LANGUAGE"><a class="requirement" href="#ADD_LANGUAGE">ADD_LANGUAGE</a> A new language is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-language">
+				<h4>Edit a language</h4>
+				<p>It should be possible to edit a language.</p>
+				<h5>Process</h5>
+				<p>The user selects a language in the nodes tree. The application shows an edition panel and the user updates language settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new language id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_LANGUAGE" id="EDIT_LANGUAGE"><a class="requirement" href="#EDIT_LANGUAGE">EDIT_LANGUAGE</a> Language settings have been updated.</li>
+				</ul>
+			</section>
+			<section id="delete-a-language">
+				<h4>Delete a language</h4>
+				<p>It should be possible to delete a language.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the language on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_LANGUAGE" id="DELETE_LANGUAGE"><a class="requirement" href="#DELETE_LANGUAGE">DELETE_LANGUAGE</a> The language has been deleted.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="profile">
+			<h3>Profile</h3>
+			<section id="add-a-profile">
+				<h4>Add a profile</h4>
+				<p>It should be possible to add a profile.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Profile" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates profile settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new profile must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_PROFILE" id="ADD_PROFILE"><a class="requirement" href="#ADD_PROFILE">ADD_PROFILE</a> A new profile is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-profile">
+				<h4>Edit a profile</h4>
+				<p>It should be possible to edit a profile.</p>
+				<h5>Process</h5>
+				<p>The user selects a profile in the nodes tree. The application shows an edition panel and the user updates profile settings.</p>
+				<h5>Pre-conditions</h5>
+				<p>The new profile id must not already exist in the configuration.</p>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_PROFILE" id="EDIT_PROFILE"><a class="requirement" href="#EDIT_PROFILE">EDIT_PROFILE</a> Profile settings have been updated.</li>
+					<li data-requirement-id="RENAME_PROFILE_UPDATES_PROFILES" id="RENAME_PROFILE_UPDATES_PROFILES"><a class="requirement" href="#RENAME_PROFILE_UPDATES_PROFILES">RENAME_PROFILE_UPDATES_PROFILES</a> Profile id has been updated in "Profile/Profiles" matrix.</li>
+				</ul>
+			</section>
+			<section id="delete-a-profile">
+				<h4>Delete a profile</h4>
+				<p>It should be possible to delete a profile.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the profile on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_PROFILE" id="DELETE_PROFILE"><a class="requirement" href="#DELETE_PROFILE">DELETE_PROFILE</a> The profile has been deleted.</li>
+					<li data-requirement-id="DELETE_PROFILE_UPDATES_PROFILES" id="DELETE_PROFILE_UPDATES_PROFILES"><a class="requirement" href="#DELETE_PROFILE_UPDATES_PROFILES">DELETE_PROFILE_UPDATES_PROFILES</a> Profile id has been removed in "Profile/Profiles" matrix.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="feature">
+			<h3>Feature</h3>
+			<section id="add-a-feature">
+				<h4>Add a feature</h4>
+				<p>It should be possible to add a feature.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Feature" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates feature settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new feature must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_FEATURE" id="ADD_FEATURE"><a class="requirement" href="#ADD_FEATURE">ADD_FEATURE</a> A new feature is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-feature">
+				<h4>Edit a feature</h4>
+				<p>It should be possible to edit a feature.</p>
+				<h5>Process</h5>
+				<p>The user selects a feature in the nodes tree. The application shows an edition panel and the user updates feature settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new feature id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_FEATURE" id="EDIT_FEATURE"><a class="requirement" href="#EDIT_FEATURE">EDIT_FEATURE</a> Feature settings have been updated.</li>
+					<li data-requirement-id="RENAME_FEATURE_UPDATES_PROFILES" id="RENAME_FEATURE_UPDATES_PROFILES"><a class="requirement" href="#RENAME_FEATURE_UPDATES_PROFILES">RENAME_FEATURE_UPDATES_PROFILES</a> Feature id has been updated in "Profile/Features" matrix.</li>
+				</ul>
+			</section>
+			<section id="delete-a-feature">
+				<h4>Delete a feature</h4>
+				<p>It should be possible to delete a feature.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the feature on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_FEATURE" id="DELETE_FEATURE"><a class="requirement" href="#DELETE_FEATURE">DELETE_FEATURE</a> The feature has been deleted.</li>
+					<li data-requirement-id="DELETE_FEATURE_UPDATES_PROFILES" id="DELETE_FEATURE_UPDATES_PROFILES"><a class="requirement" href="#DELETE_FEATURE_UPDATES_PROFILES">DELETE_FEATURE_UPDATES_PROFILES</a> Feature id has been removed in "Profile/Features" matrix.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="menu">
+			<h3>Menu</h3>
+			<section id="add-a-menu">
+				<h4>Add a menu</h4>
+				<p>It should be possible to add a menu.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Menu" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates menu settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new menu must not already exist in the configuration (among level 1 and 2).</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_MENU" id="ADD_MENU"><a class="requirement" href="#ADD_MENU">ADD_MENU</a> A new menu is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-menu">
+				<h4>Edit a menu</h4>
+				<p>It should be possible to edit a menu.</p>
+				<h5>Process</h5>
+				<p>The user selects a menu in the nodes tree. The application shows an edition panel and the user updates menu settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new menu id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_MENU" id="EDIT_MENU"><a class="requirement" href="#EDIT_MENU">EDIT_MENU</a> Menu settings have been updated.</li>
+					<li data-requirement-id="RENAME_MENU_UPDATES_PROFILES" id="RENAME_MENU_UPDATES_PROFILES"><a class="requirement" href="#RENAME_MENU_UPDATES_PROFILES">RENAME_MENU_UPDATES_PROFILES</a> Menu id has been updated in "Profile/Menus" matrix.</li>
+				</ul>
+			</section>
+			<section id="delete-a-menu">
+				<h4>Delete a menu</h4>
+				<p>It should be possible to delete a menu.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the menu on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_MENU" id="DELETE_MENU"><a class="requirement" href="#DELETE_MENU">DELETE_MENU</a> The menu has been deleted.</li>
+					<li data-requirement-id="DELETE_MENU_UPDATES_PROFILES" id="DELETE_MENU_UPDATES_PROFILES"><a class="requirement" href="#DELETE_MENU_UPDATES_PROFILES">DELETE_MENU_UPDATES_PROFILES</a> Menu id has been removed in "Profile/Menus" matrix.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="resource-category">
+			<h3>Resource category</h3>
+			<section id="add-a-resource-category">
+				<h4>Add a resource category</h4>
+				<p>It should be possible to add a resource category.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Resource category" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates resource category settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new resource category must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_RESOURCE_CATEGORY" id="ADD_RESOURCE_CATEGORY"><a class="requirement" href="#ADD_RESOURCE_CATEGORY">ADD_RESOURCE_CATEGORY</a> A new resource category is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-resource-category">
+				<h4>Edit a resource category</h4>
+				<p>It should be possible to edit a resource category.</p>
+				<h5>Process</h5>
+				<p>The user selects a resource category in the nodes tree. The application shows an edition panel and the user updates resource category settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new resource category id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_RESOURCE_CATEGORY" id="EDIT_RESOURCE_CATEGORY"><a class="requirement" href="#EDIT_RESOURCE_CATEGORY">EDIT_RESOURCE_CATEGORY</a> Resource category settings have been updated.</li>
+					<li data-requirement-id="RENAME_RESOURCE_CATEGORY_UPDATES_PROFILES" id="RENAME_RESOURCE_CATEGORY_UPDATES_PROFILES"><a class="requirement" href="#RENAME_RESOURCE_CATEGORY_UPDATES_PROFILES">RENAME_RESOURCE_CATEGORY_UPDATES_PROFILES</a> Resource category id has been updated in every profile which is granted the resource category.</li>
+				</ul>
+			</section>
+			<section id="delete-a-resource-category">
+				<h4>Delete a resource category</h4>
+				<p>It should be possible to delete a resource category.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the resource category on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_RESOURCE_CATEGORY" id="DELETE_RESOURCE_CATEGORY"><a class="requirement" href="#DELETE_RESOURCE_CATEGORY">DELETE_RESOURCE_CATEGORY</a> The resource category has been deleted.</li>
+					<li data-requirement-id="DELETE_RESOURCE_CATEGORY_UPDATES_PROFILES" id="DELETE_RESOURCE_CATEGORY_UPDATES_PROFILES"><a class="requirement" href="#DELETE_RESOURCE_CATEGORY_UPDATES_PROFILES">DELETE_RESOURCE_CATEGORY_UPDATES_PROFILES</a> Resource category id has been removed from every profile which is granted the resource category.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="scope-model">
+			<h3>Scope model</h3>
+			<section id="add-a-scope-model">
+				<h4>Add a scope model</h4>
+				<p>It should be possible to add a scope model.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Scope model" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates scope model settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new scope model must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_SCOPE_MODEL" id="ADD_SCOPE_MODEL"><a class="requirement" href="#ADD_SCOPE_MODEL">ADD_SCOPE_MODEL</a> A new scope model is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-scope-model">
+				<h4>Edit a scope model</h4>
+				<p>It should be possible to edit a scope model.</p>
+				<h5>Process</h5>
+				<p>The user selects a scope model in the nodes tree. The application shows an edition panel and the user updates scope model settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new scope model id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_SCOPE_MODEL" id="EDIT_SCOPE_MODEL"><a class="requirement" href="#EDIT_SCOPE_MODEL">EDIT_SCOPE_MODEL</a> Scope model settings have been updated.</li>
+					<li data-requirement-id="RENAME_SCOPE_MODEL_UPDATES_PROFILES" id="RENAME_SCOPE_MODEL_UPDATES_PROFILES"><a class="requirement" href="#RENAME_SCOPE_MODEL_UPDATES_PROFILES">RENAME_SCOPE_MODEL_UPDATES_PROFILES</a> Scope model id has been updated in "Profile/Scope models" matrix.</li>
+					<li data-requirement-id="RENAME_SCOPE_MODEL_UPDATES_SCOPE_MODELS" id="RENAME_SCOPE_MODEL_UPDATES_SCOPE_MODELS"><a class="requirement" href="#RENAME_SCOPE_MODEL_UPDATES_SCOPE_MODELS">RENAME_SCOPE_MODEL_UPDATES_SCOPE_MODELS</a> Scope model id has been updated in every other scope model which has a reference to the scope model.</li>
+				</ul>
+			</section>
+			<section id="delete-a-scope-model">
+				<h4>Delete a scope model</h4>
+				<p>It should be possible to delete a scope model.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the scope model on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_SCOPE_MODEL" id="DELETE_SCOPE_MODEL"><a class="requirement" href="#DELETE_SCOPE_MODEL">DELETE_SCOPE_MODEL</a> The scope model has been deleted.</li>
+					<li data-requirement-id="DELETE_SCOPE_MODEL_UPDATES_PROFILES" id="DELETE_SCOPE_MODEL_UPDATES_PROFILES"><a class="requirement" href="#DELETE_SCOPE_MODEL_UPDATES_PROFILES">DELETE_SCOPE_MODEL_UPDATES_PROFILES</a> Scope model id has been removed in "Profile/Scope models" matrix.</li>
+					<li data-requirement-id="DELETE_SCOPE_MODEL_UPDATES_SCOPE_MODELS" id="DELETE_SCOPE_MODEL_UPDATES_SCOPE_MODELS"><a class="requirement" href="#DELETE_SCOPE_MODEL_UPDATES_SCOPE_MODELS">DELETE_SCOPE_MODEL_UPDATES_SCOPE_MODELS</a> Scope model id has been removed from every other scope model which has a reference to the scope model.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="event-model">
+			<h3>Event model</h3>
+			<section id="add-an-event-model">
+				<h4>Add an event model</h4>
+				<p>It should be possible to add an event model.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Event model" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates event model settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new event model must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_EVENT_MODEL" id="ADD_EVENT_MODEL"><a class="requirement" href="#ADD_EVENT_MODEL">ADD_EVENT_MODEL</a> A new event model is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-an-event-model">
+				<h4>Edit an event model</h4>
+				<p>It should be possible to edit an event model.</p>
+				<h5>Process</h5>
+				<p>The user selects an event model in the nodes tree. The application shows an edition panel and the user updates event model settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new event model id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_EVENT_MODEL" id="EDIT_EVENT_MODEL"><a class="requirement" href="#EDIT_EVENT_MODEL">EDIT_EVENT_MODEL</a> Event model settings have been updated.</li>
+					<li data-requirement-id="RENAME_EVENT_MODEL_UPDATES_PROFILES" id="RENAME_EVENT_MODEL_UPDATES_PROFILES"><a class="requirement" href="#RENAME_EVENT_MODEL_UPDATES_PROFILES">RENAME_EVENT_MODEL_UPDATES_PROFILES</a> Event model id has been updated in "Profile/Event models" matrix.</li>
+					<li data-requirement-id="RENAME_EVENT_MODEL_UPDATES_EVENT_MODELS" id="RENAME_EVENT_MODEL_UPDATES_EVENT_MODELS"><a class="requirement" href="#RENAME_EVENT_MODEL_UPDATES_EVENT_MODELS">RENAME_EVENT_MODEL_UPDATES_EVENT_MODELS</a> Event model id has been updated in every other event model which has a reference to the event model.</li>
+				</ul>
+			</section>
+			<section id="delete-an-event-model">
+				<h4>Delete an event model</h4>
+				<p>It should be possible to delete an event model.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the event model on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_EVENT_MODEL" id="DELETE_EVENT_MODEL"><a class="requirement" href="#DELETE_EVENT_MODEL">DELETE_EVENT_MODEL</a> The event model has been deleted.</li>
+					<li data-requirement-id="DELETE_EVENT_MODEL_UPDATES_PROFILES" id="DELETE_EVENT_MODEL_UPDATES_PROFILES"><a class="requirement" href="#DELETE_EVENT_MODEL_UPDATES_PROFILES">DELETE_EVENT_MODEL_UPDATES_PROFILES</a> Event model id has been removed in "Profile/Event models" matrix.</li>
+					<li data-requirement-id="DELETE_EVENT_MODEL_UPDATES_EVENT_MODELS" id="DELETE_EVENT_MODEL_UPDATES_EVENT_MODELS"><a class="requirement" href="#DELETE_EVENT_MODEL_UPDATES_EVENT_MODELS">DELETE_EVENT_MODEL_UPDATES_EVENT_MODELS</a> Event model id has been removed from every other event model which has a reference to the event model.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="event-group">
+			<h3>Event group</h3>
+			<section id="add-an-event-group">
+				<h4>Add an event group</h4>
+				<p>It should be possible to add an event group.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Event group" entity of a scope model in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates event group settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new event group must not already exist in the scope model.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_EVENT_GROUP" id="ADD_EVENT_GROUP"><a class="requirement" href="#ADD_EVENT_GROUP">ADD_EVENT_GROUP</a> A new event group is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-an-event-group">
+				<h4>Edit an event group</h4>
+				<p>It should be possible to edit an event group.</p>
+				<h5>Process</h5>
+				<p>The user selects an event group in the nodes tree. The application shows an edition panel and the user updates event group settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new event group id must not already exist in the scope model.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_EVENT_GROUP" id="EDIT_EVENT_GROUP"><a class="requirement" href="#EDIT_EVENT_GROUP">EDIT_EVENT_GROUP</a> Event group settings have been updated.</li>
+				</ul>
+			</section>
+			<section id="delete-an-event-group">
+				<h4>Delete an event group</h4>
+				<p>It should be possible to delete an event group.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the event group on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_EVENT_GROUP" id="DELETE_EVENT_GROUP"><a class="requirement" href="#DELETE_EVENT_GROUP">DELETE_EVENT_GROUP</a> The event group has been deleted.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="dataset-model">
+			<h3>Dataset model</h3>
+			<section id="add-a-dataset-model">
+				<h4>Add a dataset model</h4>
+				<p>It should be possible to add a dataset model.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Dataset model" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates dataset model settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new dataset model must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_DATASET_MODEL" id="ADD_DATASET_MODEL"><a class="requirement" href="#ADD_DATASET_MODEL">ADD_DATASET_MODEL</a> A new dataset model is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-dataset-model">
+				<h4>Edit a dataset model</h4>
+				<p>It should be possible to edit a dataset model.</p>
+				<h5>Process</h5>
+				<p>The user selects a dataset model in the nodes tree. The application shows an edition panel and the user updates dataset model settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new dataset model id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_DATASET_MODEL" id="EDIT_DATASET_MODEL"><a class="requirement" href="#EDIT_DATASET_MODEL">EDIT_DATASET_MODEL</a> Dataset model settings have been updated.</li>
+					<li data-requirement-id="RENAME_DATASET_MODEL_UPDATES_PROFILES" id="RENAME_DATASET_MODEL_UPDATES_PROFILES"><a class="requirement" href="#RENAME_DATASET_MODEL_UPDATES_PROFILES">RENAME_DATASET_MODEL_UPDATES_PROFILES</a> Dataset model id has been updated in "Profile/Dataset models" matrix.</li>
+					<li data-requirement-id="RENAME_DATASET_MODEL_UPDATES_SCOPE_MODELS" id="RENAME_DATASET_MODEL_UPDATES_SCOPE_MODELS"><a class="requirement" href="#RENAME_DATASET_MODEL_UPDATES_SCOPE_MODELS">RENAME_DATASET_MODEL_UPDATES_SCOPE_MODELS</a> Dataset model id has been updated in every scope model which has a reference to the dataset model.</li>
+					<li data-requirement-id="RENAME_DATASET_MODEL_UPDATES_EVENT_MODELS" id="RENAME_DATASET_MODEL_UPDATES_EVENT_MODELS"><a class="requirement" href="#RENAME_DATASET_MODEL_UPDATES_EVENT_MODELS">RENAME_DATASET_MODEL_UPDATES_EVENT_MODELS</a> Dataset model id has been updated in every event model which has a reference to the dataset model.</li>
+					<li data-requirement-id="RENAME_DATASET_MODEL_UPDATES_FORM_MODELS" id="RENAME_DATASET_MODEL_UPDATES_FORM_MODELS"><a class="requirement" href="#RENAME_DATASET_MODEL_UPDATES_FORM_MODELS">RENAME_DATASET_MODEL_UPDATES_FORM_MODELS</a> Dataset model id has been updated in every form model which has a reference to the dataset model.</li>
+				</ul>
+			</section>
+			<section id="delete-a-dataset-model">
+				<h4>Delete a dataset model</h4>
+				<p>It should be possible to delete a dataset model.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the dataset model on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_DATASET_MODEL" id="DELETE_DATASET_MODEL"><a class="requirement" href="#DELETE_DATASET_MODEL">DELETE_DATASET_MODEL</a> The dataset model has been deleted.</li>
+					<li data-requirement-id="DELETE_DATASET_MODEL_UPDATES_PROFILES" id="DELETE_DATASET_MODEL_UPDATES_PROFILES"><a class="requirement" href="#DELETE_DATASET_MODEL_UPDATES_PROFILES">DELETE_DATASET_MODEL_UPDATES_PROFILES</a> Dataset model id has been removed in "Profile/Dataset models" matrix.</li>
+					<li data-requirement-id="DELETE_DATASET_MODEL_UPDATES_SCOPE_MODELS" id="DELETE_DATASET_MODEL_UPDATES_SCOPE_MODELS"><a class="requirement" href="#DELETE_DATASET_MODEL_UPDATES_SCOPE_MODELS">DELETE_DATASET_MODEL_UPDATES_SCOPE_MODELS</a> Dataset model id has been removed from every scope model which has a reference to the dataset model.</li>
+					<li data-requirement-id="DELETE_DATASET_MODEL_UPDATES_EVENT_MODELS" id="DELETE_DATASET_MODEL_UPDATES_EVENT_MODELS"><a class="requirement" href="#DELETE_DATASET_MODEL_UPDATES_EVENT_MODELS">DELETE_DATASET_MODEL_UPDATES_EVENT_MODELS</a> Dataset model id has been removed from every event model which has a reference to the dataset model.</li>
+					<li data-requirement-id="DELETE_DATASET_MODEL_UPDATES_FORM_MODELS" id="DELETE_DATASET_MODEL_UPDATES_FORM_MODELS"><a class="requirement" href="#DELETE_DATASET_MODEL_UPDATES_FORM_MODELS">DELETE_DATASET_MODEL_UPDATES_FORM_MODELS</a> Dataset model id has been removed from every form model which has a reference to the dataset model.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="field-model">
+			<h3>Field model</h3>
+			<section id="add-an-field-model">
+				<h4>Add a field model</h4>
+				<p>It should be possible to add a field model.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Field model" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates field model settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new field model must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_FIELD_MODEL" id="ADD_FIELD_MODEL"><a class="requirement" href="#ADD_FIELD_MODEL">ADD_FIELD_MODEL</a> A new field model is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-an-field-model">
+				<h4>Edit a field model</h4>
+				<p>It should be possible to edit a field model.</p>
+				<h5>Process</h5>
+				<p>The user selects a field model in the nodes tree. The application shows an edition panel and the user updates field model settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new field model id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_FIELD_MODEL" id="EDIT_FIELD_MODEL"><a class="requirement" href="#EDIT_FIELD_MODEL">EDIT_FIELD_MODEL</a> Field model settings have been updated.</li>
+					<li data-requirement-id="RENAME_FIELD_MODEL_UPDATES_FORM_MODELS" id="RENAME_FIELD_MODEL_UPDATES_FORM_MODELS"><a class="requirement" href="#RENAME_FIELD_MODEL_UPDATES_FORM_MODELS">RENAME_FIELD_MODEL_UPDATES_FORM_MODELS</a> Field model id has been updated in every form model which has a reference to the field model.</li>
+				</ul>
+			</section>
+			<section id="delete-an-field-model">
+				<h4>Delete a field model</h4>
+				<p>It should be possible to delete a field model.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the field model on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_FIELD_MODEL" id="DELETE_FIELD_MODEL"><a class="requirement" href="#DELETE_FIELD_MODEL">DELETE_FIELD_MODEL</a> The field model has been deleted.</li>
+					<li data-requirement-id="DELETE_FIELD_MODEL_UPDATES_FORM_MODELS" id="DELETE_FIELD_MODEL_UPDATES_FORM_MODELS"><a class="requirement" href="#DELETE_FIELD_MODEL_UPDATES_FORM_MODELS">DELETE_FIELD_MODEL_UPDATES_FORM_MODELS</a> Field model id has been removed from every form model which has a reference to the field model.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="validator">
+			<h3>Validator</h3>
+			<section id="add-a-validator">
+				<h4>Add a validator</h4>
+				<p>It should be possible to add a validator.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Validator" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates validator settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new validator must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_VALIDATOR" id="ADD_VALIDATOR"><a class="requirement" href="#ADD_VALIDATOR">ADD_VALIDATOR</a> A new validator is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-validator">
+				<h4>Edit a validator</h4>
+				<p>It should be possible to edit a validator.</p>
+				<h5>Process</h5>
+				<p>The user selects a validator in the nodes tree. The application shows an edition panel and the user updates validator settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new validator id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_VALIDATOR" id="EDIT_VALIDATOR"><a class="requirement" href="#EDIT_VALIDATOR">EDIT_VALIDATOR</a> Validator settings have been updated.</li>
+					<li data-requirement-id="RENAME_VALIDATOR_UPDATES_FIELD_MODELS" id="RENAME_VALIDATOR_UPDATES_FIELD_MODELS"><a class="requirement" href="#RENAME_VALIDATOR_UPDATES_FIELD_MODELS">RENAME_VALIDATOR_UPDATES_FIELD_MODELS</a> Validator id has been updated in every field model which has a reference to the validator.</li>
+				</ul>
+			</section>
+			<section id="delete-a-validator">
+				<h4>Delete a validator</h4>
+				<p>It should be possible to delete a validator.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the validator on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_VALIDATOR" id="DELETE_VALIDATOR"><a class="requirement" href="#DELETE_VALIDATOR">DELETE_VALIDATOR</a> The validator has been deleted.</li>
+					<li data-requirement-id="DELETE_VALIDATOR_UPDATES_FIELD_MODELS" id="DELETE_VALIDATOR_UPDATES_FIELD_MODELS"><a class="requirement" href="#DELETE_VALIDATOR_UPDATES_FIELD_MODELS">DELETE_VALIDATOR_UPDATES_FIELD_MODELS</a> Validator id has been removed from every field model which has a reference to the validator.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="workflow">
+			<h3>Workflow</h3>
+			<section id="add-a-workflow">
+				<h4>Add a workflow</h4>
+				<p>It should be possible to add a workflow.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Workflow" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates workflow settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new workflow must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_WORKFLOW" id="ADD_WORKFLOW"><a class="requirement" href="#ADD_WORKFLOW">ADD_WORKFLOW</a> A new workflow is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-workflow">
+				<h4>Edit a workflow</h4>
+				<p>It should be possible to edit a workflow.</p>
+				<h5>Process</h5>
+				<p>The user selects a workflow in the nodes tree. The application shows an edition panel and the user updates workflow settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new workflow id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_WORKFLOW" id="EDIT_WORKFLOW"><a class="requirement" href="#EDIT_WORKFLOW">EDIT_WORKFLOW</a> Workflow settings have been updated.</li>
+					<li data-requirement-id="RENAME_WORKFLOW_UPDATES_PROFILES" id="RENAME_WORKFLOW_UPDATES_PROFILES"><a class="requirement" href="#RENAME_WORKFLOW_UPDATES_PROFILES">RENAME_WORKFLOW_UPDATES_PROFILES</a> Workflow id has been updated in every profile which has a reference to the workflow.</li>
+					<li data-requirement-id="RENAME_WORKFLOW_UPDATES_SCOPE_MODELS" id="RENAME_WORKFLOW_UPDATES_SCOPE_MODELS"><a class="requirement" href="#RENAME_WORKFLOW_UPDATES_SCOPE_MODELS">RENAME_WORKFLOW_UPDATES_SCOPE_MODELS</a> Workflow id has been updated in every scope model which has a reference to the workflow.</li>
+					<li data-requirement-id="RENAME_WORKFLOW_UPDATES_EVENT_MODELS" id="RENAME_WORKFLOW_UPDATES_EVENT_MODELS"><a class="requirement" href="#RENAME_WORKFLOW_UPDATES_EVENT_MODELS">RENAME_WORKFLOW_UPDATES_EVENT_MODELS</a> Workflow id has been updated in every event model which has a reference to the workflow.</li>
+					<li data-requirement-id="RENAME_WORKFLOW_UPDATES_FORM_MODELS" id="RENAME_WORKFLOW_UPDATES_FORM_MODELS"><a class="requirement" href="#RENAME_WORKFLOW_UPDATES_FORM_MODELS">RENAME_WORKFLOW_UPDATES_FORM_MODELS</a> Workflow id has been updated in every form model which has a reference to the workflow.</li>
+					<li data-requirement-id="RENAME_WORKFLOW_UPDATES_FIELD_MODELS" id="RENAME_WORKFLOW_UPDATES_FIELD_MODELS"><a class="requirement" href="#RENAME_WORKFLOW_UPDATES_FIELD_MODELS">RENAME_WORKFLOW_UPDATES_FIELD_MODELS</a> Workflow id has been updated in every field model which has a reference to the workflow.</li>
+					<li data-requirement-id="RENAME_WORKFLOW_UPDATES_WORKFLOW_WIDGETS" id="RENAME_WORKFLOW_UPDATES_WORKFLOW_WIDGETS"><a class="requirement" href="#RENAME_WORKFLOW_UPDATES_WORKFLOW_WIDGETS">RENAME_WORKFLOW_UPDATES_WORKFLOW_WIDGETS</a> Workflow id has been updated in every workflow widget which has a reference to the workflow.</li>
+					<li data-requirement-id="RENAME_WORKFLOW_UPDATES_VALIDATORS" id="RENAME_WORKFLOW_UPDATES_VALIDATORS"><a class="requirement" href="#RENAME_WORKFLOW_UPDATES_VALIDATORS">RENAME_WORKFLOW_UPDATES_VALIDATORS</a> Workflow id has been updated in every validator which has a reference to the workflow.</li>
+				</ul>
+			</section>
+			<section id="delete-a-workflow">
+				<h4>Delete a workflow</h4>
+				<p>It should be possible to delete a workflow.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the workflow on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_WORKFLOW" id="DELETE_WORKFLOW"><a class="requirement" href="#DELETE_WORKFLOW">DELETE_WORKFLOW</a> The workflow has been deleted.</li>
+					<li data-requirement-id="DELETE_WORKFLOW_UPDATES_PROFILES" id="DELETE_WORKFLOW_UPDATES_PROFILES"><a class="requirement" href="#DELETE_WORKFLOW_UPDATES_PROFILES">DELETE_WORKFLOW_UPDATES_PROFILES</a> Workflow id has been removed from every profile which has a reference to the workflow.</li>
+					<li data-requirement-id="DELETE_WORKFLOW_UPDATES_SCOPE_MODELS" id="DELETE_WORKFLOW_UPDATES_SCOPE_MODELS"><a class="requirement" href="#DELETE_WORKFLOW_UPDATES_SCOPE_MODELS">DELETE_WORKFLOW_UPDATES_SCOPE_MODELS</a> Workflow id has been removed from every scope model which has a reference to the workflow.</li>
+					<li data-requirement-id="DELETE_WORKFLOW_UPDATES_EVENT_MODELS" id="DELETE_WORKFLOW_UPDATES_EVENT_MODELS"><a class="requirement" href="#DELETE_WORKFLOW_UPDATES_EVENT_MODELS">DELETE_WORKFLOW_UPDATES_EVENT_MODELS</a> Workflow id has been removed from every event model which has a reference to the workflow.</li>
+					<li data-requirement-id="DELETE_WORKFLOW_UPDATES_FORM_MODELS" id="DELETE_WORKFLOW_UPDATES_FORM_MODELS"><a class="requirement" href="#DELETE_WORKFLOW_UPDATES_FORM_MODELS">DELETE_WORKFLOW_UPDATES_FORM_MODELS</a> Workflow id has been removed from every form model which has a reference to the workflow.</li>
+					<li data-requirement-id="DELETE_WORKFLOW_UPDATES_FIELD_MODELS" id="DELETE_WORKFLOW_UPDATES_FIELD_MODELS"><a class="requirement" href="#DELETE_WORKFLOW_UPDATES_FIELD_MODELS">DELETE_WORKFLOW_UPDATES_FIELD_MODELS</a> Workflow id has been removed from every field model which has a reference to the workflow.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="action">
+			<h3>Action</h3>
+			<section id="add-an-action">
+				<h4>Add an action</h4>
+				<p>It should be possible to add an action.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Action" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates action settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new action must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_ACTION" id="ADD_ACTION"><a class="requirement" href="#ADD_ACTION">ADD_ACTION</a> A new action is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-an-action">
+				<h4>Edit an action</h4>
+				<p>It should be possible to edit an action.</p>
+				<h5>Process</h5>
+				<p>The user selects an action in the nodes tree. The application shows an edition panel and the user updates action settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new action id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_ACTION" id="EDIT_ACTION"><a class="requirement" href="#EDIT_ACTION">EDIT_ACTION</a> Action settings have been updated.</li>
+					<li data-requirement-id="RENAME_ACTION_UPDATES_PROFILES" id="RENAME_ACTION_UPDATES_PROFILES"><a class="requirement" href="#RENAME_ACTION_UPDATES_PROFILES">RENAME_ACTION_UPDATES_PROFILES</a> Action id has been updated in every profile which has a reference to the action.</li>
+					<li data-requirement-id="RENAME_ACTION_UPDATES_WORKFLOWS" id="RENAME_ACTION_UPDATES_WORKFLOWS"><a class="requirement" href="#RENAME_ACTION_UPDATES_WORKFLOWS">RENAME_ACTION_UPDATES_WORKFLOWS</a> Action id has been updated in every workflow which has a reference to the action.</li>
+					<li data-requirement-id="RENAME_ACTION_UPDATES_WORKFLOW_STATES" id="RENAME_ACTION_UPDATES_WORKFLOW_STATES"><a class="requirement" href="#RENAME_ACTION_UPDATES_WORKFLOW_STATES">RENAME_ACTION_UPDATES_WORKFLOW_STATES</a> Action id has been updated in every workflow state which has a reference to the action.</li>
+				</ul>
+			</section>
+			<section id="delete-an-action">
+				<h4>Delete an action</h4>
+				<p>It should be possible to delete an action.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the action on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_ACTION" id="DELETE_ACTION"><a class="requirement" href="#DELETE_ACTION">DELETE_ACTION</a> The action has been deleted.</li>
+					<li data-requirement-id="DELETE_ACTION_UPDATES_PROFILES" id="DELETE_ACTION_UPDATES_PROFILES"><a class="requirement" href="#DELETE_ACTION_UPDATES_PROFILES">DELETE_ACTION_UPDATES_PROFILES</a> Action id has been removed from every profile which has a reference to the action.</li>
+					<li data-requirement-id="DELETE_ACTION_UPDATES_WORKFLOWS" id="DELETE_ACTION_UPDATES_WORKFLOWS"><a class="requirement" href="#DELETE_ACTION_UPDATES_WORKFLOWS">DELETE_ACTION_UPDATES_WORKFLOWS</a> Action id has been removed from every workflow which has a reference to the action.</li>
+					<li data-requirement-id="DELETE_ACTION_UPDATES_WORKFLOW_STATES" id="DELETE_ACTION_UPDATES_WORKFLOW_STATES"><a class="requirement" href="#DELETE_ACTION_UPDATES_WORKFLOW_STATES">DELETE_ACTION_UPDATES_WORKFLOW_STATES</a> Action id has been removed from every workflow state which has a reference to the action.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="workflow-state">
+			<h3>Workflow state</h3>
+			<section id="add-a-workflow-state">
+				<h4>Add a workflow state</h4>
+				<p>It should be possible to add a workflow state.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Workflow state" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates workflow state settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new workflow state must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_WORKFLOW_STATE" id="ADD_WORKFLOW_STATE"><a class="requirement" href="#ADD_WORKFLOW_STATE">ADD_WORKFLOW_STATE</a> A new workflow state is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-workflow-state">
+				<h4>Edit a workflow state</h4>
+				<p>It should be possible to edit a workflow state.</p>
+				<h5>Process</h5>
+				<p>The user selects a workflow state in the nodes tree. The application shows an edition panel and the user updates workflow state settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new workflow state id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_WORKFLOW_STATE" id="EDIT_WORKFLOW_STATE"><a class="requirement" href="#EDIT_WORKFLOW_STATE">EDIT_WORKFLOW_STATE</a> Workflow state settings have been updated.</li>
+				</ul>
+			</section>
+			<section id="delete-a-workflow-state">
+				<h4>Delete a workflow state</h4>
+				<p>It should be possible to delete a workflow state.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the workflow state on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_WORKFLOW_STATE" id="DELETE_WORKFLOW_STATE"><a class="requirement" href="#DELETE_WORKFLOW_STATE">DELETE_WORKFLOW_STATE</a> The workflow state has been deleted.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="form-model">
+			<h3>Form model</h3>
+			<section id="add-a-form-model">
+				<h4>Add a form model</h4>
+				<p>It should be possible to add a form model.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Form model" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates form model settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new form model must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_FORM_MODEL" id="ADD_FORM_MODEL"><a class="requirement" href="#ADD_FORM_MODEL">ADD_FORM_MODEL</a> A new form model is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-form-model">
+				<h4>Edit a form model</h4>
+				<p>It should be possible to edit a form model.</p>
+				<h5>Process</h5>
+				<p>The user selects a form model in the nodes tree. The application shows an edition panel and the user updates form model settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new form model id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_FORM_MODEL" id="EDIT_FORM_MODEL"><a class="requirement" href="#EDIT_FORM_MODEL">EDIT_FORM_MODEL</a> Form model settings have been updated.</li>
+					<li data-requirement-id="RENAME_FORM_MODEL_UPDATES_PROFILES" id="RENAME_FORM_MODEL_UPDATES_PROFILES"><a class="requirement" href="#RENAME_FORM_MODEL_UPDATES_PROFILES">RENAME_FORM_MODEL_UPDATES_PROFILES</a> Form model id has been updated in "Profile/Form models" matrix.</li>
+					<li data-requirement-id="RENAME_FORM_MODEL_UPDATES_SCOPE_MODELS" id="RENAME_FORM_MODEL_UPDATES_SCOPE_MODELS"><a class="requirement" href="#RENAME_FORM_MODEL_UPDATES_SCOPE_MODELS">RENAME_FORM_MODEL_UPDATES_SCOPE_MODELS</a> Form model id has been updated in every scope model which has a reference to the form model.</li>
+					<li data-requirement-id="RENAME_FORM_MODEL_UPDATES_EVENT_MODELS" id="RENAME_FORM_MODEL_UPDATES_EVENT_MODELS"><a class="requirement" href="#RENAME_FORM_MODEL_UPDATES_EVENT_MODELS">RENAME_FORM_MODEL_UPDATES_EVENT_MODELS</a> Form model id has been updated in every event which has a reference to the form model.</li>
+				</ul>
+			</section>
+			<section id="delete-a-form-model">
+				<h4>Delete a form model</h4>
+				<p>It should be possible to delete a form model.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the form model on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_FORM_MODEL" id="DELETE_FORM_MODEL"><a class="requirement" href="#DELETE_FORM_MODEL">DELETE_FORM_MODEL</a> The form model has been deleted.</li>
+					<li data-requirement-id="DELETE_FORM_MODEL_UPDATES_PROFILES" id="DELETE_FORM_MODEL_UPDATES_PROFILES"><a class="requirement" href="#DELETE_FORM_MODEL_UPDATES_PROFILES">DELETE_FORM_MODEL_UPDATES_PROFILES</a> Form model id has been removed in "Profile/Form models" matrix.</li>
+					<li data-requirement-id="DELETE_FORM_MODEL_UPDATES_SCOPE_MODELS" id="DELETE_FORM_MODEL_UPDATES_SCOPE_MODELS"><a class="requirement" href="#DELETE_FORM_MODEL_UPDATES_SCOPE_MODELS">DELETE_FORM_MODEL_UPDATES_SCOPE_MODELS</a> Form model id has been removed from every scope model which has a reference to the form model.</li>
+					<li data-requirement-id="DELETE_FORM_MODEL_UPDATES_EVENT_MODELS" id="DELETE_FORM_MODEL_UPDATES_EVENT_MODELS"><a class="requirement" href="#DELETE_FORM_MODEL_UPDATES_EVENT_MODELS">DELETE_FORM_MODEL_UPDATES_EVENT_MODELS</a> Form model id has been removed from every event model which has a reference to the form model.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="workflow-widget">
+			<h3>Workflow widget</h3>
+			<section id="add-an-workflow-widget">
+				<h4>Add an workflow widget</h4>
+				<p>It should be possible to add an workflow widget.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Workflow widget" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates workflow widget settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new workflow widget must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_WORKFLOW_WIDGET" id="ADD_WORKFLOW_WIDGET"><a class="requirement" href="#ADD_WORKFLOW_WIDGET">ADD_WORKFLOW_WIDGET</a> A new workflow widget is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-an-workflow-widget">
+				<h4>Edit an workflow widget</h4>
+				<p>It should be possible to edit an workflow widget.</p>
+				<h5>Process</h5>
+				<p>The user selects an workflow widget in the nodes tree. The application shows an edition panel and the user updates workflow widget settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new workflow widget id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_WORKFLOW_WIDGET" id="EDIT_WORKFLOW_WIDGET"><a class="requirement" href="#EDIT_WORKFLOW_WIDGET">EDIT_WORKFLOW_WIDGET</a> Workflow widget settings have been updated.</li>
+				</ul>
+			</section>
+			<section id="delete-an-workflow-widget">
+				<h4>Delete an workflow widget</h4>
+				<p>It should be possible to delete an workflow widget.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the workflow widget on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_WORKFLOW_WIDGET" id="DELETE_WORKFLOW_WIDGET"><a class="requirement" href="#DELETE_WORKFLOW_WIDGET">DELETE_WORKFLOW_WIDGET</a> The workflow widget has been deleted.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="chart">
+			<h3>Chart</h3>
+			<section id="add-a-chart">
+				<h4>Add a chart</h4>
+				<p>It should be possible to add a chart.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Chart" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates chart settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new chart must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_CHART" id="ADD_CHART"><a class="requirement" href="#ADD_CHART">ADD_CHART</a> A new chart is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-chart">
+				<h4>Edit a chart</h4>
+				<p>It should be possible to edit a chart.</p>
+				<h5>Process</h5>
+				<p>The user selects a chart in the nodes tree. The application shows an edition panel and the user updates chart settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new chart id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_CHART" id="EDIT_CHART"><a class="requirement" href="#EDIT_CHART">EDIT_CHART</a> Chart settings have been updated.</li>
+				</ul>
+			</section>
+			<section id="delete-a-chart">
+				<h4>Delete a chart</h4>
+				<p>It should be possible to delete a chart.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the chart on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_CHART" id="DELETE_CHART"><a class="requirement" href="#DELETE_CHART">DELETE_CHART</a> The chart has been deleted.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="timeline-graph">
+			<h3>Timeline graph</h3>
+			<section id="add-a-timeline-graph">
+				<h4>Add a timeline graph</h4>
+				<p>It should be possible to add a timeline graph.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Timeline" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates timeline graph settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new timeline graph must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_TIMELINE_GRAPH" id="ADD_TIMELINE_GRAPH"><a class="requirement" href="#ADD_TIMELINE_GRAPH">ADD_TIMELINE_GRAPH</a> A new timeline graph is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-timeline-graph">
+				<h4>Edit a timeline graph</h4>
+				<p>It should be possible to edit a timeline graph.</p>
+				<h5>Process</h5>
+				<p>The user selects a timeline graph in the nodes tree. The application shows an edition panel and the user updates timeline graph settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new timeline graph id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_TIMELINE_GRAPH" id="EDIT_TIMELINE_GRAPH"><a class="requirement" href="#EDIT_TIMELINE_GRAPH">EDIT_TIMELINE_GRAPH</a> Timeline graph settings have been updated.</li>
+				</ul>
+			</section>
+			<section id="delete-a-timeline-graph">
+				<h4>Delete a timeline graph</h4>
+				<p>It should be possible to delete a timeline graph.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the timeline graph on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_TIMELINE_GRAPH" id="DELETE_TIMELINE_GRAPH"><a class="requirement" href="#DELETE_TIMELINE_GRAPH">DELETE_TIMELINE_GRAPH</a> The timeline graph has been deleted.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="report">
+			<h3>Report</h3>
+			<section id="add-a-report">
+				<h4>Add a report</h4>
+				<p>It should be possible to add a report.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Report" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates report settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new report must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_REPORT" id="ADD_REPORT"><a class="requirement" href="#ADD_REPORT">ADD_REPORT</a> A new report is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-report">
+				<h4>Edit a report</h4>
+				<p>It should be possible to edit a report.</p>
+				<h5>Process</h5>
+				<p>The user selects a report in the nodes tree. The application shows an edition panel and the user updates report settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new report id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_REPORT" id="EDIT_REPORT"><a class="requirement" href="#EDIT_REPORT">EDIT_REPORT</a> Report settings have been updated.</li>
+				</ul>
+			</section>
+			<section id="delete-a-report">
+				<h4>Delete a report</h4>
+				<p>It should be possible to delete a report.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the report on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_REPORT" id="DELETE_REPORT"><a class="requirement" href="#DELETE_REPORT">DELETE_REPORT</a> The report has been deleted.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="workflow-summary">
+			<h3>Workflow summary</h3>
+			<section id="add-a-workflow-summary">
+				<h4>Add a workflow summary</h4>
+				<p>It should be possible to add a workflow summary.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Workflow summary" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates workflow summary settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new workflow summary must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_WORKFLOW_SUMMARY" id="ADD_WORKFLOW_SUMMARY"><a class="requirement" href="#ADD_WORKFLOW_SUMMARY">ADD_WORKFLOW_SUMMARY</a> A new workflow summary is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-workflow-summary">
+				<h4>Edit a workflow summary</h4>
+				<p>It should be possible to edit a workflow summary.</p>
+				<h5>Process</h5>
+				<p>The user selects a workflow summary in the nodes tree. The application shows an edition panel and the user updates workflow summary settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new workflow summary id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_WORKFLOW_SUMMARY" id="EDIT_WORKFLOW_SUMMARY"><a class="requirement" href="#EDIT_WORKFLOW_SUMMARY">EDIT_WORKFLOW_SUMMARY</a> Workflow summary settings have been updated.</li>
+				</ul>
+			</section>
+			<section id="delete-a-workflow-summary">
+				<h4>Delete a workflow summary</h4>
+				<p>It should be possible to delete a workflow summary.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the workflow summary on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_WORKFLOW_SUMMARY" id="DELETE_WORKFLOW_SUMMARY"><a class="requirement" href="#DELETE_WORKFLOW_SUMMARY">DELETE_WORKFLOW_SUMMARY</a> The workflow summary has been deleted.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="cron">
+			<h3>Cron</h3>
+			<section id="add-a-cron">
+				<h4>Add a cron</h4>
+				<p>It should be possible to add a cron.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Cron" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates cron settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new cron must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_CRON" id="ADD_CRON"><a class="requirement" href="#ADD_CRON">ADD_CRON</a> A new cron is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-cron">
+				<h4>Edit a cron</h4>
+				<p>It should be possible to edit a cron.</p>
+				<h5>Process</h5>
+				<p>The user selects a cron in the nodes tree. The application shows an edition panel and the user updates cron settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new cron id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_CRON" id="EDIT_CRON"><a class="requirement" href="#EDIT_CRON">EDIT_CRON</a> Cron settings have been updated.</li>
+				</ul>
+			</section>
+			<section id="delete-a-cron">
+				<h4>Delete a cron</h4>
+				<p>It should be possible to delete a cron.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the cron on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_CRON" id="DELETE_CRON"><a class="requirement" href="#DELETE_CRON">DELETE_CRON</a> The cron has been deleted.</li>
+				</ul>
+			</section>
+		</section>
+		<section id="privacy-policy">
+			<h3>Privacy policy</h3>
+			<section id="add-a-privacy-policy">
+				<h4>Add a privacy policy</h4>
+				<p>It should be possible to add a privacy policy.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the "Privacy policy" entity in the nodes tree and click on the addition icon (green plus). The application then shows an edition panel and the user updates privacy policy settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>Id of the new privacy policy must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="ADD_PRIVACY_POLICY" id="ADD_PRIVACY_POLICY"><a class="requirement" href="#ADD_PRIVACY_POLICY">ADD_PRIVACY_POLICY</a> A new privacy policy is added in the configuration.</li>
+				</ul>
+			</section>
+			<section id="edit-a-privacy-policy">
+				<h4>Edit a privacy policy</h4>
+				<p>It should be possible to edit a privacy policy.</p>
+				<h5>Process</h5>
+				<p>The user selects a privacy policy in the nodes tree. The application shows an edition panel and the user updates privacy policy settings.</p>
+				<h5>Pre-conditions</h5>
+				<ul>
+					<li>The new privacy policy id must not already exist in the configuration.</li>
+				</ul>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="EDIT_PRIVACY_POLICY" id="EDIT_PRIVACY_POLICY"><a class="requirement" href="#EDIT_PRIVACY_POLICY">EDIT_PRIVACY_POLICY</a> Privacy policy settings have been updated.</li>
+				</ul>
+			</section>
+			<section id="delete-a-privacy-policy">
+				<h4>Delete a privacy policy</h4>
+				<p>It should be possible to delete a privacy policy.</p>
+				<h5>Process</h5>
+				<p>The user moves the mouse over the privacy policy on the node tree and click on the deletion icon (red cross).</p>
+				<h5>Pre-conditions</h5>
+				<h5>Post-conditions</h5>
+				<ul>
+					<li data-requirement-id="DELETE_PRIVACY_POLICY" id="DELETE_PRIVACY_POLICY"><a class="requirement" href="#DELETE_PRIVACY_POLICY">DELETE_PRIVACY_POLICY</a> The privacy policy has been deleted.</li>
+				</ul>
+			</section>
+		</section>
+	</section>
+</article>
+
+			</main>
+		</div>
+		<footer>
+			Last updated: 2026-12-14.
+		</footer>
+	</body>
+</html>

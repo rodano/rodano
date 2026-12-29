@@ -1,0 +1,9 @@
+flowchart TD
+	required{"Required and value blank?"} -->|Yes| invalid("Validator fails")
+	required -->|No| script{"Script validator?"}
+	script -->|Yes| plugin("Check with the validator plugin")
+	script -->|No| constraint("Evaluate the constraint, if configured")
+	plugin --> result{"Check passes?"}
+	constraint --> result
+	result -->|No| invalid
+	result -->|Yes| valid("Validator passes")

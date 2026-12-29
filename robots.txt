@@ -1,0 +1,3 @@
+User-agent: *
+Host: docs.rodano.ch
+Sitemap: https://docs.rodano.ch/sitemap.xml

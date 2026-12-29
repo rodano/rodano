@@ -1,0 +1,10 @@
+flowchart TD
+	prepare("Prepare fields and reset hidden fields") --> save("Check value types and formats;<br/>save values and run update rules")
+	save --> formatErrors{"Any value errors?"}
+	formatErrors -->|Yes| reject("Roll back the submission;<br/>return field errors")
+	formatErrors -->|No| blocking("Apply blocking validators")
+	blocking --> failed{"Any blocking validator failed?"}
+	failed -->|Yes| reject
+	failed -->|No| plugins("Recalculate dataset plugin values")
+	plugins --> workflows("Apply non-blocking validators;<br/>update validation workflows")
+	workflows --> success("Commit the successful submission")

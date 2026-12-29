@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="description" content="Documentation of Rodano, the EDC platform for all types of clinical trials">
+		<link rel="icon" href="/images/favicon.ico">
+		<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+		<link href="/css/global.css" rel="stylesheet" type="text/css" title="default">
+		<script type="module" src="/js/global.js"></script>
+		<script type="module" src="/js/diagrams.js"></script>
+		<title>Rodano documentation</title>
+	</head>
+	<body>
+		<header>
+			<a href="/">Rodano documentation</a>
+			<span class="version">v7.0.0-rc.1</span>
+		</header>
+		<div class="content">
+			<aside>
+				<nav aria-label="Documentation">
+					<ul>
+						<li>
+							<span class="navigation-group-label">Overview</span>
+							<ul>
+								<li><a href="/vision/">Vision</a></li>
+								<li><a href="/system-description/">System description</a></li>
+							</ul>
+						</li>
+						<li>
+							<span class="navigation-group-label">Product specifications</span>
+							<ul>
+								<li><a href="/technical-specifications/">Technical specifications</a></li>
+								<li>
+									<span class="navigation-group-label navigation-subgroup-label">Configurator</span>
+									<ul>
+										<li><a href="/configurator/technical-specifications/">Technical specifications</a></li>
+										<li><a href="/configurator/node-templates-specifications/">Node templates specifications</a></li>
+									</ul>
+								</li>
+							</ul>
+						</li>
+						<li>
+							<span class="navigation-group-label">Requirements and evidence</span>
+							<ul>
+								<li><a aria-current="page" href="/requirements/">Requirement inventory</a></li>
+								<li><a href="/traceability-matrix/">Traceability matrix</a></li>
+							</ul>
+						</li>
+						<li>
+							<span class="navigation-group-label">Architecture</span>
+							<ul>
+								<li><a href="/configuration-class-diagram/">Configuration diagram</a></li>
+								<li><a href="/domain-class-diagram/">Domain diagram</a></li>
+							</ul>
+						</li>
+						<li>
+							<span class="navigation-group-label">Development</span>
+							<ul>
+								<li><a href="/design-conventions/">Design conventions</a></li>
+							</ul>
+						</li>
+					</ul>
+				</nav>
+			</aside>
+			<main>
+				<h1>Requirement inventory</h1>
+<p><span data-requirement-count="">155</span> product requirements.</p>
+<table class="requirement-inventory">
+	<thead>
+		<tr>
+			<th scope="col">Name</th>
+			<th scope="col">Statement</th>
+			<th scope="col">Specification</th>
+			<th scope="col">Regulatory references</th>
+		</tr>
+	</thead>
+	<tbody data-requirement-inventory=""><tr>
+		<td><a href="/configurator/technical-specifications/#ADD_LANGUAGE"><code>ADD_LANGUAGE</code></a></td>
+		<td>A new language is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-language">Add a language</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_LANGUAGE"><code>EDIT_LANGUAGE</code></a></td>
+		<td>Language settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-language">Edit a language</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_LANGUAGE"><code>DELETE_LANGUAGE</code></a></td>
+		<td>The language has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-language">Delete a language</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_PROFILE"><code>ADD_PROFILE</code></a></td>
+		<td>A new profile is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-profile">Add a profile</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_PROFILE"><code>EDIT_PROFILE</code></a></td>
+		<td>Profile settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-profile">Edit a profile</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_PROFILE_UPDATES_PROFILES"><code>RENAME_PROFILE_UPDATES_PROFILES</code></a></td>
+		<td>Profile id has been updated in &#34;Profile/Profiles&#34; matrix.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-profile">Edit a profile</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_PROFILE"><code>DELETE_PROFILE</code></a></td>
+		<td>The profile has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-profile">Delete a profile</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_PROFILE_UPDATES_PROFILES"><code>DELETE_PROFILE_UPDATES_PROFILES</code></a></td>
+		<td>Profile id has been removed in &#34;Profile/Profiles&#34; matrix.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-profile">Delete a profile</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_FEATURE"><code>ADD_FEATURE</code></a></td>
+		<td>A new feature is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-feature">Add a feature</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_FEATURE"><code>EDIT_FEATURE</code></a></td>
+		<td>Feature settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-feature">Edit a feature</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_FEATURE_UPDATES_PROFILES"><code>RENAME_FEATURE_UPDATES_PROFILES</code></a></td>
+		<td>Feature id has been updated in &#34;Profile/Features&#34; matrix.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-feature">Edit a feature</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_FEATURE"><code>DELETE_FEATURE</code></a></td>
+		<td>The feature has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-feature">Delete a feature</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_FEATURE_UPDATES_PROFILES"><code>DELETE_FEATURE_UPDATES_PROFILES</code></a></td>
+		<td>Feature id has been removed in &#34;Profile/Features&#34; matrix.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-feature">Delete a feature</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_MENU"><code>ADD_MENU</code></a></td>
+		<td>A new menu is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-menu">Add a menu</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_MENU"><code>EDIT_MENU</code></a></td>
+		<td>Menu settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-menu">Edit a menu</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_MENU_UPDATES_PROFILES"><code>RENAME_MENU_UPDATES_PROFILES</code></a></td>
+		<td>Menu id has been updated in &#34;Profile/Menus&#34; matrix.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-menu">Edit a menu</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_MENU"><code>DELETE_MENU</code></a></td>
+		<td>The menu has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-menu">Delete a menu</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_MENU_UPDATES_PROFILES"><code>DELETE_MENU_UPDATES_PROFILES</code></a></td>
+		<td>Menu id has been removed in &#34;Profile/Menus&#34; matrix.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-menu">Delete a menu</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_RESOURCE_CATEGORY"><code>ADD_RESOURCE_CATEGORY</code></a></td>
+		<td>A new resource category is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-resource-category">Add a resource category</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_RESOURCE_CATEGORY"><code>EDIT_RESOURCE_CATEGORY</code></a></td>
+		<td>Resource category settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-resource-category">Edit a resource category</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_RESOURCE_CATEGORY_UPDATES_PROFILES"><code>RENAME_RESOURCE_CATEGORY_UPDATES_PROFILES</code></a></td>
+		<td>Resource category id has been updated in every profile which is granted the resource category.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-resource-category">Edit a resource category</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_RESOURCE_CATEGORY"><code>DELETE_RESOURCE_CATEGORY</code></a></td>
+		<td>The resource category has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-resource-category">Delete a resource category</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_RESOURCE_CATEGORY_UPDATES_PROFILES"><code>DELETE_RESOURCE_CATEGORY_UPDATES_PROFILES</code></a></td>
+		<td>Resource category id has been removed from every profile which is granted the resource category.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-resource-category">Delete a resource category</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_SCOPE_MODEL"><code>ADD_SCOPE_MODEL</code></a></td>
+		<td>A new scope model is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-scope-model">Add a scope model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_SCOPE_MODEL"><code>EDIT_SCOPE_MODEL</code></a></td>
+		<td>Scope model settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-scope-model">Edit a scope model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_SCOPE_MODEL_UPDATES_PROFILES"><code>RENAME_SCOPE_MODEL_UPDATES_PROFILES</code></a></td>
+		<td>Scope model id has been updated in &#34;Profile/Scope models&#34; matrix.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-scope-model">Edit a scope model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_SCOPE_MODEL_UPDATES_SCOPE_MODELS"><code>RENAME_SCOPE_MODEL_UPDATES_SCOPE_MODELS</code></a></td>
+		<td>Scope model id has been updated in every other scope model which has a reference to the scope model.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-scope-model">Edit a scope model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_SCOPE_MODEL"><code>DELETE_SCOPE_MODEL</code></a></td>
+		<td>The scope model has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-scope-model">Delete a scope model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_SCOPE_MODEL_UPDATES_PROFILES"><code>DELETE_SCOPE_MODEL_UPDATES_PROFILES</code></a></td>
+		<td>Scope model id has been removed in &#34;Profile/Scope models&#34; matrix.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-scope-model">Delete a scope model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_SCOPE_MODEL_UPDATES_SCOPE_MODELS"><code>DELETE_SCOPE_MODEL_UPDATES_SCOPE_MODELS</code></a></td>
+		<td>Scope model id has been removed from every other scope model which has a reference to the scope model.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-scope-model">Delete a scope model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_EVENT_MODEL"><code>ADD_EVENT_MODEL</code></a></td>
+		<td>A new event model is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-an-event-model">Add an event model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_EVENT_MODEL"><code>EDIT_EVENT_MODEL</code></a></td>
+		<td>Event model settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-an-event-model">Edit an event model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_EVENT_MODEL_UPDATES_PROFILES"><code>RENAME_EVENT_MODEL_UPDATES_PROFILES</code></a></td>
+		<td>Event model id has been updated in &#34;Profile/Event models&#34; matrix.</td>
+		<td><a href="/configurator/technical-specifications/#edit-an-event-model">Edit an event model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_EVENT_MODEL_UPDATES_EVENT_MODELS"><code>RENAME_EVENT_MODEL_UPDATES_EVENT_MODELS</code></a></td>
+		<td>Event model id has been updated in every other event model which has a reference to the event model.</td>
+		<td><a href="/configurator/technical-specifications/#edit-an-event-model">Edit an event model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_EVENT_MODEL"><code>DELETE_EVENT_MODEL</code></a></td>
+		<td>The event model has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-an-event-model">Delete an event model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_EVENT_MODEL_UPDATES_PROFILES"><code>DELETE_EVENT_MODEL_UPDATES_PROFILES</code></a></td>
+		<td>Event model id has been removed in &#34;Profile/Event models&#34; matrix.</td>
+		<td><a href="/configurator/technical-specifications/#delete-an-event-model">Delete an event model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_EVENT_MODEL_UPDATES_EVENT_MODELS"><code>DELETE_EVENT_MODEL_UPDATES_EVENT_MODELS</code></a></td>
+		<td>Event model id has been removed from every other event model which has a reference to the event model.</td>
+		<td><a href="/configurator/technical-specifications/#delete-an-event-model">Delete an event model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_EVENT_GROUP"><code>ADD_EVENT_GROUP</code></a></td>
+		<td>A new event group is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-an-event-group">Add an event group</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_EVENT_GROUP"><code>EDIT_EVENT_GROUP</code></a></td>
+		<td>Event group settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-an-event-group">Edit an event group</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_EVENT_GROUP"><code>DELETE_EVENT_GROUP</code></a></td>
+		<td>The event group has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-an-event-group">Delete an event group</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_DATASET_MODEL"><code>ADD_DATASET_MODEL</code></a></td>
+		<td>A new dataset model is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-dataset-model">Add a dataset model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_DATASET_MODEL"><code>EDIT_DATASET_MODEL</code></a></td>
+		<td>Dataset model settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-dataset-model">Edit a dataset model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_DATASET_MODEL_UPDATES_PROFILES"><code>RENAME_DATASET_MODEL_UPDATES_PROFILES</code></a></td>
+		<td>Dataset model id has been updated in &#34;Profile/Dataset models&#34; matrix.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-dataset-model">Edit a dataset model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_DATASET_MODEL_UPDATES_SCOPE_MODELS"><code>RENAME_DATASET_MODEL_UPDATES_SCOPE_MODELS</code></a></td>
+		<td>Dataset model id has been updated in every scope model which has a reference to the dataset model.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-dataset-model">Edit a dataset model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_DATASET_MODEL_UPDATES_EVENT_MODELS"><code>RENAME_DATASET_MODEL_UPDATES_EVENT_MODELS</code></a></td>
+		<td>Dataset model id has been updated in every event model which has a reference to the dataset model.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-dataset-model">Edit a dataset model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_DATASET_MODEL_UPDATES_FORM_MODELS"><code>RENAME_DATASET_MODEL_UPDATES_FORM_MODELS</code></a></td>
+		<td>Dataset model id has been updated in every form model which has a reference to the dataset model.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-dataset-model">Edit a dataset model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_DATASET_MODEL"><code>DELETE_DATASET_MODEL</code></a></td>
+		<td>The dataset model has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-dataset-model">Delete a dataset model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_DATASET_MODEL_UPDATES_PROFILES"><code>DELETE_DATASET_MODEL_UPDATES_PROFILES</code></a></td>
+		<td>Dataset model id has been removed in &#34;Profile/Dataset models&#34; matrix.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-dataset-model">Delete a dataset model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_DATASET_MODEL_UPDATES_SCOPE_MODELS"><code>DELETE_DATASET_MODEL_UPDATES_SCOPE_MODELS</code></a></td>
+		<td>Dataset model id has been removed from every scope model which has a reference to the dataset model.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-dataset-model">Delete a dataset model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_DATASET_MODEL_UPDATES_EVENT_MODELS"><code>DELETE_DATASET_MODEL_UPDATES_EVENT_MODELS</code></a></td>
+		<td>Dataset model id has been removed from every event model which has a reference to the dataset model.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-dataset-model">Delete a dataset model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_DATASET_MODEL_UPDATES_FORM_MODELS"><code>DELETE_DATASET_MODEL_UPDATES_FORM_MODELS</code></a></td>
+		<td>Dataset model id has been removed from every form model which has a reference to the dataset model.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-dataset-model">Delete a dataset model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_FIELD_MODEL"><code>ADD_FIELD_MODEL</code></a></td>
+		<td>A new field model is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-an-field-model">Add a field model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_FIELD_MODEL"><code>EDIT_FIELD_MODEL</code></a></td>
+		<td>Field model settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-an-field-model">Edit a field model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_FIELD_MODEL_UPDATES_FORM_MODELS"><code>RENAME_FIELD_MODEL_UPDATES_FORM_MODELS</code></a></td>
+		<td>Field model id has been updated in every form model which has a reference to the field model.</td>
+		<td><a href="/configurator/technical-specifications/#edit-an-field-model">Edit a field model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_FIELD_MODEL"><code>DELETE_FIELD_MODEL</code></a></td>
+		<td>The field model has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-an-field-model">Delete a field model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_FIELD_MODEL_UPDATES_FORM_MODELS"><code>DELETE_FIELD_MODEL_UPDATES_FORM_MODELS</code></a></td>
+		<td>Field model id has been removed from every form model which has a reference to the field model.</td>
+		<td><a href="/configurator/technical-specifications/#delete-an-field-model">Delete a field model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_VALIDATOR"><code>ADD_VALIDATOR</code></a></td>
+		<td>A new validator is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-validator">Add a validator</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_VALIDATOR"><code>EDIT_VALIDATOR</code></a></td>
+		<td>Validator settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-validator">Edit a validator</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_VALIDATOR_UPDATES_FIELD_MODELS"><code>RENAME_VALIDATOR_UPDATES_FIELD_MODELS</code></a></td>
+		<td>Validator id has been updated in every field model which has a reference to the validator.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-validator">Edit a validator</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_VALIDATOR"><code>DELETE_VALIDATOR</code></a></td>
+		<td>The validator has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-validator">Delete a validator</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_VALIDATOR_UPDATES_FIELD_MODELS"><code>DELETE_VALIDATOR_UPDATES_FIELD_MODELS</code></a></td>
+		<td>Validator id has been removed from every field model which has a reference to the validator.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-validator">Delete a validator</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_WORKFLOW"><code>ADD_WORKFLOW</code></a></td>
+		<td>A new workflow is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-workflow">Add a workflow</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_WORKFLOW"><code>EDIT_WORKFLOW</code></a></td>
+		<td>Workflow settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-workflow">Edit a workflow</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_WORKFLOW_UPDATES_PROFILES"><code>RENAME_WORKFLOW_UPDATES_PROFILES</code></a></td>
+		<td>Workflow id has been updated in every profile which has a reference to the workflow.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-workflow">Edit a workflow</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_WORKFLOW_UPDATES_SCOPE_MODELS"><code>RENAME_WORKFLOW_UPDATES_SCOPE_MODELS</code></a></td>
+		<td>Workflow id has been updated in every scope model which has a reference to the workflow.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-workflow">Edit a workflow</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_WORKFLOW_UPDATES_EVENT_MODELS"><code>RENAME_WORKFLOW_UPDATES_EVENT_MODELS</code></a></td>
+		<td>Workflow id has been updated in every event model which has a reference to the workflow.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-workflow">Edit a workflow</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_WORKFLOW_UPDATES_FORM_MODELS"><code>RENAME_WORKFLOW_UPDATES_FORM_MODELS</code></a></td>
+		<td>Workflow id has been updated in every form model which has a reference to the workflow.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-workflow">Edit a workflow</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_WORKFLOW_UPDATES_FIELD_MODELS"><code>RENAME_WORKFLOW_UPDATES_FIELD_MODELS</code></a></td>
+		<td>Workflow id has been updated in every field model which has a reference to the workflow.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-workflow">Edit a workflow</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_WORKFLOW_UPDATES_WORKFLOW_WIDGETS"><code>RENAME_WORKFLOW_UPDATES_WORKFLOW_WIDGETS</code></a></td>
+		<td>Workflow id has been updated in every workflow widget which has a reference to the workflow.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-workflow">Edit a workflow</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_WORKFLOW_UPDATES_VALIDATORS"><code>RENAME_WORKFLOW_UPDATES_VALIDATORS</code></a></td>
+		<td>Workflow id has been updated in every validator which has a reference to the workflow.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-workflow">Edit a workflow</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_WORKFLOW"><code>DELETE_WORKFLOW</code></a></td>
+		<td>The workflow has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-workflow">Delete a workflow</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_WORKFLOW_UPDATES_PROFILES"><code>DELETE_WORKFLOW_UPDATES_PROFILES</code></a></td>
+		<td>Workflow id has been removed from every profile which has a reference to the workflow.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-workflow">Delete a workflow</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_WORKFLOW_UPDATES_SCOPE_MODELS"><code>DELETE_WORKFLOW_UPDATES_SCOPE_MODELS</code></a></td>
+		<td>Workflow id has been removed from every scope model which has a reference to the workflow.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-workflow">Delete a workflow</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_WORKFLOW_UPDATES_EVENT_MODELS"><code>DELETE_WORKFLOW_UPDATES_EVENT_MODELS</code></a></td>
+		<td>Workflow id has been removed from every event model which has a reference to the workflow.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-workflow">Delete a workflow</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_WORKFLOW_UPDATES_FORM_MODELS"><code>DELETE_WORKFLOW_UPDATES_FORM_MODELS</code></a></td>
+		<td>Workflow id has been removed from every form model which has a reference to the workflow.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-workflow">Delete a workflow</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_WORKFLOW_UPDATES_FIELD_MODELS"><code>DELETE_WORKFLOW_UPDATES_FIELD_MODELS</code></a></td>
+		<td>Workflow id has been removed from every field model which has a reference to the workflow.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-workflow">Delete a workflow</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_ACTION"><code>ADD_ACTION</code></a></td>
+		<td>A new action is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-an-action">Add an action</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_ACTION"><code>EDIT_ACTION</code></a></td>
+		<td>Action settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-an-action">Edit an action</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_ACTION_UPDATES_PROFILES"><code>RENAME_ACTION_UPDATES_PROFILES</code></a></td>
+		<td>Action id has been updated in every profile which has a reference to the action.</td>
+		<td><a href="/configurator/technical-specifications/#edit-an-action">Edit an action</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_ACTION_UPDATES_WORKFLOWS"><code>RENAME_ACTION_UPDATES_WORKFLOWS</code></a></td>
+		<td>Action id has been updated in every workflow which has a reference to the action.</td>
+		<td><a href="/configurator/technical-specifications/#edit-an-action">Edit an action</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_ACTION_UPDATES_WORKFLOW_STATES"><code>RENAME_ACTION_UPDATES_WORKFLOW_STATES</code></a></td>
+		<td>Action id has been updated in every workflow state which has a reference to the action.</td>
+		<td><a href="/configurator/technical-specifications/#edit-an-action">Edit an action</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_ACTION"><code>DELETE_ACTION</code></a></td>
+		<td>The action has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-an-action">Delete an action</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_ACTION_UPDATES_PROFILES"><code>DELETE_ACTION_UPDATES_PROFILES</code></a></td>
+		<td>Action id has been removed from every profile which has a reference to the action.</td>
+		<td><a href="/configurator/technical-specifications/#delete-an-action">Delete an action</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_ACTION_UPDATES_WORKFLOWS"><code>DELETE_ACTION_UPDATES_WORKFLOWS</code></a></td>
+		<td>Action id has been removed from every workflow which has a reference to the action.</td>
+		<td><a href="/configurator/technical-specifications/#delete-an-action">Delete an action</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_ACTION_UPDATES_WORKFLOW_STATES"><code>DELETE_ACTION_UPDATES_WORKFLOW_STATES</code></a></td>
+		<td>Action id has been removed from every workflow state which has a reference to the action.</td>
+		<td><a href="/configurator/technical-specifications/#delete-an-action">Delete an action</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_WORKFLOW_STATE"><code>ADD_WORKFLOW_STATE</code></a></td>
+		<td>A new workflow state is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-workflow-state">Add a workflow state</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_WORKFLOW_STATE"><code>EDIT_WORKFLOW_STATE</code></a></td>
+		<td>Workflow state settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-workflow-state">Edit a workflow state</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_WORKFLOW_STATE"><code>DELETE_WORKFLOW_STATE</code></a></td>
+		<td>The workflow state has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-workflow-state">Delete a workflow state</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_FORM_MODEL"><code>ADD_FORM_MODEL</code></a></td>
+		<td>A new form model is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-form-model">Add a form model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_FORM_MODEL"><code>EDIT_FORM_MODEL</code></a></td>
+		<td>Form model settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-form-model">Edit a form model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_FORM_MODEL_UPDATES_PROFILES"><code>RENAME_FORM_MODEL_UPDATES_PROFILES</code></a></td>
+		<td>Form model id has been updated in &#34;Profile/Form models&#34; matrix.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-form-model">Edit a form model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_FORM_MODEL_UPDATES_SCOPE_MODELS"><code>RENAME_FORM_MODEL_UPDATES_SCOPE_MODELS</code></a></td>
+		<td>Form model id has been updated in every scope model which has a reference to the form model.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-form-model">Edit a form model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#RENAME_FORM_MODEL_UPDATES_EVENT_MODELS"><code>RENAME_FORM_MODEL_UPDATES_EVENT_MODELS</code></a></td>
+		<td>Form model id has been updated in every event which has a reference to the form model.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-form-model">Edit a form model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_FORM_MODEL"><code>DELETE_FORM_MODEL</code></a></td>
+		<td>The form model has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-form-model">Delete a form model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_FORM_MODEL_UPDATES_PROFILES"><code>DELETE_FORM_MODEL_UPDATES_PROFILES</code></a></td>
+		<td>Form model id has been removed in &#34;Profile/Form models&#34; matrix.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-form-model">Delete a form model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_FORM_MODEL_UPDATES_SCOPE_MODELS"><code>DELETE_FORM_MODEL_UPDATES_SCOPE_MODELS</code></a></td>
+		<td>Form model id has been removed from every scope model which has a reference to the form model.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-form-model">Delete a form model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_FORM_MODEL_UPDATES_EVENT_MODELS"><code>DELETE_FORM_MODEL_UPDATES_EVENT_MODELS</code></a></td>
+		<td>Form model id has been removed from every event model which has a reference to the form model.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-form-model">Delete a form model</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_WORKFLOW_WIDGET"><code>ADD_WORKFLOW_WIDGET</code></a></td>
+		<td>A new workflow widget is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-an-workflow-widget">Add an workflow widget</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_WORKFLOW_WIDGET"><code>EDIT_WORKFLOW_WIDGET</code></a></td>
+		<td>Workflow widget settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-an-workflow-widget">Edit an workflow widget</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_WORKFLOW_WIDGET"><code>DELETE_WORKFLOW_WIDGET</code></a></td>
+		<td>The workflow widget has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-an-workflow-widget">Delete an workflow widget</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_CHART"><code>ADD_CHART</code></a></td>
+		<td>A new chart is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-chart">Add a chart</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_CHART"><code>EDIT_CHART</code></a></td>
+		<td>Chart settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-chart">Edit a chart</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_CHART"><code>DELETE_CHART</code></a></td>
+		<td>The chart has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-chart">Delete a chart</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_TIMELINE_GRAPH"><code>ADD_TIMELINE_GRAPH</code></a></td>
+		<td>A new timeline graph is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-timeline-graph">Add a timeline graph</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_TIMELINE_GRAPH"><code>EDIT_TIMELINE_GRAPH</code></a></td>
+		<td>Timeline graph settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-timeline-graph">Edit a timeline graph</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_TIMELINE_GRAPH"><code>DELETE_TIMELINE_GRAPH</code></a></td>
+		<td>The timeline graph has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-timeline-graph">Delete a timeline graph</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_REPORT"><code>ADD_REPORT</code></a></td>
+		<td>A new report is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-report">Add a report</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_REPORT"><code>EDIT_REPORT</code></a></td>
+		<td>Report settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-report">Edit a report</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_REPORT"><code>DELETE_REPORT</code></a></td>
+		<td>The report has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-report">Delete a report</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_WORKFLOW_SUMMARY"><code>ADD_WORKFLOW_SUMMARY</code></a></td>
+		<td>A new workflow summary is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-workflow-summary">Add a workflow summary</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_WORKFLOW_SUMMARY"><code>EDIT_WORKFLOW_SUMMARY</code></a></td>
+		<td>Workflow summary settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-workflow-summary">Edit a workflow summary</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_WORKFLOW_SUMMARY"><code>DELETE_WORKFLOW_SUMMARY</code></a></td>
+		<td>The workflow summary has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-workflow-summary">Delete a workflow summary</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_CRON"><code>ADD_CRON</code></a></td>
+		<td>A new cron is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-cron">Add a cron</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_CRON"><code>EDIT_CRON</code></a></td>
+		<td>Cron settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-cron">Edit a cron</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_CRON"><code>DELETE_CRON</code></a></td>
+		<td>The cron has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-cron">Delete a cron</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#ADD_PRIVACY_POLICY"><code>ADD_PRIVACY_POLICY</code></a></td>
+		<td>A new privacy policy is added in the configuration.</td>
+		<td><a href="/configurator/technical-specifications/#add-a-privacy-policy">Add a privacy policy</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#EDIT_PRIVACY_POLICY"><code>EDIT_PRIVACY_POLICY</code></a></td>
+		<td>Privacy policy settings have been updated.</td>
+		<td><a href="/configurator/technical-specifications/#edit-a-privacy-policy">Edit a privacy policy</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/configurator/technical-specifications/#DELETE_PRIVACY_POLICY"><code>DELETE_PRIVACY_POLICY</code></a></td>
+		<td>The privacy policy has been deleted.</td>
+		<td><a href="/configurator/technical-specifications/#delete-a-privacy-policy">Delete a privacy policy</a></td>
+		<td>—</td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#DATA_EXPORT"><code>DATA_EXPORT</code></a></td>
+		<td>In an export, each dataset is a line and each field of the dataset is a column.</td>
+		<td><a href="/technical-specifications/#dataset-model">Dataset model</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(b)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(b)">§11.10(b)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §8">§8</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#REPRESENTATIVE_STUDY"><code>REPRESENTATIVE_STUDY</code></a></td>
+		<td>The backend integration tests use the bundled illustrative TEST study configuration. It exercises scope, event, dataset, form, workflow and profile models.</td>
+		<td><a href="/technical-specifications/#test-study-configuration">Backend test study configuration</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(a)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(a)">§11.10(a)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §4">§4</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#SCOPE_ACCESS"><code>SCOPE_ACCESS</code></a></td>
+		<td>When a user is granted the rights to manage a scope, they can see all current descendant scopes of this scope. This means that they have rights to see descendant scopes that have been added in the scope before they have been given the right on the scope. The user will also have right to see any future descendant scopes that could be added afterwards.</td>
+		<td><a href="/technical-specifications/#user-rights-on-scopes">User rights on scopes</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(g)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(g)">§11.10(g)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#READ_ONLY_PROFILE"><code>READ_ONLY_PROFILE</code></a></td>
+		<td>A profile that has read access but not write access to a dataset model can view its data but cannot modify it.</td>
+		<td><a href="/technical-specifications/#user-rights-on-scopes">User rights on scopes</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(g)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(g)">§11.10(g)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#EPRO_SUBJECT_ACCESS"><code>EPRO_SUBJECT_ACCESS</code></a></td>
+		<td>An ePRO robot is assigned to its subject&#39;s patient scope. It can read that scope but cannot read another patient&#39;s scope.</td>
+		<td><a href="/technical-specifications/#user-rights-on-scopes">User rights on scopes</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(g)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(g)">§11.10(g)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#LOGICAL_DELETION"><code>LOGICAL_DELETION</code></a></td>
+		<td>The deleted scope can be restored by a user with the appropriate rights. Scope searches only return deleted scopes to users with the MANAGE_REMOVED_DATA feature.</td>
+		<td><a href="/technical-specifications/#scope-deletion">Deletion</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(c)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(c)">§11.10(c)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §7">§7</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#BLOCKING_VALIDATOR"><code>BLOCKING_VALIDATOR</code></a></td>
+		<td>If any fail, the API returns HTTP 400 with the dataset ID, field model ID and error message for each reported field, and rolls back the whole submission, not just the failing fields.</td>
+		<td><a href="/technical-specifications/#blocking-validators">Blocking validators</a></td>
+		<td><span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §5">§5</a>, <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §6">§6</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#FIELD_VALIDATION"><code>FIELD_VALIDATION</code></a></td>
+		<td>Evaluation stops at the first failure, so this pass does not create one issue for every failed check.</td>
+		<td><a href="/technical-specifications/#field-model-validation">Workflow-based validation</a></td>
+		<td><span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §5">§5</a>, <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §6">§6</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#WORKFLOW_SEQUENCE"><code>WORKFLOW_SEQUENCE</code></a></td>
+		<td>The API rejects actions that are not enabled for the current state.</td>
+		<td><a href="/technical-specifications/#workflow-status-modification">Status modification</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(f)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(f)">§11.10(f)</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#WORKFLOW_PROFILE_RIGHTS"><code>WORKFLOW_PROFILE_RIGHTS</code></a></td>
+		<td>The API rejects actions of users whose profile does not grant the action.</td>
+		<td><a href="/technical-specifications/#workflow-status-modification">Status modification</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(f)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(f)">§11.10(f)</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#ELECTRONIC_SIGNATURE"><code>ELECTRONIC_SIGNATURE</code></a></td>
+		<td>A workflow action can require the current user to confirm it with their email and password. Robots cannot perform such an action. When the action changes the workflow status, the audit trail records the user and the time of the change.</td>
+		<td><a href="/technical-specifications/#workflow-status-signature">Electronic signature</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.50" class="regulatory-citation" aria-label="21 CFR Part 11 §11.50">§11.50</a>, <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.200" class="regulatory-citation" aria-label="21 CFR Part 11 §11.200">§11.200</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §14">§14</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#EVENT_LOCK"><code>EVENT_LOCK</code></a></td>
+		<td>Lock on an event prevents all modifications to the event itself, to its datasets and fields.</td>
+		<td><a href="/technical-specifications/#lock">Lock</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(c)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(c)">§11.10(c)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §7">§7</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#SCOPE_LOCK"><code>SCOPE_LOCK</code></a></td>
+		<td>Locking a scope locks the scope itself, its events and all its descendant scopes and their events. A locked scope or event can be unlocked at any time by an authorized user. When a scope is unlocked, all of its events and descendant scopes are unlocked.</td>
+		<td><a href="/technical-specifications/#lock">Lock</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(c)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(c)">§11.10(c)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §7">§7</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#ROLE_RIGHTS"><code>ROLE_RIGHTS</code></a></td>
+		<td>Users can read and write data only according to the rights granted by their roles.</td>
+		<td><a href="/technical-specifications/#users">Users</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(g)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(g)">§11.10(g)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#USER_ID"><code>USER_ID</code></a></td>
+		<td>A user is identified by a unique email which serves as the user’s ID and a secret password.</td>
+		<td><a href="/technical-specifications/#identification">Identification</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(d)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(d)">§11.10(d)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#USER_LOGIN_TRAIL"><code>USER_LOGIN_TRAIL</code></a></td>
+		<td>All successful and unsuccessful login attempts are audit trailed.</td>
+		<td><a href="/technical-specifications/#authentication">Authentication</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(d)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(d)">§11.10(d)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#REMOVED_USER_LOGIN"><code>REMOVED_USER_LOGIN</code></a></td>
+		<td>A user who has been removed cannot log in, and the sessions they opened before their removal are rejected.</td>
+		<td><a href="/technical-specifications/#authentication">Authentication</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(d)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(d)">§11.10(d)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#SESSION_EXPIRATION"><code>SESSION_EXPIRATION</code></a></td>
+		<td>A session expires after 15 minutes of inactivity, or 12 hours after the login even if it is still used.</td>
+		<td><a href="/technical-specifications/#sessions">Sessions</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(d)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(d)">§11.10(d)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#SESSION_REVOCATION"><code>SESSION_REVOCATION</code></a></td>
+		<td>Removing a user or resetting their password closes all their sessions. Changing a password closes all the other sessions of the user, and keeps the session used to change the password.</td>
+		<td><a href="/technical-specifications/#sessions">Sessions</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(d)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(d)">§11.10(d)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#USER_CAN_CHANGE_PASSWORD"><code>USER_CAN_CHANGE_PASSWORD</code></a></td>
+		<td>Any logged-in user can modify their password anytime.</td>
+		<td><a href="/technical-specifications/#modification">Modification</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(d)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(d)">§11.10(d)</a>, <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.300" class="regulatory-citation" aria-label="21 CFR Part 11 §11.300">§11.300</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#CHECK_PASSWORD_LENGTH"><code>CHECK_PASSWORD_LENGTH</code></a></td>
+		<td>Passwords must meet the minimum length configured by passwordLength in the study configuration (default and minimum: four characters).</td>
+		<td><a href="/technical-specifications/#length-and-required-characters">Length and required characters</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(d)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(d)">§11.10(d)</a>, <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.300" class="regulatory-citation" aria-label="21 CFR Part 11 §11.300">§11.300</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#REQUIRED_PASSWORD_CHARACTERS"><code>REQUIRED_PASSWORD_CHARACTERS</code></a></td>
+		<td>When passwordStrong is enabled, passwords must also contain one uppercase character, one number and one of the following special characters: !&#34;#$%&#38;&#39;()*+,-./:;&#60;=&#62;?@[\]^_`.</td>
+		<td><a href="/technical-specifications/#length-and-required-characters">Length and required characters</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(d)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(d)">§11.10(d)</a>, <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.300" class="regulatory-citation" aria-label="21 CFR Part 11 §11.300">§11.300</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#PASSWORD_DURATION"><code>PASSWORD_DURATION</code></a></td>
+		<td>If a password time limit is defined in the study configuration (passwordValidityDuration, in days), a user’s password can have a limited duration.</td>
+		<td><a href="/technical-specifications/#limited-duration">Limited duration</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.300" class="regulatory-citation" aria-label="21 CFR Part 11 §11.300">§11.300</a>, <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.300#p-11.300(b)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.300(b)">§11.300(b)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#MUST_CHANGE_PASSWORD"><code>MUST_CHANGE_PASSWORD</code></a></td>
+		<td>If a user’s password is expired, they will be asked to enter a new password on their next login attempt.</td>
+		<td><a href="/technical-specifications/#limited-duration">Limited duration</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.300" class="regulatory-citation" aria-label="21 CFR Part 11 §11.300">§11.300</a>, <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.300#p-11.300(b)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.300(b)">§11.300(b)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#LIMITED_PASSWORD_ATTEMPTS"><code>LIMITED_PASSWORD_ATTEMPTS</code></a></td>
+		<td>After five consecutive incorrect password attempts, further login attempts are blocked. The next attempt initiates account recovery and sends a recovery email. The counter resets after one day from the last incorrect attempt, through account recovery or after a password reset.</td>
+		<td><a href="/technical-specifications/#limited-attempts">Limited attempts</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(d)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(d)">§11.10(d)</a>, <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.300" class="regulatory-citation" aria-label="21 CFR Part 11 §11.300">§11.300</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#COMPARE_TO_PREVIOUS_PASSWORDS"><code>COMPARE_TO_PREVIOUS_PASSWORDS</code></a></td>
+		<td>When passwordUniqueness is enabled in the study configuration, every time a user’s password is changed, the hash of the new password is checked against all the hashes of the user’s previous passwords in order to verify if the new password has already been used. If a positive match is found, the new password is rejected. If the password has never been used, the new password becomes current and the hash of the previous password is added to the array of used passwords.</td>
+		<td><a href="/technical-specifications/#previous-passwords">Previous passwords</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.300" class="regulatory-citation" aria-label="21 CFR Part 11 §11.300">§11.300</a>, <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.300#p-11.300(b)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.300(b)">§11.300(b)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#PASSWORD_HASHING"><code>PASSWORD_HASHING</code></a></td>
+		<td>All passwords are stored in the database in the form of a bcrypt hash.</td>
+		<td><a href="/technical-specifications/#storage">Storage</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(d)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(d)">§11.10(d)</a>, <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.300" class="regulatory-citation" aria-label="21 CFR Part 11 §11.300">§11.300</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#AUDIT_TRAIL"><code>AUDIT_TRAIL</code></a></td>
+		<td>Audit trails track modifications to these entities.</td>
+		<td><a href="/technical-specifications/#audit-trails">Audit trails</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(e)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(e)">§11.10(e)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §9">§9</a></span>; <span><a href="https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf" class="regulatory-citation">ICH E6(R3)</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#AUDIT_TRAIL_HISTORY"><code>AUDIT_TRAIL_HISTORY</code></a></td>
+		<td>Audit trails can reconstruct the history of these entities.</td>
+		<td><a href="/technical-specifications/#audit-trails">Audit trails</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(e)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(e)">§11.10(e)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §9">§9</a></span>; <span><a href="https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf" class="regulatory-citation">ICH E6(R3)</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#AUDIT_TRAIL_TIME"><code>AUDIT_TRAIL_TIME</code></a></td>
+		<td>Audit timestamps preserve millisecond precision.</td>
+		<td><a href="/technical-specifications/#audit-trails">Audit trails</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(e)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(e)">§11.10(e)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §9">§9</a></span>; <span><a href="https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf" class="regulatory-citation">ICH E6(R3)</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#AUDIT_TRAIL_REASON"><code>AUDIT_TRAIL_REASON</code></a></td>
+		<td>Removing or restoring a scope, event or dataset through the API requires a non-blank rationale, which is recorded in its audit trail.</td>
+		<td><a href="/technical-specifications/#audit-trails">Audit trails</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(c)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(c)">§11.10(c)</a>, <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(e)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(e)">§11.10(e)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §7">§7</a>, <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §9">§9</a></span>; <span><a href="https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf" class="regulatory-citation">ICH E6(R3)</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#AUDIT_TRAIL_ACCESS"><code>AUDIT_TRAIL_ACCESS</code></a></td>
+		<td>Accessing a scope&#39;s audit history requires the VIEW_AUDIT_TRAIL feature as well as read access to that scope.</td>
+		<td><a href="/technical-specifications/#audit-trails">Audit trails</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(e)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(e)">§11.10(e)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §9">§9</a></span>; <span><a href="https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf" class="regulatory-citation">ICH E6(R3)</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#AUDIT_TRAIL_TIMEFRAME"><code>AUDIT_TRAIL_TIMEFRAME</code></a></td>
+		<td>Scope audit history is restricted by the actor&#39;s relationship timeframe.</td>
+		<td><a href="/technical-specifications/#audit-trails">Audit trails</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(e)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(e)">§11.10(e)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §9">§9</a></span>; <span><a href="https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf" class="regulatory-citation">ICH E6(R3)</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#AUDIT_TRAIL_IMMUTABILITY"><code>AUDIT_TRAIL_IMMUTABILITY</code></a></td>
+		<td>The versions API exposes audit history as read-only; attempts to update or delete a scope version through the API are rejected.</td>
+		<td><a href="/technical-specifications/#audit-trails">Audit trails</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(e)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(e)">§11.10(e)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §9">§9</a></span>; <span><a href="https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf" class="regulatory-citation">ICH E6(R3)</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#AUDIT_TRAIL_EXPORT"><code>AUDIT_TRAIL_EXPORT</code></a></td>
+		<td>For workflow summaries that display non aggregating workflows, it is also possible to download the history of the workflow statuses that have been used to build the report. The export is a CSV file that contains the same workflow statuses as the regular export and, for each workflow status, all the states it went through.</td>
+		<td><a href="/technical-specifications/#audit-trail-export">Audit trail export</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(b)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(b)">§11.10(b)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §8">§8</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#CRF_ARCHIVE"><code>CRF_ARCHIVE</code></a></td>
+		<td>When generated with audit trails, the CRF archive PDF includes field values and the field and workflow audit history.</td>
+		<td><a href="/technical-specifications/#crf-archive">CRF archive</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(b)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(b)">§11.10(b)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §8">§8</a></span></td>
+	</tr>
+<tr>
+		<td><a href="/technical-specifications/#PRIVATE_RESOURCE_ACCESS"><code>PRIVATE_RESOURCE_ACCESS</code></a></td>
+		<td>Only the users who have the right to read the resource’s scope can see the resource. Users who are not logged in cannot access resources that are not public.</td>
+		<td><a href="/technical-specifications/#resource-scope">Resource scope</a></td>
+		<td><span>21 CFR Part 11 <a href="https://www.ecfr.gov/current/title-21/part-11/section-11.10#p-11.10(g)" class="regulatory-citation" aria-label="21 CFR Part 11 §11.10(g)">§11.10(g)</a></span>; <span>EU GMP Annex 11 <a href="https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf" class="regulatory-citation" aria-label="EU GMP Annex 11 §12">§12</a></span></td>
+	</tr></tbody>
+</table>
+
+			</main>
+		</div>
+		<footer>
+			Last updated: 2026-12-14.
+		</footer>
+	</body>
+</html>

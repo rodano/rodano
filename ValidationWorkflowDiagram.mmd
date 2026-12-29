@@ -1,0 +1,7 @@
+flowchart TD
+	validate("Evaluate non-blocking validators;<br/>required first, stop at first failure") --> failed{"A validator failed?"}
+	failed -->|No| resolve("Move validation statuses still in their<br/>invalid state to their valid state, if configured")
+	failed -->|Yes| previous("For old-context validation statuses still in their<br/>invalid state, apply their valid state if configured")
+	previous --> matches{"An existing validation status<br/>matches the current context?"}
+	matches -->|Yes| keep("Keep the matching status unchanged,<br/>including a manually closed status")
+	matches -->|No| create("Create a validation status in the<br/>failed validator's invalid state")
