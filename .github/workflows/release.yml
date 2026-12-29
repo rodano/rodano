@@ -68,9 +68,9 @@ jobs:
             echo '## Changes'
             echo
             git log --no-merges --format='- %s' ${previous:+"$previous..HEAD"} | grep -v -E '^- (Prepare release|Release candidate|Release|Back-merge release) [0-9]' || echo 'No changes.'
-          } > release-notes.md
+          } > "release-assets/changelog-$GITHUB_REF_NAME.md"
 
       - name: Create a GitHub release
-        run: gh release create ${{ github.ref_name }} documentation/_pdf/*.pdf release-assets/* --notes-file release-notes.md ${{ contains(github.ref_name, 'rc') && '--prerelease' || '' }}
+        run: gh release create ${{ github.ref_name }} documentation/_pdf/*.pdf release-assets/* --notes-file "release-assets/changelog-$GITHUB_REF_NAME.md" ${{ contains(github.ref_name, 'rc') && '--prerelease' || '' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
