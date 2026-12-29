@@ -128,6 +128,10 @@ If you use the spring-boot-maven-plugin, and you want to pass JVM properties to 
 mvn spring-boot:run -Dspring-boot.run.jvmArguments="[all your properties separated by a space]"
 ```
 
+## Monitoring
+
+The API exposes Prometheus metrics at `/actuator/prometheus` (`/api/actuator/prometheus` through the frontend proxy). Spring Boot configures the Micrometer Prometheus registry automatically, including JVM, HTTP request, and database connection-pool metrics. Configure Prometheus to scrape this endpoint using HTTP Basic authentication with a robot that has administrator authority, as required by the existing Actuator security rules.
+
 ## Plugins
 
 Spring has a mechanism to load additional compiled code, also known as plugins. These plugins allow adding content in the application or to customize its behavior. This code must be compiled to be used by Spring.
