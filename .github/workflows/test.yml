@@ -306,6 +306,7 @@ jobs:
 
   documentation:
     name: Build documentation
+    if: github.ref_type == 'tag'
     needs: [backend, frontend-main, frontend-configurator]
     runs-on: ubuntu-latest
     defaults:
@@ -368,7 +369,7 @@ jobs:
 
   docker-images:
     name: Docker images
-    if: github.ref_type == 'tag' || github.ref_name == 'dev' || github.ref_name == 'main'
+    if: ${{ !cancelled() && !failure() && (github.ref_type == 'tag' || github.ref_name == 'dev' || github.ref_name == 'main') }}
     needs: [ansible, manager, backend, frontend-main, frontend-configurator, frontend-epro, modules-dm-reporter, documentation]
     permissions:
       contents: read
