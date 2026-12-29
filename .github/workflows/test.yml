@@ -5,16 +5,28 @@ permissions:
   packages: write
   id-token: write
 
-# this will be executed on every push on a branch (hence on every commit) and on every release tag, to include the tag in the test reports, and to create the release and publish the Docker images once all tests pass
+# test every branch and tag push; publication is gated by the ref and successful checks
 on:
   push:
-    branches:
-      - '*'
-    tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
-      - 'v[0-9]+.[0-9]+.[0-9]+-rc[0-9]+'
 
 jobs:
+  release-ref:
+    name: Identify release tags
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      is-release: ${{ steps.classify.outputs.is-release }}
+    steps:
+      - name: Classify ref
+        id: classify
+        shell: bash
+        run: |
+          is_release=false
+          if [[ "$GITHUB_REF_TYPE" == 'tag' && "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$ ]]; then
+            is_release=true
+          fi
+          echo "is-release=$is_release" >> "$GITHUB_OUTPUT"
+
   ansible:
     name: Test Ansible scripts
     runs-on: ubuntu-latest
@@ -306,8 +318,8 @@ jobs:
 
   documentation:
     name: Build documentation
-    if: github.ref_type == 'tag'
-    needs: [backend, frontend-main, frontend-configurator]
+    if: needs.release-ref.outputs.is-release == 'true'
+    needs: [release-ref, backend, frontend-main, frontend-configurator]
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -369,8 +381,8 @@ jobs:
 
   docker-images:
     name: Docker images
-    if: ${{ !cancelled() && !failure() && (github.ref_type == 'tag' || github.ref_name == 'dev' || github.ref_name == 'main') }}
-    needs: [ansible, manager, backend, frontend-main, frontend-configurator, frontend-epro, modules-dm-reporter, documentation]
+    if: ${{ !cancelled() && !failure() && (needs.release-ref.outputs.is-release == 'true' || (github.ref_type == 'branch' && (github.ref_name == 'dev' || github.ref_name == 'main'))) }}
+    needs: [release-ref, ansible, manager, backend, frontend-main, frontend-configurator, frontend-epro, modules-dm-reporter, documentation]
     permissions:
       contents: read
       packages: write
@@ -379,8 +391,8 @@ jobs:
 
   release:
     name: Release
-    if: github.ref_type == 'tag'
-    needs: docker-images
+    if: needs.release-ref.outputs.is-release == 'true'
+    needs: [release-ref, docker-images]
     permissions:
       contents: write
     uses: ./.github/workflows/release.yml

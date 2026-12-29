@@ -78,6 +78,8 @@ The `modules/` directory contains optional add-on modules that extend Rodano's f
 
 ## Releasing
 
+The [Test workflow](.github/workflows/test.yml) runs for every branch and tag push, testing the tip of the pushed ref. Docker images are built and published only for the `dev` and `main` branches and release tags (`vX.Y.Z` or `vX.Y.Z-rcN`), after all required checks pass. Documentation is built only for release tags.
+
 Releases follow a Git-flow process driven by the `release.py` script at the root of the repository. Pushing a version tag (`vX.Y.Z` or `vX.Y.Z-rcN`) triggers the [Test workflow](.github/workflows/test.yml): all tests must pass, then the versioned Docker images are published, then the GitHub release is created with the PDFs of the [documentation](documentation/README.md), the test reports and the OpenAPI specification (`openapi-<tag>.json`) attached. Docker images are also published for the `dev` and `main` branches once all tests pass. The release notes list the commit messages since the previous release (or since the previous release candidate for a release candidate), so write commit messages that make sense to users. If a test or Docker image publication fails, no release is created: re-run the failed jobs if the failure is transient, or fix the problem and push a new tag.
 
 After a release, publish the documentation website manually with the [Deploy documentation website workflow](.github/workflows/deploy-documentation-website.yml), providing the release tag. Skip this step for patch releases that should not update the website. See [website deployment](documentation/README.md#website-deployment) for instructions and GitHub Pages setup.
